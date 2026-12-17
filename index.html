@@ -529,17 +529,16 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
 }
 
 /* =====================================================================
-   Phân tầng màu tab Kế hoạch (bản PC): banner ngày + tổng thời gian là dải màu đậm,
-   ba buổi là màn hình chính (sáng, nổi, mỗi buổi một sắc), Hàng chờ là khay phụ (phẳng, trầm).
+   Phân tầng màu tab Kế hoạch (máy tính và điện thoại): banner ngày + tổng thời gian là dải màu đậm,
+   ba buổi là màn hình chính (thẻ trắng nổi, sắc buổi ở dải tiêu đề), Hàng chờ là khay phụ (xám chìm).
    ===================================================================== */
-@media (min-width:761px){
   /* --- Tầng 1: banner --- */
   .daybar{
     --bn-a:#22804F; --bn-b:#1C7046; --bn-c:#155B39;
     --bn-glass:rgba(255,255,255,.15); --bn-glass-hi:rgba(255,255,255,.26); --bn-edge:rgba(255,255,255,.30);
     --bn-pill:#FFFFFF; --bn-pill-ink:#145A37;
     background:linear-gradient(115deg,var(--bn-a) 0%,var(--bn-b) 52%,var(--bn-c) 100%);
-    border:0;color:#fff;padding:11px 16px;
+    border:0;color:#fff;
     box-shadow:0 2px 6px rgba(21,91,57,.20),0 12px 30px rgba(21,91,57,.26);
     backdrop-filter:none;-webkit-backdrop-filter:none;
   }
@@ -609,108 +608,140 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
   .qbox .qchip{background:var(--tray-card);border-color:var(--tray-line)}
   .qbox .qlane-none,.qbox .qbox-empty{border-color:var(--tray-line)}
   .qbox.drop-on{background:color-mix(in srgb,var(--blue) 9%,var(--tray))}
-}
 
 /* =====================================================================
-   Hàng chờ gọn + thanh thời gian của từng buổi (bản PC).
-   Hàng chờ: không còn ô ghi nhanh (mỗi nhóm có nút ＋ đóng khung), thẻ việc nhỏ hơn và xếp nhiều dòng
-   để thấy hết việc của nhóm, không cuộn ngang.
+   Hàng chờ gọn + thanh thời gian của từng buổi (máy tính và điện thoại).
+   Hàng chờ: không còn ô ghi nhanh (mỗi nhóm có nút ＋ đóng khung), việc là các dòng gọn, thấy hết việc
+   của nhóm, không cuộn ngang. Máy tính 3 cột (2 cột khi hẹp), điện thoại 1 cột với dòng cao hơn cho ngón tay.
    ===================================================================== */
-@media (min-width:761px){
-  .qbox-quick{display:none}
-  .qbox .qbox-empty{display:none}
-  /* Hàng chờ = danh sách gọn theo nhóm. Chỉ khay là khung; các nhóm tách nhau bằng khoảng trắng.
-     Tiêu đề nhóm là một dòng mảnh, vạch dưới chính là thanh tiến độ của KR.
-     Việc là các dòng không viền, cùng chiều cao, xếp 3 cột thẳng với 3 buổi phía trên. */
-  #queueBody{margin-top:8px}
-  .qlanes{gap:9px;padding:2px 0 0}
-  .qlanes[data-density="2"]{gap:8px}
-  /* "＋ N Key Result khác" lên dòng tiêu đề của khay (chỗ trống của ô ghi nhanh cũ) */
-  .qbox{position:relative}
-  .qbox .qbox-foot{position:absolute;top:12px;right:14px;height:32px;margin:0;align-items:center}
-  .qbox .qlane{display:block;background:none;border:0;border-radius:0;overflow:visible}
-  .qbox .qlane-head{display:flex;align-items:center;gap:10px;padding:0 0 4px;border:0}
-  .qbox .qlane-head::after{
-    content:'';position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;
-    background:linear-gradient(90deg,var(--st-ok) var(--p,0%),var(--tray-line) var(--p,0%));
-  }
-  .qbox .qlane-bar{flex:0 1 auto;align-items:baseline;gap:8px;min-height:0;padding:2px 8px 2px 4px;margin-left:-4px;background:none;border-radius:7px;transition:background .15s}
-  .qbox .qlane-bar::before,.qbox .qlane-bar::after{display:none}
+.qbox-quick{display:none}
+.qbox .qbox-empty{display:none}
+/* Hàng chờ = danh sách gọn theo nhóm. Chỉ khay là khung; các nhóm tách nhau bằng khoảng trắng.
+   Tiêu đề nhóm là một dòng mảnh, vạch dưới chính là thanh tiến độ của KR. */
+#queueBody{margin-top:8px}
+.qlanes{gap:9px;padding:2px 0 0}
+.qlanes[data-density="2"]{gap:8px}
+.qbox .qlane{display:block;background:none;border:0;border-radius:0;overflow:visible}
+.qbox .qlane-head{display:flex;align-items:center;gap:10px;padding:0 0 4px;border:0}
+.qbox .qlane-head::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--st-ok) var(--p,0%),var(--tray-line) var(--p,0%));
+}
+.qbox .qlane-bar{flex:0 1 auto;align-items:baseline;gap:8px;min-height:0;padding:2px 8px 2px 4px;margin-left:-4px;background:none;border-radius:7px;transition:background .15s}
+.qbox .qlane-bar::before,.qbox .qlane-bar::after{display:none}
+.qbox .qlane-name{flex:0 1 auto;font-size:13.5px;line-height:1.3;-webkit-line-clamp:1;color:var(--ink)}
+.qbox .qlane-num{flex-direction:row;align-items:baseline;gap:6px}
+.qbox .qlane-num strong{font-family:inherit;font-size:12.5px;font-weight:800;color:var(--st-ok-ink,var(--st-ok))}
+.qbox .qlane-num small{font-size:11.5px}
+.qbox .qlane-num small,.qbox .qchip .task-when,.qbox .qlane-bar.is-other .qlane-name{color:var(--muted)}
+.qbox #queueMore,.qbox .qlane-none{color:var(--blue)}
+/* Nhóm chưa có việc chờ: chỉ còn dòng tiêu đề với nút ＋ (không thêm ô "＋ Thêm việc" thứ hai) */
+.qbox .qlane.is-none .qlane-list{display:none}
+/* Nút ＋ nằm trong một khung nhỏ ở cuối dòng tiêu đề; rê chuột thì khung bật màu và nhấc lên */
+.qbox .qlane-add{
+  position:static;transform:none;flex:0 0 auto;margin-left:auto;width:22px;height:22px;display:grid;place-items:center;padding:0 0 1px;
+  border:1px solid var(--tray-line);border-radius:7px;background:var(--tray-card);
+  color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 1px 2px rgba(16,24,18,.08);
+  transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s;
+}
+.qbox .qlane-add:focus-visible{background:var(--blue);border-color:var(--blue);color:#fff;outline:none;box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 40%,transparent)}
+[data-theme="dark"] .qbox .qlane-add:focus-visible{color:#082016}
+/* Việc chờ: các dòng gọn, đủ chỗ cho tên việc, không cuộn ngang */
+.qbox .qlane-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px;padding:3px 0 0;overflow:visible;scroll-snap-type:none}
+.qlane .qlane-list{-webkit-mask-image:none!important;mask-image:none!important}
+.qlane-list > *{flex:none;min-width:0}
+.qlane-nav{display:none!important}
+.qbox .qchip,.qchip.drag-float{height:30px;padding:0 6px 0 21px;gap:8px;border:1px solid transparent;border-radius:8px;background:none;box-shadow:none}
+.qchip.drag-float{background:var(--surface)!important;border-color:var(--line)}
+/* Tay nắm 6 chấm: báo hiệu dòng này kéo được */
+.qbox .qchip::before,.qchip.drag-float::before{
+  content:'';position:absolute;left:7px;top:50%;width:8px;height:12px;transform:translateY(-50%);opacity:.4;
+  background:radial-gradient(circle,var(--muted) 1.1px,transparent 1.5px) 0 0/4px 4px;transition:opacity .15s;
+}
+.qbox .qchip .task-title,.qchip.drag-float .task-title{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;line-height:1.3}
+.qbox .qchip .task-when,.qchip.drag-float .task-when{font-size:11.5px;line-height:1.3}
+/* ⚡ Xếp lịch nhanh: nút tròn nhỏ thế chỗ thời lượng khi rê chuột */
+.qchip-go{right:4px;width:24px;height:24px;padding:0;border-radius:50%;font-size:11.5px;line-height:24px;text-align:center}
+.qchip-go-t{display:none}
+.qbox .qlane-none{height:30px;justify-content:flex-start;padding:0 10px;border-radius:8px;font-size:12.5px}
+/* Hiệu ứng rê chuột chỉ cho máy có chuột: màn cảm ứng không bị "dính" trạng thái rê sau khi chạm */
+@media (hover:hover){
   .qbox button.qlane-bar:hover{background:var(--tray-card)}
   .qbox button.qlane-bar:hover .qlane-name{color:var(--blue)}
-  .qbox .qlane-name{flex:0 1 auto;font-size:13.5px;line-height:1.3;-webkit-line-clamp:1;color:var(--ink)}
-  .qbox .qlane-num{flex-direction:row;align-items:baseline;gap:6px}
-  .qbox .qlane-num strong{font-family:inherit;font-size:12.5px;font-weight:800;color:var(--st-ok-ink,var(--st-ok))}
-  .qbox .qlane-num small{font-size:11.5px}
-  .qbox .qlane-num small,.qbox .qchip .task-when,.qbox .qlane-bar.is-other .qlane-name{color:var(--muted)}
-  .qbox #queueMore,.qbox .qlane-none{color:var(--blue)}
-  /* Nhóm chưa có việc chờ: chỉ còn dòng tiêu đề với nút ＋ (không thêm ô "＋ Thêm việc" thứ hai) */
-  .qbox .qlane.is-none .qlane-list{display:none}
-  /* Nút ＋ nằm trong một khung nhỏ ở cuối dòng tiêu đề; rê chuột thì khung bật màu và nhấc lên */
-  .qbox .qlane-add{
-    position:static;transform:none;flex:0 0 auto;margin-left:auto;width:22px;height:22px;display:grid;place-items:center;padding:0 0 1px;
-    border:1px solid var(--tray-line);border-radius:7px;background:var(--tray-card);
-    color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 1px 2px rgba(16,24,18,.08);
-    transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s;
-  }
-  .qbox .qlane-add:hover,.qbox .qlane-add:focus-visible{
-    background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-1px) scale(1.08);outline:none;
+  .qbox .qlane-add:hover{
+    background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-1px) scale(1.08);
     box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 40%,transparent);
   }
-  [data-theme="dark"] .qbox .qlane-add:hover,[data-theme="dark"] .qbox .qlane-add:focus-visible{color:#082016}
-  /* Việc chờ: các dòng gọn, đủ chỗ cho tên việc, không cuộn ngang */
-  .qbox .qlane-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px;padding:3px 0 0;overflow:visible;scroll-snap-type:none}
-  .qlane .qlane-list{-webkit-mask-image:none!important;mask-image:none!important}
-  .qlane-list > *{flex:none;min-width:0}
-  .qlane-nav{display:none!important}
-  .qbox .qchip,.qchip.drag-float{height:30px;padding:0 6px 0 21px;gap:8px;border:1px solid transparent;border-radius:8px;background:none;box-shadow:none}
-  .qchip.drag-float{background:var(--surface)!important;border-color:var(--line)}
-  /* Tay nắm 6 chấm: báo hiệu dòng này kéo được */
-  .qbox .qchip::before,.qchip.drag-float::before{
-    content:'';position:absolute;left:7px;top:50%;width:8px;height:12px;transform:translateY(-50%);opacity:.4;
-    background:radial-gradient(circle,var(--muted) 1.1px,transparent 1.5px) 0 0/4px 4px;transition:opacity .15s;
-  }
+  [data-theme="dark"] .qbox .qlane-add:hover{color:#082016}
   .qbox .qchip:hover{background:var(--tray-card);border-color:var(--tray-line);box-shadow:0 2px 8px rgba(16,24,18,.10)}
   [data-theme="dark"] .qbox .qchip:hover{box-shadow:0 2px 8px rgba(0,0,0,.4)}
   .qbox .qchip:hover::before{opacity:.85}
-  .qbox .qchip .task-title,.qchip.drag-float .task-title{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;line-height:1.3}
-  .qbox .qchip .task-when,.qchip.drag-float .task-when{font-size:11.5px;line-height:1.3}
   .qbox .qchip:hover .task-when{visibility:hidden}
-  /* ⚡ Xếp lịch nhanh: nút tròn nhỏ thế chỗ thời lượng khi rê chuột */
-  .qchip-go{right:4px;width:24px;height:24px;padding:0;border-radius:50%;font-size:11.5px;line-height:24px;text-align:center}
-  .qchip-go-t{display:none}
-  .qbox .qlane-none{height:30px;justify-content:flex-start;padding:0 10px;border-radius:8px;font-size:12.5px}
+}
 
-  /* Dải tiêu đề mỗi buổi = thanh thời gian thực của buổi đó (--tp do JS cập nhật mỗi phút) */
-  /* Phần đã qua giữ màu của buổi, phần còn lại nhạt đi: buổi "sáng dần lên" theo giờ thực. */
-  .board > .col .col-head{position:relative;isolation:isolate;overflow:hidden;border-bottom:0;padding-bottom:12px}
-  .board > .col .col-head::before{
-    content:'';position:absolute;z-index:-1;top:0;bottom:0;left:var(--tp,0%);right:0;
-    background:var(--part-soft);transition:left .6s ease;
-  }
-  .board > .col .col-head::after{
-    content:'';position:absolute;left:0;right:0;bottom:0;height:3px;
-    background:linear-gradient(90deg,var(--part) var(--tp,0%),var(--part-line) var(--tp,0%));
-  }
+/* Dải tiêu đề mỗi buổi = thanh thời gian thực của buổi đó (--tp do JS cập nhật mỗi phút).
+   Phần đã qua đậm hơn, phần còn lại nhạt: buổi "đầy dần lên" theo giờ thực. */
+.board > .col .col-head{position:relative;isolation:isolate;overflow:hidden;border-bottom:0;padding-bottom:12px}
+.board > .col .col-head::before{
+  content:'';position:absolute;z-index:-1;top:0;bottom:0;left:var(--tp,0%);right:0;
+  background:var(--part-soft);transition:left .6s ease;
+}
+.board > .col .col-head::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,var(--part) var(--tp,0%),var(--part-line) var(--tp,0%));
+}
+
+/* Máy tính: "＋ N Key Result khác" lên dòng tiêu đề của khay */
+@media (min-width:761px){
+  .qbox{position:relative}
+  .qbox .qbox-foot{position:absolute;top:12px;right:14px;height:32px;margin:0;align-items:center}
 }
 /* Màn hẹp hơn: 2 cột để tên việc vẫn đọc trọn */
 @media (min-width:761px) and (max-width:1179px){
   .qbox .qlane-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* Điện thoại: 1 cột; dòng việc và nút đủ lớn cho ngón tay (44px); ⚡ và số phút luôn hiện vì không rê chuột được */
 @media (max-width:760px){
-  .qlane.is-spare{display:none}
+  .qbox-title button{padding:9px 6px}
+  .qlanes,.qlanes[data-density="2"]{gap:14px}
+  .qbox .qlane-head{min-height:40px;padding:0 0 2px}
+  .qbox .qlane-bar{align-self:stretch;align-items:center;padding:4px 8px 4px 4px}
+  .qbox .qlane-name{font-size:14.5px;-webkit-line-clamp:2}
+  .qbox .qlane-num strong{font-size:13px}
+  .qbox .qlane-num small{font-size:12px}
+  .qbox .qlane-add{position:relative;width:30px;height:30px;border-radius:9px;font-size:15px}
+  .qbox .qlane-add::after{content:'';position:absolute;inset:-7px}
+  .qbox .qlane-add:active{background:var(--blue);border-color:var(--blue);color:#fff}
+  [data-theme="dark"] .qbox .qlane-add:active{color:#082016}
+  .qbox .qlane-list{grid-template-columns:minmax(0,1fr);gap:0;padding-top:2px}
+  .qbox .qchip,.qchip.drag-float{height:50px;padding:0 0 0 24px;gap:10px;border-radius:0}
+  .qchip.drag-float{border-radius:10px}
+  .qbox .qchip::before,.qchip.drag-float::before{left:8px}
+  .qbox .qchip + .qchip::after{content:'';position:absolute;left:24px;right:0;top:0;height:1px;background:var(--tray-line)}
+  .qbox .qchip:active{background:var(--tray-card)}
+  .qbox .qchip .task-title,.qchip.drag-float .task-title{display:-webkit-box;white-space:normal;font-size:14.5px;line-height:1.32}
+  .qbox .qchip .task-when,.qchip.drag-float .task-when{font-size:12.5px}
+  .qbox .qchip .qchip-go,.qbox .qchip:hover .qchip-go,.qchip.drag-float .qchip-go{
+    position:relative;right:auto;top:auto;transform:none;display:grid;place-items:center;flex:0 0 auto;
+    width:32px;height:32px;margin-right:4px;line-height:1;font-size:14px;
+    background:var(--tray-card);border:1.5px solid var(--blue);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,18,.08);
+  }
+  .qbox .qchip .qchip-go:active{background:var(--blue);border-color:var(--blue)}
+  .qbox .qchip .qchip-go::after{content:'';position:absolute;inset:-6px}
+  .qbox .qlane-none{height:44px}
+  .qbox .qbox-foot{margin-top:10px}
+  .qbox #queueMore{padding:10px 4px}
 }
 
 /* =====================================================================
-   Bảng màu bản PC (vòng 7). Nguyên tắc:
+   Bảng màu (vòng 7, áp cho điện thoại ở vòng 8). Nguyên tắc:
    - 60% là nền trung tính sạch (bỏ kem/cát gây "nhờ"); xám ngả rất nhẹ về xanh lá của thương hiệu.
    - Phân tầng bằng độ sáng/độ nổi, không bằng nhiều sắc: banner xanh đậm > ba buổi trắng nổi > Hàng chờ xám chìm.
    - Màu chỉ đặt ở chỗ mang nghĩa: xanh = thương hiệu/tiến độ, cam = thời gian/hiện tại, mỗi buổi một sắc ở dải tiêu đề.
    - Chữ màu dùng sắc đậm của chính màu đó (không pha sang nâu) và đạt tương phản 4.5:1.
    - Giao diện tối: xám đậm trung tính, màu nhấn dịu bớt.
    ===================================================================== */
-@media (min-width:761px){
-  :root:not([data-theme="dark"]){
+:root:not([data-theme="dark"]){
     --bg:#F3F5F2; --surface:#FFFFFF; --surface-2:#EEF1ED; --ink:#1B201C; --muted:#5B665E; --line:#DDE2DA;
     --navy:#1E2721; --blue:#1B6E45; --blue-soft:#E3F1E8; --cyan:#F59E0B; --cyan-soft:#FEF3C7; --ok:#1B6E45;
     --st-ok:#1E8E4E; --st-ok-ink:#166534; --track:#E2E7E0;
@@ -726,10 +757,54 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
     --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 28px rgba(0,0,0,.45);
   }
   body{background:var(--bg)}
-  .sidebar{background:var(--bg)}
   .task:hover,.stc:hover{box-shadow:0 2px 4px rgba(16,24,18,.06),0 14px 32px rgba(16,24,18,.10)}
   .win-kicker{color:var(--st-ok-ink)}
+/* Máy tính: thanh menu trái cùng màu nền (điện thoại giữ thanh dưới màu trắng để tách khỏi nội dung) */
+@media (min-width:761px){
+  .sidebar{background:var(--bg)}
 }
+
+/* =====================================================================
+   Quote hằng ngày nằm trong banner (vòng 8), trong một khung chìm riêng.
+   Luôn hiện đủ chữ: JS chọn cỡ chữ lớn nhất để câu nằm gọn trong 2 dòng (điện thoại 3 dòng);
+   câu quá dài thì khung cao thêm, không bao giờ cắt chữ.
+   Máy tính: [ngày] [quote] [tổng thời gian]; banner hẹp thì quote xuống hàng riêng (.q-stack).
+   Điện thoại: quote ở hàng trên cùng; khi cuộn, hàng quote trượt khuất, ngày + tổng thời gian vẫn dính trên đầu.
+   ===================================================================== */
+.today-btn.is-today{display:none}
+.daybar .daily-quote{
+  flex:1 1 0;min-width:0;margin:0;padding:6px 12px;border-radius:10px;
+  background:rgba(0,0,0,.13);box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
+  color:#fff;text-align:center;font-size:13px;line-height:1.38;overflow-wrap:anywhere;
+}
+[data-theme="dark"] .daybar .daily-quote{background:rgba(0,0,0,.2)}
+.daybar .daily-quote .quote-english{font-style:italic;font-weight:600}
+.daybar .daily-quote .quote-source{margin-left:6px;font-size:inherit;color:rgba(255,255,255,.85);white-space:nowrap}
+.daybar .counter .c-num{font-size:13px}
+.daybar .counter .c-num b{font-size:15.5px}
+.daybar .counter .c-free{font-size:12px}
+@media (min-width:761px){
+  .daybar{padding:11px 16px;gap:12px}
+  .daybar .day-pick{padding:6px 8px}
+  .daybar .day-pick .date{font-size:15px}
+  .daybar .counter{flex:0 0 auto;min-width:0;max-width:none;gap:8px}
+  .daybar .counter .c-bar{flex:0 0 64px;height:7px;min-width:0}
+  .daybar .counter .c-free{padding:2px 9px}
+  .daybar.q-stack .daily-quote{order:3;flex:1 1 100%}
+}
+@media (min-width:761px) and (max-width:959px){
+  .daybar .day-pick .wd-l,.daybar .day-pick .yr{display:none}
+  .daybar .day-pick .wd-s{display:inline}
+}
+@media (max-width:760px){
+  .daybar{top:calc(0px - var(--qh,0px))}
+  .daybar .daily-quote,.daybar.q-stack .daily-quote{order:-1;flex:1 1 100%;padding:6px 10px}
+  .daybar .counter .c-bar{height:8px}
+}
+
+/* Kéo đổi thứ tự trong cùng buổi: ô mờ của thẻ đang kéo đứng đúng chỗ sẽ thả, viền nét đứt xanh */
+.col-list > .task.drag-ghost{opacity:1;background:color-mix(in srgb,var(--blue) 7%,var(--surface));border:1.5px dashed color-mix(in srgb,var(--blue) 55%,var(--line));box-shadow:none}
+.col-list > .task.drag-ghost > *{opacity:.35}
 
 /* ============ CHIẾN LƯỢC: trang chủ (box), sơ đồ cây, box sửa bên phải ============ */
 :root{--dots:#E8D7BF;--edge:#D3BEA0;--map-bg:#FBF4E8;--map-card:#FFFFFF}
@@ -1050,14 +1125,13 @@ textarea.smp-desc{width:calc(100% + 18px);margin:0 -9px;color:var(--muted)}
           <button type="button" class="icon-btn" id="dayNext" aria-label="Ngày sau" title="Ngày sau">›</button>
           <button type="button" class="btn btn-ghost btn-sm today-btn" id="dayToday">Hôm nay</button>
         </div>
+        <div class="daily-quote" id="dailyQuote"></div>
         <div class="counter" id="counter">
           <span class="c-num"><b id="cPlanned">0'</b> / <span id="cCapacity">0'</span></span>
           <span class="c-bar"><span id="cBar"></span></span>
           <span class="c-free" id="cFree"></span>
         </div>
       </div>
-
-      <div class="daily-quote" id="dailyQuote"></div>
 
       <div class="board" id="board">
         <div class="card col" data-col="morning"><div class="col-head" id="headMorning"></div><div class="col-list" id="listMorning"></div><button type="button" class="col-add" data-add="morning">＋ Thêm công việc</button></div>
@@ -3527,6 +3601,40 @@ function taskCardHtml(a){
     <button type="button" class="task-play" data-play title="Bắt đầu tập trung" aria-label="Bắt đầu tập trung">▶</button>
   </div>`;
 }
+// ----- Quote trên banner: luôn hiện đủ chữ, không bao giờ cắt -----
+// Máy tính: quote nằm giữa ngày và tổng thời gian nếu chỗ giữa rộng ≥ 260px và câu gọn trong tối đa 3 dòng
+// (chọn cỡ chữ lớn nhất, ưu tiên 2 dòng); không thì quote xuống hàng riêng của banner (.q-stack).
+// Điện thoại: quote là hàng trên cùng của banner, tối đa 3 dòng; --qh = chiều cao hàng này để khi cuộn
+// nó trượt khuất, còn ngày + tổng thời gian dính trên đầu.
+const QUOTE_SIZES = [13.5, 13, 12.5, 12, 11.5];
+const phoneMQ = window.matchMedia('(max-width:760px)');
+let quoteFitKey = '';
+function fitQuote(force){
+  const el = $('dailyQuote'), bar = el && el.closest('.daybar');
+  if(!bar) return;
+  if(!el.firstChild || !bar.offsetWidth){ bar.classList.remove('q-stack'); bar.style.removeProperty('--qh'); quoteFitKey = ''; return; }
+  const phone = phoneMQ.matches, bs = getComputedStyle(bar);
+  const inner = bar.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight);
+  const nav = bar.querySelector('.day-nav'), counter = bar.querySelector('.counter');
+  const room = phone ? 0 : inner - (nav ? nav.offsetWidth : 0) - (counter ? counter.offsetWidth : 0) - 2 * (parseFloat(bs.columnGap) || 0);
+  const key = `${phone}|${Math.round(inner)}|${Math.round(room)}|${el.textContent}`;
+  if(force || key !== quoteFitKey){
+    quoteFitKey = key;
+    const qs = getComputedStyle(el), pad = parseFloat(qs.paddingTop) + parseFloat(qs.paddingBottom);
+    const lines = fs => { el.style.fontSize = fs + 'px'; return Math.round((el.offsetHeight - pad) / (fs * 1.38)); };
+    const fit = maxes => { for(const max of maxes) for(const fs of QUOTE_SIZES) if(lines(fs) <= max) return true; return false; };
+    bar.classList.remove('q-stack');
+    if(phone) fit([3, 4, 6, 99]);
+    else if(!(room >= 260 && fit([2, 3]))){ bar.classList.add('q-stack'); fit([2, 3, 4, 6, 99]); }
+  }
+  if(phone) bar.style.setProperty('--qh', `${el.offsetHeight + (parseFloat(bs.rowGap) || 0)}px`);
+  else bar.style.removeProperty('--qh');
+}
+if('ResizeObserver' in window) new ResizeObserver(() => fitQuote()).observe($('dailyQuote'));
+window.addEventListener('resize', () => fitQuote());
+phoneMQ.addEventListener?.('change', () => fitQuote(true));
+document.fonts?.ready?.then(() => fitQuote(true));
+
 function renderPlan(){
   const t = viewDate, today = todayStr();
   { const d = parseDate(t);
@@ -3540,6 +3648,7 @@ function renderPlan(){
   const q = dailyQuote(t);
   $('dailyQuote').innerHTML = quoteMarkup(q);
   $('dailyQuote').title = q ? `${q.q} — ${q.a || ''}` : '';
+  fitQuote();
   const items = dayItems(t);
   DAYPARTS.forEach(part => {
     const list = items.filter(a => activityDaypart(a) === part.id).sort(compareByTime);
@@ -3797,9 +3906,60 @@ function flashTask(id){
 
 // ----- Kéo-thả -----
 // Sang buổi khác (hoặc từ hàng chờ lên): giữ thời lượng, tự đặt giờ vào khoảng trống sớm nhất của buổi đó.
-// Xuống hàng chờ: bỏ ngày giờ, giữ thời lượng và Key Result. Trong cùng buổi: đổi thứ tự việc chưa có giờ.
+// Xuống hàng chờ: bỏ ngày giờ, giữ thời lượng và Key Result.
+// Trong cùng buổi: đổi thứ tự, giờ tự dời theo việc liền kề (xem planReorder).
 function colActs(loc){ return state.activities.filter(a => a.date === viewDate && activityDaypart(a) === loc).sort(compareByTime); }
 function normalizeOrderCol(loc){ colActs(loc).forEach((a,i) => { a.order = i; }); }
+
+// Đổi thứ tự trong cùng buổi. beforeId = việc sẽ đứng ngay sau chỗ thả (null = cuối buổi).
+// - Kéo xuống, đặt sau việc P: bắt đầu đúng lúc P kết thúc (giờ của P + thời lượng của P).
+// - Kéo lên, đặt trước việc N: lấy giờ bắt đầu của N; N lùi tới lúc việc vừa kéo kết thúc.
+// Sau đó các việc phía sau lùi dần, mỗi việc bắt đầu khi việc trước kết thúc, tới khi không còn chồng giờ.
+// Việc đã xong không bị dời và không chặn giờ. Việc chưa có giờ luôn đứng cuối buổi:
+// đổi chỗ giữa chúng chỉ đổi thứ tự; kéo một việc chưa có giờ lên trước việc có giờ thì nó nhận giờ.
+// Chỉ tính toán, chưa sửa dữ liệu; applyReorder mới ghi.
+function planReorder(part, id, beforeId){
+  const list = colActs(part), i = list.findIndex(x => x.id === id);
+  if(i < 0) return null;
+  const a = list[i], rest = list.filter(x => x.id !== id);
+  const at = x => timeToMinutes(x.startTime);
+  const nTimed = rest.filter(x => at(x) !== null).length;
+  let k = beforeId ? rest.findIndex(x => x.id === beforeId) : -1;
+  if(k < 0) k = rest.length;
+  if(at(a) !== null) k = Math.min(k, nTimed);          // việc có giờ không xuống dưới nhóm chưa có giờ
+  if(k === i) return null;                              // thả lại đúng chỗ cũ
+  const order = rest.slice();
+  order.splice(k, 0, a);
+  const plan = {part, id, beforeId:order[k + 1]?.id || null, order:order.map(x => x.id), times:{}, shifted:[], start:null, end:null, over:false, error:''};
+  if(at(a) === null && k >= nTimed) return plan;        // chỉ đổi thứ tự giữa các việc chưa có giờ
+  const start = k < i ? at(order[k + 1]) : at(order[k - 1]) + taskDuration(order[k - 1]);
+  let end = start + taskDuration(a);
+  if(start >= MINUTES_PER_DAY){ plan.error = 'Không đủ giờ trong ngày để dời việc xuống đây.'; return plan; }
+  plan.start = start; plan.end = end; plan.times[a.id] = start;
+  for(let j = k + 1; j < order.length; j++){
+    const x = order[j], s = at(x);
+    if(s === null) break;
+    if(isCompleted(x)) continue;
+    if(s >= end) break;
+    if(end >= MINUTES_PER_DAY){ plan.error = 'Không đủ giờ trong ngày để lùi các việc phía sau.'; return plan; }
+    plan.times[x.id] = end;
+    plan.shifted.push({id:x.id, title:x.title, from:s, to:end});
+    end += taskDuration(x);
+  }
+  const partEnd = daypartBudgetEnd(partOf(part));
+  plan.over = Object.keys(plan.times).some(xid => plan.times[xid] + taskDuration(findAct(xid)) > partEnd);
+  plan.partEnd = partEnd;
+  return plan;
+}
+function applyReorder(plan){
+  plan.order.forEach((xid, idx) => {
+    const x = findAct(xid);
+    if(!x) return;
+    x.order = idx;
+    if(xid in plan.times){ x.startTime = minutesToClock(plan.times[xid]); x.daypart = plan.part; }
+  });
+}
+const shortTitle = t => { t = String(t || '').trim(); return t.length > 32 ? t.slice(0, 31).trimEnd() + '…' : t; };
 function placeTask(a, part, start){
   const oldPart = a.date === viewDate ? activityDaypart(a) : null;
   a.date = viewDate;
@@ -3831,7 +3991,7 @@ document.addEventListener('pointerdown', e => {
   const r = card.getBoundingClientRect();
   drag = {id:card.dataset.id, card, fromQueue:card.classList.contains('qchip'), pointerId:e.pointerId,
     x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, offX:e.clientX - r.left, offY:e.clientY - r.top, w:r.width,
-    ready:e.pointerType !== 'touch', started:false, target:null, targetEl:null, overCard:null, overId:null, slots:{}};
+    ready:e.pointerType !== 'touch', started:false, target:null, targetEl:null, beforeId:null, plan:null, slots:{}};
   if(e.pointerType === 'touch'){
     drag.timer = setTimeout(() => {
       if(!drag || drag.card !== card) return;
@@ -3867,6 +4027,8 @@ function beginDrag(){
   float.insertAdjacentHTML('beforeend', '<span class="drag-hint" hidden></span>');
   document.body.appendChild(float);
   c.classList.add('drag-ghost');
+  drag.homeList = c.parentNode;
+  drag.homeNext = c.nextElementSibling;
   drag.float = float;
   drag.hint = float.querySelector('.drag-hint');
   document.body.classList.add('is-dragging');
@@ -3903,15 +4065,28 @@ function updateDropTarget(){
   drag.target = colEl ? {type:'col', part:colEl.dataset.col} : qEl ? {type:'queue'} : null;
   const a = findAct(drag.id);
   const same = !!(a && drag.target?.type === 'col' && inSameCol(a, drag.fromQueue, drag.target.part));
-  const overCard = same ? under.closest('.task[data-id]') : null;
-  const over = overCard && overCard.dataset.id !== drag.id ? overCard : null;
-  if(drag.overCard !== over){
-    drag.overCard?.classList.remove('drag-over');
-    over?.classList.add('drag-over');
-    drag.overCard = over;
+  drag.plan = null; drag.beforeId = null;
+  if(same){
+    // Chỗ thả = trước thẻ đầu tiên có điểm giữa nằm dưới con trỏ (không phụ thuộc khe hở giữa các thẻ)
+    const cards = [...colEl.querySelectorAll('.col-list > .task[data-id]')].filter(c => c !== drag.card);
+    const next = cards.find(c => { const r = c.getBoundingClientRect(); return drag.y < r.top + r.height / 2; });
+    drag.beforeId = next ? next.dataset.id : null;
+    drag.plan = planReorder(drag.target.part, drag.id, drag.beforeId);
   }
-  drag.overId = over ? over.dataset.id : null;
+  placeGhost();
   setDragHint(a, same);
+}
+// Ô mờ của thẻ đang kéo dời tới đúng chỗ việc sẽ đứng, các thẻ khác dạt ra nhường chỗ;
+// kéo ra ngoài buổi hoặc về chỗ cũ thì ô mờ trở lại vị trí ban đầu.
+function placeGhost(){
+  const c = drag.card, p = drag.plan;
+  if(!drag.homeList || c.classList.contains('qchip')) return;
+  if(p && !p.error){
+    const ref = p.beforeId ? drag.homeList.querySelector(`:scope > .task[data-id="${CSS.escape(p.beforeId)}"]`) : null;
+    if(c.nextElementSibling !== ref) drag.homeList.insertBefore(c, ref);
+  } else if(c.parentNode === drag.homeList && c.nextElementSibling !== drag.homeNext){
+    drag.homeList.insertBefore(c, drag.homeNext);
+  }
 }
 function setDragHint(a, same){
   const t = drag.target;
@@ -3919,7 +4094,15 @@ function setDragHint(a, same){
   if(a && t?.type === 'queue') text = drag.fromQueue ? '' : '📥 Hàng chờ';
   else if(a && t?.type === 'col'){
     const part = partOf(t.part);
-    if(same) text = a.startTime ? '' : '↕ Đổi thứ tự';
+    if(same){
+      const pl = drag.plan;
+      if(pl?.error){ text = '↕ Hết giờ trong ngày'; warn = true; }
+      else if(pl && pl.start !== null){
+        text = `↕ ${minutesToClock(pl.start)}${pl.end > pl.start ? `–${minutesToClock(Math.min(pl.end, MINUTES_PER_DAY - 1))}` : ''}`;
+        if(pl.over){ text += ` · quá ${minutesToClock(pl.partEnd)}`; warn = true; }
+      }
+      else if(pl) text = '↕ Đổi thứ tự';
+    }
     else{
       if(!(t.part in drag.slots)) drag.slots[t.part] = findSlot(viewDate, t.part, taskDuration(a), a.id);
       const s = drag.slots[t.part];
@@ -3940,7 +4123,7 @@ function endDrag(commit){
   d.float?.remove();
   d.card.classList.remove('drag-ready','drag-ghost');
   d.targetEl?.classList.remove('drop-on');
-  d.overCard?.classList.remove('drag-over');
+  if(d.homeList && d.card.parentNode === d.homeList && d.card.nextElementSibling !== d.homeNext) d.homeList.insertBefore(d.card, d.homeNext);
   document.body.classList.remove('is-dragging');
   if(!d.started) return;
   suppressClickUntil = Date.now() + 400;
@@ -3963,14 +4146,19 @@ function dropTask(d){
     return;
   }
   if(inSameCol(a, d.fromQueue, t.part)){
-    if(a.startTime) return;   // việc có giờ luôn đứng theo giờ
-    normalizeOrderCol(t.part);
-    const list = colActs(t.part).filter(x => x.id !== a.id);
-    const idx = d.overId ? list.findIndex(x => x.id === d.overId) : -1;
-    list.splice(idx >= 0 ? idx : list.length, 0, a);
-    list.forEach((x,i) => { x.order = i; });
+    const plan = planReorder(t.part, a.id, d.beforeId);
+    if(!plan) return;
+    if(plan.error){ toast(plan.error); return; }
+    applyReorder(plan);
     save();
     renderAll();
+    flashTask(a.id);
+    if(plan.start === null) return;
+    const sh = plan.shifted;
+    const tail = !sh.length ? '' : sh.length === 1
+      ? ` · “${shortTitle(sh[0].title)}” lùi tới ${minutesToClock(sh[0].to)}`
+      : ` · ${sh.length} việc phía sau lùi giờ theo`;
+    toast(`Đã dời việc sang ${minutesToClock(plan.start)}${tail}.`, {action:'Hoàn tác', onAction:undoLastChange});
     return;
   }
   const s = findSlot(viewDate, t.part, taskDuration(a), a.id);
