@@ -243,6 +243,9 @@ section[data-view].active{display:block;animation:fadein .2s ease}
 .set-row .combo{width:140px;flex:0 0 140px}
 .set-note{font-size:13px;color:var(--muted);margin-top:6px}
 .set-actions{display:flex;gap:10px;flex-wrap:wrap}
+.sync-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sync-row input,.sync-row code{flex:1 1 240px;width:auto;min-width:0;padding:8px 11px;font-size:13.5px}
+.sync-row code{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
 .switch{position:relative;width:46px;height:26px;flex:0 0 auto}
 .switch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0;z-index:1}
 .switch span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .15s}
@@ -349,7 +352,7 @@ input.invalid{border-color:var(--st-late)!important;box-shadow:0 0 0 3px color-m
 .qbox-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .qbox-title{flex:1;min-width:200px;margin:0;font-size:16px;font-weight:800}
 /* Cả dòng tiêu đề là nút thu gọn / mở */
-.qbox-title button{display:flex;align-items:center;gap:8px;width:100%;padding:5px 6px;margin:0 0 0 -6px;border:0;border-radius:9px;background:none;font:inherit;text-align:left}
+.qbox-title button{display:flex;align-items:center;gap:8px;width:calc(100% + 12px);padding:5px 6px;margin:0 -6px;border:0;border-radius:9px;background:none;font:inherit;text-align:left}
 .qbox-title button:hover{background:var(--surface-2)}
 .qbox-chev{flex:0 0 auto;color:var(--muted);transition:transform .18s ease}
 [aria-expanded="true"] > .qbox-chev{transform:rotate(90deg)}
@@ -680,6 +683,53 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
   .qbox .qchip:hover .task-when{visibility:hidden}
 }
 
+/* Hàng chờ gom theo Milestone: tiêu đề Milestone (bấm để thu gọn) → mỗi Key Result đúng một dòng:
+   tên + tiến độ bên trái, việc chờ xếp lưới bên phải (tự xuống dòng, không cuộn ngang), ＋ ở cuối dòng.
+   Lưới việc dùng chung độ rộng cột (tối đa 3 cột cho tên việc đủ dài) nên việc giống nhau ở các KR anh em thẳng cột. */
+#queueLanes.qlanes{gap:12px}
+.qgrp-head{display:flex;align-items:center;gap:8px;min-width:0}
+.qgrp-fold{display:flex;align-items:center;gap:7px;flex:1;min-width:0;padding:3px 6px;margin-left:-6px;border:0;border-radius:7px;background:none;font:inherit;color:var(--ink);text-align:left}
+.qgrp-fold .qbox-chev{width:13px;height:13px}
+.qgrp-up{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--muted)}
+.qgrp-fold .lvl,.qrow-name .lvl{font-size:10.5px;padding:0 6px;border-radius:6px;line-height:1.7}
+.qgrp-name{flex:0 1 auto;min-width:0;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qgrp-meta{flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.qgrp-body{margin-top:3px;border-top:1px solid var(--tray-line,var(--line))}
+.qgrp.is-folded .qgrp-body{display:none}
+.qgrp.is-none .qbox-chev{visibility:hidden}
+.qgrp.is-other .qgrp-name{color:var(--muted)}
+.qgrp.is-other .qgrp-body{padding-top:5px}
+.qrow{display:grid;grid-template-columns:minmax(150px,min(270px,28%)) minmax(0,1fr) 22px;gap:2px 14px;align-items:start;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--tray-line,var(--line)) 60%,transparent)}
+.qrow:last-child{border-bottom:0}
+.qrow-kr{position:relative;display:flex;align-items:center;gap:8px;min-width:0;height:30px;padding:0 6px 2px;margin-left:-6px;border:0;border-radius:7px;background:none;font:inherit;color:var(--ink);text-align:left}
+.qrow-name{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
+.qrow-name .nm{min-width:0;font-size:12.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrow-prog{flex:0 0 auto;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+/* Tiến độ KR = vạch mảnh dưới tên, như tiêu đề nhóm trước đây */
+.qrow-prog i{position:absolute;left:6px;right:6px;bottom:1px;height:2px;border-radius:2px;background:var(--tray-line,var(--line));overflow:hidden}
+.qrow-prog i::after{content:'';position:absolute;top:0;bottom:0;left:0;width:var(--p,0%);background:var(--st-ok)}
+.qrow-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(190px,calc(33.333% - 7px)),1fr));gap:2px 10px;min-width:0}
+.qrow-list > *{min-width:0}
+.qrow-empty{display:flex;align-items:center;height:30px;font-size:12px;color:var(--muted)}
+.qbox .qrow-add{margin-top:4px}
+@media (hover:hover){
+  .qgrp-fold:hover,.qrow-kr:hover{background:var(--tray-card,var(--surface-2))}
+  .qrow-kr:hover .nm{color:var(--blue)}
+}
+/* Điện thoại: tên KR một dòng riêng (＋ bên phải), việc chờ xếp dọc bên dưới, dòng cao cho ngón tay */
+@media (max-width:760px){
+  #queueLanes.qlanes{gap:16px}
+  .qgrp-fold{padding:8px 6px}
+  .qgrp-name{font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .qrow{grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:6px 0 2px}
+  .qrow-kr{grid-column:1;grid-row:1;height:auto;min-height:36px;padding:4px 6px 6px}
+  .qbox .qrow-add{grid-column:2;grid-row:1;margin-top:3px}
+  .qrow-name .nm{font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .qrow-prog{font-size:12px}
+  .qrow-list{grid-column:1 / -1;grid-template-columns:minmax(0,1fr);gap:0}
+  .qrow-empty{height:36px;padding-left:24px}
+}
+
 /* Dải tiêu đề mỗi buổi = thanh thời gian thực của buổi đó (--tp do JS cập nhật mỗi phút).
    Phần đã qua đậm hơn, phần còn lại nhạt: buổi "đầy dần lên" theo giờ thực. */
 .board > .col .col-head{position:relative;isolation:isolate;overflow:hidden;border-bottom:0;padding-bottom:12px}
@@ -692,10 +742,15 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
   background:linear-gradient(90deg,var(--part) var(--tp,0%),var(--part-line) var(--tp,0%));
 }
 
-/* Máy tính: "＋ N Key Result khác" lên dòng tiêu đề của khay */
+/* Máy tính: "Thu gọn hết / Mở hết" cùng hàng với tiêu đề khay nhưng có ô riêng, nên nền sáng của tiêu đề
+   dừng trước nút chứ không chạy xuống dưới chữ. Mép phải của chữ thẳng hàng với các nút ＋ bên dưới. */
 @media (min-width:761px){
-  .qbox{position:relative}
-  .qbox .qbox-foot{position:absolute;top:12px;right:14px;height:32px;margin:0;align-items:center}
+  .qbox{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  #queueBody:not([hidden]){display:contents}
+  #queueLanes.qlanes{grid-column:1 / -1;min-width:0;margin-top:8px}
+  .qbox .qbox-foot{grid-column:2;grid-row:1;margin:0 -6px 0 18px}
+  .qbox #queueMore{padding:6px;border-radius:9px}
+  .qbox #queueMore:hover{background:color-mix(in srgb,var(--tray-card) 70%,transparent);text-decoration:none}
 }
 /* Màn hẹp hơn: 2 cột để tên việc vẫn đọc trọn */
 @media (min-width:761px) and (max-width:1179px){
@@ -710,7 +765,7 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
   .qbox .qlane-name{font-size:14.5px;-webkit-line-clamp:2}
   .qbox .qlane-num strong{font-size:13px}
   .qbox .qlane-num small{font-size:12px}
-  .qbox .qlane-add{position:relative;width:30px;height:30px;border-radius:9px;font-size:15px}
+  .qbox .qlane-add{position:relative;top:auto;width:30px;height:30px;border-radius:9px;font-size:15px}
   .qbox .qlane-add::after{content:'';position:absolute;inset:-7px}
   .qbox .qlane-add:active{background:var(--blue);border-color:var(--blue);color:#fff}
   [data-theme="dark"] .qbox .qlane-add:active{color:#082016}
@@ -972,6 +1027,17 @@ body.st-map-on .main{padding-bottom:16px}
 .smn.l0 .big{fill:var(--bg);font:800 22px var(--font-display)}
 .smn.l0 .trk{fill:color-mix(in srgb,var(--bg) 22%,transparent)}
 .smn.l0 .meta{fill:var(--bg);opacity:.72}
+.sme.e3{stroke-width:1.2;stroke-dasharray:3 4}
+.smn.smt{--nc:var(--muted)}
+.smn.smt.is-qty{--nc:var(--blue)}
+.smt .kick{font-size:8.5px}
+.smt-chk{cursor:pointer}
+.smt-chk circle{fill:var(--map-card);stroke:var(--muted);stroke-width:1.5}
+.smt-chk:hover circle{stroke:var(--st-ok);stroke-width:2}
+.smt.is-done .smt-chk circle{fill:var(--st-ok);stroke:var(--st-ok)}
+.smt-chk path{fill:none;stroke:var(--map-card);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.smt.is-done .tt{fill:var(--muted);text-decoration:line-through}
+.smt .pc{font-size:11px}
 .smf{cursor:pointer}
 .smf rect{fill:var(--map-card);stroke:var(--edge);stroke-width:1.3}
 .smf text{fill:var(--muted);font:700 11px var(--font-body)}
@@ -1024,6 +1090,18 @@ textarea.smp-desc{width:calc(100% + 18px);margin:0 -9px;color:var(--muted)}
 .smp-add{display:flex;align-items:center;gap:2px;margin:3px -8px 0 -2px;color:var(--lv3);font-weight:700}
 .smp-add .smp-in{flex:1}
 .smp .kr-tasks{margin:0 -8px}
+/* KR định lượng: dòng số + cách đo (box KR trên sơ đồ, cửa sổ xem nhanh KR); số của từng việc trên thẻ và trong form */
+.ms-hint{grid-column:1/-1;margin:2px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.task-qty,.kt-qty{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--lv3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.task.done .task-qty,.kt.done .kt-qty,.kt-qty.none{color:var(--muted)}
+.kt-qty.none{font-weight:500}
+.kr-rule{margin-top:12px}
+.peek-tasks .smp-sec,.peek-tasks .ms-hint{padding:0 8px}
+@media (min-width:761px){.task .task-title:has(+ .task-qty:last-child){margin-left:45px}}
+/* Thẻ hẹp (cột buổi ở cửa sổ nhỏ): bỏ số để tên việc không bị gãy vụn; số vẫn có khi rê chuột, ở Hàng chờ và box KR. */
+.task{container-type:inline-size}
+@container (max-width:299px){.task-qty{display:none}}
+@media (hover:hover){.qbox .qchip:hover .task-qty{visibility:hidden}}
 
 @media (max-width:1120px){.st-hd-stats{display:none}}
 /* Màn cảm ứng không rê chuột được: nút đổi tên / xoá luôn hiện thay thanh tiến độ */
@@ -1181,6 +1259,108 @@ textarea.smp-desc{width:calc(100% + 18px);margin:0 -9px;color:var(--muted)}
 [data-theme="dark"] .timer-chip{background:#2E2318;border-color:#755532;color:#F1DEC1}
 [data-theme="dark"] .timer-screen{background:radial-gradient(circle at 50% 38%, #163725 0%, #0F2419 56%, #080D09 100%)}
 .timer-title{-webkit-user-select:text;user-select:text}
+/* =====================================================================
+   Công việc con (vòng 12): tối đa 5 cấp, nằm ngay trong công việc gốc, không có Key Result riêng.
+   Thẻ ở các buổi: còn việc con chưa xong thì tên việc gốc gọn 1 dòng, dòng dưới là việc con kế tiếp
+   (chấm nhịp theo sắc của buổi + giờ + tên). Thẻ vẫn cao đúng --task-h như mọi thẻ khác.
+   ===================================================================== */
+.task-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.task.has-sub .task-title{flex:0 0 auto;display:block;white-space:nowrap;text-overflow:ellipsis;line-height:1.3}
+.task-next{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;line-height:1.3;font-weight:500;color:var(--part-ink,var(--blue))}
+.tn-time{flex:0 0 auto;font-weight:700;font-variant-numeric:tabular-nums}
+.tn-title{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tn-dot{position:relative;flex:0 0 auto;width:15px;height:15px;margin:0 0 0 -3px;padding:0;border:0;border-radius:50%;background:none;color:var(--part-dot,var(--part,var(--blue)));display:grid;place-items:center;cursor:pointer}
+:root:not([data-theme="dark"]) .col[data-col="morning"]{--part-dot:#D97706}
+:root:not([data-theme="dark"]) .col[data-col="afternoon"]{--part-dot:#0284C7}
+.tn-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.tn-dot::after{content:'';position:absolute;left:4px;top:4px;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:0;animation:tnPulse 2.4s ease-out infinite;pointer-events:none}
+.tn-dot svg{display:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes tnPulse{0%{transform:scale(1);opacity:.5}75%,100%{transform:scale(2.6);opacity:0}}
+.task.drag-float .tn-dot::after,.task.drag-ghost .tn-dot::after{animation:none}
+@media (min-width:761px){
+  .task .task-main:only-child{margin-left:45px}
+}
+/* Máy có chuột: rê vào chấm thì thành vòng tick, bấm là xong việc con đó. Màn cảm ứng: chạm cả dòng là mở việc con. */
+@media (hover:hover){
+  .tn-dot:hover::before,.tn-dot:hover::after{display:none}
+  .tn-dot:hover svg{display:block}
+  .tn-dot:hover{color:var(--ok)}
+}
+@media (hover:none){ .tn-dot{pointer-events:none} }
+/* Thẻ có việc con chia hai vùng bấm: nửa trên (và cột giờ) mở việc gốc, nửa dưới mở việc con (::after, không chỉ đúng dòng chữ).
+   Đang ở vùng nào thì dòng sẽ mở ra sáng nền, dòng kia mờ đi: việc gốc nền xanh lá, việc con nền theo sắc của buổi. */
+.task-main,.task-next{position:relative;isolation:isolate}
+.task-main::before,.task-next::before{content:'';position:absolute;z-index:-1;left:-6px;right:-2px;border-radius:7px;opacity:0;transition:opacity .12s;pointer-events:none}
+.task-main::before{top:-3px;height:23px;background:var(--blue-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 32%,transparent)}
+.task-next::before{top:-2px;bottom:-3px;background:var(--part-mid,var(--blue-soft));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--part,var(--blue)) 45%,transparent)}
+.task-next::after{content:'';position:absolute;z-index:-1;inset:-2px -8px -9px -8px}
+.task.has-sub .task-title,.task-next{transition:opacity .12s,color .12s}
+/* Máy có chuột: theo vị trí rê chuột. */
+@media (hover:hover){
+  .task.has-sub .task-body:hover:not(:has(.task-next:hover)) .task-main::before{opacity:1}
+  .task.has-sub .task-body:hover:not(:has(.task-next:hover)) .task-title{color:var(--blue)}
+  .task.has-sub .task-body:hover:not(:has(.task-next:hover)) .task-next{opacity:.45}
+  .task-next:hover:not(:has(.tn-dot:hover))::before{opacity:1}
+  .task.has-sub .task-body:has(.task-next:hover) .task-title,.task.has-sub .task-body:has(.task-next:hover) .task-when{opacity:.45}
+  .board > .col .task.has-sub:has(.task-next:hover){border-color:color-mix(in srgb,var(--part,var(--blue)) 60%,var(--line))}
+}
+/* Màn cảm ứng không có rê chuột: dòng việc con luôn có nền nhạt để thấy là nút riêng. Chạm vào vùng nào thì vùng đó sáng lên
+   ngay (press-main / press-sub, gắn lúc pointerdown), nhấn giữ tới lúc kéo được thì thôi vì lúc đó là kéo cả thẻ. */
+@media (hover:none){
+  .task-next::before{opacity:1;background:var(--part-soft,var(--blue-soft));box-shadow:inset 0 0 0 1px var(--part-line,var(--line))}
+  .task.drag-float .task-next::before{opacity:0}
+}
+.task.has-sub.press-main .task-main::before{opacity:1;transition:none}
+.task.has-sub.press-main .task-title{color:var(--blue);transition:none}
+.task.has-sub.press-main .task-next{opacity:.45;transition:none}
+.task.has-sub.press-sub .task-next::before{opacity:1;background:var(--part-mid,var(--blue-soft));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--part,var(--blue)) 45%,transparent)}
+.task.has-sub.press-sub .task-title,.task.has-sub.press-sub .task-when{opacity:.45;transition:none}
+.board > .col .task.has-sub.press-sub{border-color:color-mix(in srgb,var(--part,var(--blue)) 60%,var(--line))}
+
+/* Đường dẫn ở đầu form khi đang mở một công việc con: bấm để quay lên cấp trên. */
+.sheet-titles{min-width:0;display:flex;flex-direction:column;gap:1px}
+.t-crumb{display:flex;align-items:center;flex-wrap:wrap;gap:0 5px;min-width:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.t-crumb button{max-width:220px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--blue);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-crumb button:hover{text-decoration:underline}
+.t-crumb .sep{opacity:.7}
+.t-crumb .back{font-size:15px;line-height:1;margin-right:-1px;color:var(--blue)}
+
+/* Danh sách công việc con trong form: cùng kiểu hộp với các dòng Ngày / Giờ bắt đầu / Thời lượng. */
+.tf-subs{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden}
+.ts-row{display:flex;align-items:center;min-height:44px;padding-left:14px}
+.ts-row + .ts-row,#fSubRows:not(:empty) + .ts-add{border-top:1px solid var(--line)}
+#fKrRow[hidden] + .tf-row,#fKrRow[hidden] + #fKindRow[hidden] + #fQtyRow[hidden] + .tf-row{border-top:0}
+.tf-qty{position:relative;z-index:1;margin-left:auto;display:flex;align-items:center;gap:6px;padding:0 14px 0 10px;font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+#fQtyRow .tf-qty input{width:74px;height:32px;min-width:0;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;text-align:right}
+#fQtyRow .tf-qty input:focus{outline:none;border-color:var(--cyan)}
+#fQtyRow .tf-qty input::placeholder{color:var(--muted);opacity:1;font-size:13px}
+#fQtyRow .tf-qty input.invalid{box-shadow:inset 0 0 0 2px var(--st-late)}
+.tf-qty .u{flex:0 0 auto;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-check{width:18px;height:18px;flex:0 0 auto;margin:0 10px 0 0;accent-color:var(--ok);cursor:pointer}
+.ts-open{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:9px;padding:0 12px 0 0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.ts-open:hover{background:color-mix(in srgb,var(--blue) 5%,transparent)}
+.ts-time{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+.has-times .ts-time{width:38px}
+.tf-subs:not(.has-times) .ts-time{display:none}
+.ts-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14.5px;font-weight:500}
+.ts-meta{flex:0 0 auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ts-chev{flex:0 0 auto;width:9px;height:9px;margin-left:2px;border:solid var(--muted);border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
+.ts-row.done .ts-title{text-decoration:line-through;color:var(--muted)}
+.ts-row.done .ts-time{color:var(--muted)}
+.ts-row.flash{animation:tsFlash 1.2s ease}
+@keyframes tsFlash{0%,40%{background:color-mix(in srgb,var(--cyan) 22%,transparent)}100%{background:transparent}}
+.ts-add{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;cursor:text}
+.ts-plus{flex:0 0 auto;width:18px;text-align:center;font-size:16px;font-weight:700;line-height:1;color:var(--blue)}
+.ts-add textarea{flex:1;min-width:0;height:44px;padding:11px 0;border:0;border-radius:0;background:none;box-shadow:none;resize:none;overflow:hidden;font-size:14.5px;line-height:22px;color:var(--ink)}
+.ts-add textarea:focus{border:0;box-shadow:none}
+.ts-add textarea::placeholder{color:var(--muted);opacity:1}
+.f-title::placeholder,.f-desc::placeholder{color:var(--muted);opacity:1}
+.ts-add:focus-within{background:color-mix(in srgb,var(--cyan) 7%,transparent)}
+@media (max-width:760px){
+  .ts-row,.ts-add{min-height:48px}
+  .ts-add textarea{height:48px;padding:13px 0}
+  .ts-title{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -1247,7 +1427,7 @@ textarea.smp-desc{width:calc(100% + 18px);margin:0 -9px;color:var(--muted)}
         <div class="stm" id="stMap" hidden>
           <svg id="stMapSvg" role="img" aria-label="Sơ đồ cây chiến lược"><g id="stMapG"></g></svg>
           <div class="stm-depth" id="stDepth" role="group" aria-label="Tầng hiển thị trên sơ đồ">
-            <button type="button" data-depth="1">Goal</button><button type="button" data-depth="2">Milestone</button><button type="button" data-depth="3">Key Result</button>
+            <button type="button" data-depth="1">Goal</button><button type="button" data-depth="2">Milestone</button><button type="button" data-depth="3">Key Result</button><button type="button" data-depth="4">Công việc</button>
           </div>
           <div class="stm-ctl" id="stZoom">
             <button type="button" data-mz="out" title="Thu nhỏ" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
@@ -1278,10 +1458,11 @@ textarea.smp-desc{width:calc(100% + 18px);margin:0 -9px;color:var(--muted)}
 
         <div class="card set-card">
           <h2>Tab Kế hoạch</h2>
-          <div class="set-row">
-            <span class="lbl">Số Key Result hiện trong Hàng chờ</span>
-            <div class="stepper" data-pref="queueGroupCount"><button type="button" data-step="-1" aria-label="Bớt">−</button><output>4</output><button type="button" data-step="1" aria-label="Thêm">＋</button></div>
+          <div class="set-row" title="Bật: Hàng chờ có thêm dòng cho KR mà việc đã xếp lịch hết hoặc chưa có việc nào, để thêm việc ngay tại đó. Tắt: chỉ KR đang có việc chờ.">
+            <span class="lbl">Hàng chờ hiện cả KR chưa có việc chờ</span>
+            <label class="switch"><input type="checkbox" id="setQueueIdle" aria-label="Hàng chờ hiện cả KR chưa có việc chờ"><span></span></label>
           </div>
+          <p class="set-note">Hàng chờ hiện mọi Key Result đang có việc chờ, gom theo Milestone. Bấm tên Milestone để thu gọn nhóm đó, hoặc dùng “Thu gọn hết” ở đầu Hàng chờ.</p>
         </div>
 
         <div class="card set-card">
@@ -1295,9 +1476,25 @@ textarea.smp-desc{width:calc(100% + 18px);margin:0 -9px;color:var(--muted)}
         <div class="card set-card">
           <h2>Dữ liệu</h2>
           <h3>Đồng bộ đám mây</h3>
-          <div class="set-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="syncUpBtn" title="Đẩy bản trên máy này lên mây (thay bản trên mây)">☁️ Đồng bộ ngay</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="syncDownBtn" title="Lấy bản trên mây về, thay bản trên máy này">⬇️ Tải về máy</button>
+          <div id="syncOff" hidden>
+            <div class="sync-row">
+              <input type="text" id="syncCodeIn" placeholder="Dán mã từ máy khác" aria-label="Mã đồng bộ" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+              <button type="button" class="btn btn-ghost btn-sm" id="syncJoinBtn">Dùng mã này</button>
+              <button type="button" class="btn btn-primary btn-sm" id="syncNewBtn">Tạo mã mới</button>
+            </div>
+          </div>
+          <div id="syncOn" hidden>
+            <div class="sync-row">
+              <code id="syncCodeShow" aria-label="Mã đồng bộ"></code>
+              <button type="button" class="btn btn-ghost btn-sm" id="syncRevealBtn">Hiện</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="syncCopyBtn">Chép mã</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="syncLinkBtn" title="Mở link này trên máy khác là bật đồng bộ">Chép link</button>
+            </div>
+            <div class="set-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="syncUpBtn" title="Đẩy bản trên máy này lên mây (thay bản trên mây)">☁️ Đồng bộ ngay</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="syncDownBtn" title="Lấy bản trên mây về, thay bản trên máy này">⬇️ Tải về máy</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="syncLeaveBtn">Tắt trên máy này</button>
+            </div>
           </div>
           <p class="set-note" id="syncStatus">Chưa đồng bộ trong phiên này.</p>
           <h3>Sao lưu</h3>
@@ -1324,25 +1521,31 @@ textarea.smp-desc{width:calc(100% + 18px);margin:0 -9px;color:var(--muted)}
 <div class="modal-back" id="taskModal">
   <div class="sheet task-sheet" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
     <div class="sheet-head">
-      <h2 id="taskModalTitle">Công việc mới</h2>
+      <div class="sheet-titles"><nav class="t-crumb" id="taskCrumb" aria-label="Công việc cha" hidden></nav><h2 id="taskModalTitle">Công việc mới</h2></div>
       <button type="button" class="icon-btn" data-task-cancel aria-label="Đóng">✕</button>
     </div>
     <form class="sheet-body" id="taskForm" autocomplete="off" novalidate>
       <textarea id="fTitle" class="f-title" rows="1" maxlength="400" placeholder="Tên công việc" aria-label="Tên công việc" enterkeyhint="done"></textarea>
       <textarea id="fDesc" class="f-desc" rows="2" placeholder="Mô tả" aria-label="Mô tả"></textarea>
       <div class="tf-meta">
-        <label class="tf-row"><span class="tf-label">Key Result</span><select id="fKr" class="tf-value" aria-label="Gắn vào Key Result"></select></label>
+        <label class="tf-row" id="fKrRow"><span class="tf-label">Key Result</span><select id="fKr" class="tf-value" aria-label="Gắn vào Key Result"></select></label>
+        <label class="tf-row" id="fKindRow" hidden><span class="tf-label">Loại việc</span><select id="fQtyKind" class="tf-value" aria-label="Loại việc"><option value="qual">Định tính</option><option value="qty">Định lượng</option></select></label>
+        <div class="tf-row" id="fQtyRow" hidden title="Đã làm / mục tiêu của việc"><span class="tf-label">Kết quả</span><span class="tf-qty"><input id="fQtyDone" inputmode="decimal" autocomplete="off" placeholder="Đã làm" aria-label="Đã làm được" enterkeyhint="done"><span aria-hidden="true">/</span><input id="fQtyTarget" inputmode="decimal" autocomplete="off" placeholder="Mục tiêu" aria-label="Mục tiêu của việc" enterkeyhint="done"></span></div>
         <label class="tf-row" id="fDateRow"><span class="tf-label">Ngày</span><input type="date" id="fDate" class="tf-value" aria-label="Ngày"><span class="tf-none" aria-hidden="true">Chưa đặt</span></label>
         <div class="tf-row"><span class="tf-label">Giờ bắt đầu</span><input id="fStart" class="tf-value tf-combo" inputmode="numeric" placeholder="Chưa đặt" aria-label="Giờ bắt đầu" enterkeyhint="done"></div>
         <div class="tf-row"><span class="tf-label">Thời lượng</span><input id="fDur" class="tf-value tf-combo" inputmode="numeric" placeholder="Chưa đặt" aria-label="Thời lượng" enterkeyhint="done"></div>
       </div>
       <p class="tf-note" id="fNote" hidden></p>
+      <div class="tf-subs" id="fSubs">
+        <div id="fSubRows"></div>
+        <label class="ts-add"><span class="ts-plus" aria-hidden="true">＋</span><textarea id="fSubAdd" rows="1" maxlength="4000" placeholder="Thêm công việc con" aria-label="Thêm công việc con"></textarea></label>
+      </div>
       <button type="submit" hidden></button>
     </form>
     <div class="sheet-foot">
       <button type="button" class="del" id="taskDelete">Xoá</button>
       <span class="spacer"></span>
-      <button type="button" class="btn btn-ghost" data-task-cancel>Huỷ</button>
+      <button type="button" class="btn btn-ghost" id="taskCancel">Huỷ</button>
       <button type="button" class="btn btn-queue" id="taskToQueue">Đưa vào hàng chờ</button>
       <button type="button" class="btn btn-primary" id="taskSave">Lưu</button>
     </div>
@@ -1431,7 +1634,6 @@ const LS_KEY = 'onePercentOS_preview_dayparts_v2';
 const LEGACY_LS_KEY = 'onePercentOS_v1';
 const DEFAULT_MORNING_START = '07:00';
 const DEFAULT_EVENING_END = '00:00';
-window.__syncHadLocalDataAtBoot = Boolean(localStorage.getItem(LS_KEY) || localStorage.getItem(LEGACY_LS_KEY));
 const UI_KEY = 'vuoncam_ui_v1';            // trạng thái giao diện riêng từng máy, không đồng bộ
 const DRAFT_KEY = 'vuoncam_task_draft_v1'; // bản nháp form công việc (chống mất chữ khi lỡ tay / trang tải lại)
 
@@ -1552,7 +1754,8 @@ const taskDuration = a => Number(a?.durationMinutes) || 0;
 // ---------- State ----------
 let state = null;
 // Tuỳ chọn hiển thị tab Kế hoạch (lưu cùng dữ liệu nên máy nào cũng giống nhau).
-// planKrCount: box tiến độ KR cũ, giao diện đã bỏ — giữ khoá để máy còn chạy bản trước không lỗi.
+// planKrCount: box tiến độ KR cũ, queueGroupCount: số KR hiện trong Hàng chờ — giao diện đã bỏ cả hai,
+//   giữ khoá để máy còn chạy bản trước không lỗi. queueIdleKr (true/false): Hàng chờ hiện cả KR chưa có việc chờ.
 const PREF_RANGE = {planKrCount:[0,8,4], queueGroupCount:[1,8,4]};
 function prefNum(key){
   const [min, max, def] = PREF_RANGE[key];
@@ -1561,7 +1764,7 @@ function prefNum(key){
 }
 function defaultState(){
   // reviews/mistakes giữ lại cho tương thích file sao lưu & dữ liệu cũ (không còn giao diện).
-  return { activities:[], strategy:[], reviews:[], mistakes:[], morningStartTime:DEFAULT_MORNING_START, eveningEndTime:DEFAULT_EVENING_END, seeded:true, theme:'light', migrations:{}, prefs:{planKrCount:4, queueGroupCount:4} };
+  return { activities:[], strategy:[], reviews:[], mistakes:[], morningStartTime:DEFAULT_MORNING_START, eveningEndTime:DEFAULT_EVENING_END, seeded:true, theme:'light', migrations:{}, prefs:{planKrCount:4, queueGroupCount:4, queueIdleKr:false} };
 }
 // Tên giữ nguyên vì module đồng bộ gọi hàm này sau khi nhận dữ liệu từ mây.
 function migrateActivities(){
@@ -1572,6 +1775,10 @@ function migrateActivities(){
   state.strategy = state.strategy.filter(n => n && typeof n === 'object' && n.id);
   const nodeIds = new Set(state.strategy.map(n => n.id));
   state.strategy.forEach(n => { if(n.parentId && !nodeIds.has(n.parentId)) n.parentId = null; });
+  // KR định lượng: chỉ kiểm tra cho đúng dạng, không thêm gì vào mục chưa dùng (xem "KR định lượng").
+  state.strategy.forEach(n => {
+    if(n.metric !== undefined && (!n.metric || typeof n.metric !== 'object' || Array.isArray(n.metric))) delete n.metric;
+  });
   if(!Array.isArray(state.reviews)) state.reviews = [];
   if(!state.prefs || typeof state.prefs !== 'object' || Array.isArray(state.prefs)) state.prefs = {};
   Object.keys(PREF_RANGE).forEach(k => { state.prefs[k] = prefNum(k); });
@@ -1595,6 +1802,8 @@ function migrateActivities(){
     if(!a.date){ a.date = null; a.daypart = null; a.startTime = null; }
     else if(!DAYPART_IDS.includes(a.daypart)) a.daypart = activityDaypart(a);
     if(a.krId && !nodeIds.has(a.krId)) a.krId = null;
+    if(a.qty !== undefined){ const q = cleanQty(a.qty); if(q) a.qty = q; else delete a.qty; }
+    if(a.subtasks !== undefined){ const k = cleanSubs(a.subtasks); if(k.length) a.subtasks = k; else delete a.subtasks; }
   });
 }
 function load(){
@@ -1634,12 +1843,14 @@ function undoLastChange(){
 }
 
 // ---------- Trạng thái giao diện riêng từng máy ----------
-// queueOpen: Hàng chờ đang mở hay thu gọn (mặc định thu gọn) · st: đang ở trang chủ hay sơ đồ của chiến lược nào
-let ui = {tab:'plan', queueOpen:false, queueAll:false, st:{view:'home', id:null}};
+// queueOpen: Hàng chờ đang mở hay thu gọn (mặc định thu gọn) · qFold: nhóm Milestone đang thu gọn trong Hàng chờ
+// · st: đang ở trang chủ hay sơ đồ của chiến lược nào
+let ui = {tab:'plan', queueOpen:false, qFold:{}, st:{view:'home', id:null}};
 function loadUI(){
   try{ ui = Object.assign(ui, JSON.parse(localStorage.getItem(UI_KEY) || '{}')); }catch(e){}
   if(!ui.st || typeof ui.st !== 'object') ui.st = {view:'home', id:null};
-  delete ui.expanded; delete ui.zoom; delete ui.collapsed;      // của các bản trước
+  if(!ui.qFold || typeof ui.qFold !== 'object' || Array.isArray(ui.qFold)) ui.qFold = {};
+  delete ui.expanded; delete ui.zoom; delete ui.collapsed; delete ui.queueAll;      // của các bản trước
 }
 function saveUI(){ try{ localStorage.setItem(UI_KEY, JSON.stringify(ui)); }catch(e){} }
 let viewDate = todayStr();
@@ -2525,7 +2736,8 @@ document.getElementById('timerDone').addEventListener('click', () => {
 //   Tầng suy ra từ độ sâu: 0 Chiến lược & tầm nhìn · 1 Goal · 2 Milestone · 3 Key Result.
 //   Mã ngắn thống nhất tiếng Anh: G1 · M1 · KR1. Công việc gắn vào KR qua activity.krId.
 //   Tiến độ luôn tính lúc hiển thị, không lưu: KR = việc xong / mọi việc gắn (kể cả việc trong
-//   hàng chờ); tầng trên = trung bình các mục con.
+//   hàng chờ); tầng trên = trung bình các mục con. Chỉ việc đã tick xong mới tính, kể cả việc định lượng
+//   (xem "KR: việc định lượng + việc định tính" bên dưới).
 //   Tab có 2 lớp (ui.st.view):
 //     home – mỗi chiến lược là một box đóng: tiến độ chung + bảng các goal
 //     map  – sơ đồ cây phân nhánh kiểu Root. Bấm một thẻ -> box bên phải: xem tiến độ và sửa
@@ -2608,9 +2820,10 @@ const linkedTasks = id => (taskIndex ? taskIndex.get(id) : state.activities.filt
 function progressOf(node, guard=0){
   if(progMemo && progMemo.has(node.id)) return progMemo.get(node.id);
   const kids = guard > 10 ? [] : childrenOf(node.id);
-  const parts = kids.map(k => progressOf(k, guard+1).pct);
   const tasks = linkedTasks(node.id);
   const done = tasks.filter(isCompleted).length;
+  const parts = kids.map(k => progressOf(k, guard+1).pct);
+  // Mỗi việc ngang nhau và chỉ tính khi đã tick xong (việc định lượng nhập đủ số mà chưa tick vẫn là chưa xong).
   if(tasks.length) parts.push(done / tasks.length * 100);
   const pct = parts.length ? parts.reduce((s,x) => s + x, 0) / parts.length : 0;
   const res = {pct, tasks:tasks.length, done, kids:kids.length};
@@ -2618,6 +2831,68 @@ function progressOf(node, guard=0){
   return res;
 }
 const pctText = pct => `${pct >= 100 ? 100 : Math.floor(pct)}%`;
+
+// ----- KR: việc định lượng + việc định tính -----
+//   Một KR gồm 2 phần việc, cùng tính vào tiến độ:
+//   · Việc định tính (không có a.qty): xong / chưa xong.
+//   · Việc định lượng: a.qty = {target, done} (ô trống = null). VD "Nhập 60 DN lên phần mềm": mục tiêu 60, đã làm 35.
+//     Nhập ngay trong form công việc, đơn vị theo KR. Nhập đủ mục tiêu thì việc tự tick xong.
+//   Tiến độ KR = số việc đã tick xong / tổng số việc (cả 2 loại, mỗi việc ngang nhau). Số đã làm của việc định lượng
+//   không đẩy %: 60/60 mà chưa tick vẫn là chưa xong. => KR chỉ 100% khi mọi việc của nó đều đã tick xong.
+//   Số chỉ nằm ở từng việc định lượng (đã làm / mục tiêu của việc); KR không có ô số riêng.
+//   Tính lúc hiển thị nên tick / bỏ tick / Hoàn tác / đồng bộ đều tự đúng.
+//   (Các bản thử trước có mục tiêu số của KR node.metric và nhật ký node.checkins: để nguyên trong dữ liệu, không dùng.)
+// Số gõ kiểu Việt: "1,5" = 1.5 · "1.500.000" = 1500000 · "+3" · "-2". Sai -> null.
+function parseNum(raw){
+  let s = String(raw ?? '').trim().replace(/\s+/g, '');
+  if(!s) return null;
+  if(/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+  s = s.replace(',', '.');
+  if(!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  const v = Number(s);
+  return Number.isFinite(v) ? v : null;
+}
+const fmtNum = v => Number(v || 0).toLocaleString('vi-VN', {maximumFractionDigits:2});
+const numInputVal = v => v === null || v === undefined || v === '' ? '' : String(v).replace('.', ',');
+// Số của một việc định lượng: {target, done}, ô trống = null (việc định lượng chưa đặt số vẫn là việc định lượng).
+function cleanQty(q){
+  if(!q || typeof q !== 'object' || Array.isArray(q)) return null;
+  const num = v => v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) || Number(v) < 0 ? null : Number(v);
+  return {target:num(q.target), done:num(q.done)};
+}
+const qtyOf = a => a && a.qty && typeof a.qty === 'object' ? a.qty : null;
+// Số đã làm của một việc định lượng để hiển thị: đã tick xong = đủ mục tiêu của việc (hoặc số đã làm nếu nhiều hơn); chưa xong = số đã nhập.
+function qtyGot(a){
+  const q = qtyOf(a), t = Number(q?.target) || 0, d = Number(q?.done) || 0;
+  return isCompleted(a) ? Math.max(t, d) : d;
+}
+// Thanh số trên thẻ việc định lượng (0..100): đã làm / mục tiêu của việc. Chỉ để xem, không tính vào % KR.
+function qtyBarPct(a){
+  const t = Number(qtyOf(a)?.target) || 0;
+  return t > 0 ? Math.min(100, qtyGot(a) / t * 100) : isCompleted(a) ? 100 : 0;
+}
+// "35/60" của một việc định lượng ('' với việc định tính).
+function qtyLabel(a){
+  const q = qtyOf(a);
+  if(!q) return '';
+  const t = Number(q.target) || 0, got = qtyGot(a);
+  return t || got ? `${fmtNum(got)}${t ? '/' + fmtNum(t) : ''}` : 'chưa đặt số';
+}
+// Dòng chữ cho tooltip thẻ việc.
+const taskQtyText = a => qtyOf(a) ? `Việc định lượng: ${qtyLabel(a)}` : '';
+// "35/60" trên thẻ việc định lượng ('' với việc định tính).
+function taskQtyHtml(a, cls='task-qty'){
+  const q = qtyOf(a);
+  if(!q) return '';
+  const t = Number(q.target) || 0, got = qtyGot(a);
+  if(!t && !got) return cls === 'kt-qty' ? '<span class="kt-qty none" title="Mở việc để đặt mục tiêu và số đã làm">chưa đặt số</span>' : '';
+  const tip = `Đã làm ${qtyLabel(a)}${isCompleted(a) && t > (Number(q.done) || 0) ? ' (việc đã xong, tính đủ mục tiêu)' : ''}`;
+  return `<span class="${cls}" title="${esc(tip)}">${esc(qtyLabel(a))}</span>`;
+}
+// Thứ tự việc của một KR: việc định lượng trước, chưa xong trước, rồi theo ngày giờ.
+const krTaskOrder = tasks => [...tasks].sort((a,b) =>
+  ((qtyOf(a) ? 0 : 1) - (qtyOf(b) ? 0 : 1)) || (isCompleted(a) - isCompleted(b)) || ((a.date ? 0 : 1) - (b.date ? 0 : 1)) ||
+  String(a.date || '').localeCompare(String(b.date || '')) || String(a.startTime || '').localeCompare(String(b.startTime || '')));
 // Ngày gần nhất tính từ mục đó trở lên (chỉ dùng để xếp thứ tự ưu tiên trong Hàng chờ).
 function dueInfo(node){
   let n = node, guard = 0;
@@ -2668,18 +2943,27 @@ function whenText(t){
   return t.date ? fmtShort(t.date) + (t.startTime ? ' · ' + t.startTime : '') : 'Hàng chờ';
 }
 // Danh sách công việc của một KR (box bên phải sơ đồ và cửa sổ xem nhanh ở tab Kế hoạch).
-function krTasksHtml(node){
-  const tasks = [...linkedTasks(node.id)].sort((a,b) =>
-    (isCompleted(a) - isCompleted(b)) || ((a.date ? 0 : 1) - (b.date ? 0 : 1)) ||
-    String(a.date || '').localeCompare(String(b.date || '')) || String(a.startTime || '').localeCompare(String(b.startTime || '')));
+// part 'qty' / 'qual' = chỉ việc định lượng / định tính.
+function krTasksHtml(node, part){
+  const tasks = krTaskOrder(linkedTasks(node.id).filter(a => !part || (part === 'qty') === !!qtyOf(a)));
   return `<div class="kr-tasks">${tasks.map(t => {
     const done = isCompleted(t);
     return `<div class="kt ${done ? 'done' : ''}" data-task="${esc(t.id)}">
       <input type="checkbox" data-kt-done ${done ? 'checked' : ''} aria-label="Hoàn thành ${esc(t.title)}">
       <button type="button" class="kt-title" data-kt-open title="${esc(t.title)}"><span>${esc(t.title)}</span></button>
-      <span class="kt-when ${t.date || done ? '' : 'q'}">${esc(whenText(t))}</span>
+      ${taskQtyHtml(t, 'kt-qty')}<span class="kt-when ${t.date || done ? '' : 'q'}">${esc(whenText(t))}</span>
     </div>`;
   }).join('')}</div>`;
+}
+// Hai phần việc của KR. addBox (chỉ box sơ đồ) = có ô thêm việc; cửa sổ xem nhanh bỏ qua phần chưa có việc.
+function krPartsHtml(n, addBox){
+  const tasks = linkedTasks(n.id), qt = tasks.filter(qtyOf), ql = tasks.filter(a => !qtyOf(a));
+  const sec = (name, list) => `<div class="smp-sec">${name}${list.length ? ` <span>${list.filter(isCompleted).length}/${list.length}</span>` : ''}</div>`;
+  let h = '';
+  if(addBox || qt.length) h += sec('Việc định lượng', qt) + krTasksHtml(n, 'qty') + (addBox ? addBox('qtask', 'Thêm việc định lượng · VD: Nhập DN lên CRM / 60') : '');
+  if(addBox || ql.length) h += sec('Việc định tính', ql) + krTasksHtml(n, 'qual') + (addBox ? addBox('task', 'Thêm việc định tính') : '');
+  if(!tasks.length && !addBox) h += sec('Công việc', []);
+  return h + '<div class="ms-hint kr-rule">% KR = số việc đã tick xong / tổng số việc. Việc định lượng nhập đủ số mà chưa tick vẫn là chưa xong.</div>';
 }
 
 // ----- Trang chủ: mỗi chiến lược là một box đóng -----
@@ -2742,7 +3026,7 @@ function renderStHead(view, root){
 // ----- Vẽ -----
 let strategyRenderPending = false;
 // Đang gõ trong box bên phải thì không vẽ lại box (mất con trỏ, mất chữ đang gõ dở bằng bộ gõ tiếng Việt).
-const isEditingStrategy = () => !!document.activeElement?.matches?.('#stPanel textarea, #stPanel input[type="date"]');
+const isEditingStrategy = () => !!document.activeElement?.matches?.('#stPanel textarea, #stPanel input:not([type="checkbox"]), #stPanel select');
 function autosize(ta){
   if(!ta || !ta.offsetParent) return;
   ta.style.height = 'auto';
@@ -2792,16 +3076,18 @@ const MAPV = {k:1, tx:0, ty:0, key:null, W:0, H:0, rootY:0, lay:new Map(), sel:n
   depth:null, autoD:MAX_LEVEL, fold:new Map(), fresh:new Set(), needFit:true};
 const MFONT = "'Be Vietnam Pro', system-ui, sans-serif";
 const MBODY = "Inter, system-ui, sans-serif";
-const MW = [270, 226, 216, 210];               // độ rộng thẻ theo tầng
+const MW = [270, 226, 216, 210, 206];          // độ rộng thẻ theo tầng (tầng 4 = công việc của KR)
 const MGX = 54;                                 // khoảng cách giữa hai cột
 const MCOLX = MW.map((w, i) => MW.slice(0, i).reduce((s, x) => s + x + MGX, 0));
-const MGAP = [24, 14, 10, 10];                  // khoảng cách giữa các nhánh con, theo tầng của cha
+const MGAP = [24, 14, 10, 8, 8];                // khoảng cách giữa các nhánh con, theo tầng của cha
 const MTXT = [                                  // [độ đậm, cỡ chữ, cao dòng, số dòng tối đa]
   [700, 15, 21, 4],
   [700, 13.5, 19, 3],
   [600, 13, 18, 3],
-  [600, 12.5, 17.5, 3]
+  [600, 12.5, 17.5, 3],
+  [500, 12, 16.5, 2]
 ];
+const TASK_LVL = MAX_LEVEL + 1;                 // tầng công việc trên sơ đồ (nối ra từ KR)
 const META_FONT = `500 11px ${MBODY}`;
 const NOTE_FONT = `600 10px ${MBODY}`;
 const FIT = {padX:28, top:58, bottom:30};
@@ -2864,14 +3150,51 @@ function nodeBox(n, lvl){
   }
   return b;
 }
+// Thẻ công việc trên sơ đồ: ô tick bên trái, tên tối đa 2 dòng; việc định lượng có thêm thanh + "35/60 DN".
+function taskBox(a){
+  const ctx = mapCtx || (mapCtx = document.createElement('canvas').getContext('2d'));
+  const [fw, fs, lh, maxL] = MTXT[TASK_LVL], w = MW[TASK_LVL];
+  ctx.font = `${fw} ${fs}px ${MFONT}`;
+  const lines = wrapLines(ctx, a.title || 'Công việc', w - 44, maxL);
+  const q = qtyOf(a);
+  const b = {n:a, task:true, lvl:TASK_LVL, w, lines, fw, fs, lh, labH:15, q, done:isCompleted(a), p:{pct:qtyBarPct(a)},
+    note:whenText(a), hasKids:false, open:false, kids:[]};
+  b.tTop = 9;
+  b.by = b.tTop + lines.length * lh + 6;
+  if(q){
+    b.qtxt = qtyLabel(a);
+    ctx.font = `800 11px ${MBODY}`;
+    b.qw = ctx.measureText(b.qtxt).width;
+  }
+  b.h = Math.round(q ? b.by + 15 : b.by + 3);
+  return b;
+}
+function taskSvg(b){
+  const a = b.n, base = b.tTop + Math.round(b.lh * 0.74);
+  const title = `<text class="tt" style="font:${b.fw} ${b.fs}px ${MFONT}">${b.lines.map((ln, i) => `<tspan x="32" y="${r1(base + i * b.lh)}">${esc(ln)}</tspan>`).join('')}</text>`;
+  let s = `<g class="smn smt${b.done ? ' is-done' : ''}${b.q ? ' is-qty' : ''}" data-tid="${esc(a.id)}" transform="translate(${r1(b.x)},${r1(b.y)})"><title>${esc(taskTip(a))}</title>`;
+  s += `<rect class="card" width="${b.w}" height="${b.h}" rx="10"/>`;
+  s += `<text class="kick" x="2" y="-6">${b.q ? 'VIỆC ĐỊNH LƯỢNG' : 'VIỆC ĐỊNH TÍNH'}</text>`;
+  if(b.note) s += `<text class="meta" x="${b.w - 2}" y="-6" text-anchor="end" style="font:${NOTE_FONT}">${esc(b.note)}</text>`;
+  s += `<g class="smt-chk" data-tcheck transform="translate(17,${r1(b.tTop + b.lh / 2)})"><title>${b.done ? 'Bỏ đánh dấu xong' : 'Đánh dấu xong'}</title><circle r="7.5"/>${b.done ? '<path d="M-3.3 0.2l2.2 2.2 4.2-4.4"/>' : ''}</g>`;
+  s += title;
+  if(b.q){
+    s += svgBar(32, b.by, Math.max(24, b.w - 32 - 12 - b.qw - 8), 5, b.p.pct);
+    s += `<text class="pc" x="${b.w - 12}" y="${r1(b.by + 6)}" text-anchor="end">${esc(b.qtxt)}</text>`;
+  }
+  return s + '</g>';
+}
 const mapDepthNow = () => MAPV.depth ?? MAPV.autoD;
 function layoutMap(root, depth, useFold){
   function build(n, lvl){
     const b = nodeBox(n, lvl);
     const kids = lvl < MAX_LEVEL ? childrenOf(n.id) : [];
-    b.hasKids = kids.length > 0;
+    // KR: nối ra các việc triển khai. Định lượng trước; giữ nguyên thứ tự khi tick để thẻ không chạy khỏi con trỏ.
+    const tasks = lvl === MAX_LEVEL ? [...linkedTasks(n.id)].sort((a,b) => (qtyOf(a) ? 0 : 1) - (qtyOf(b) ? 0 : 1)) : [];
+    b.hasKids = kids.length > 0 || tasks.length > 0;
+    b.nTasks = tasks.length;
     b.open = b.hasKids && (lvl === 0 || (useFold && MAPV.fold.has(n.id) ? MAPV.fold.get(n.id) : lvl < depth));
-    b.kids = b.open ? kids.map(k => build(k, lvl + 1)) : [];
+    b.kids = !b.open ? [] : tasks.length ? tasks.map(taskBox) : kids.map(k => build(k, lvl + 1));
     return b;
   }
   const L = build(root, 0);
@@ -2927,8 +3250,10 @@ function nodeSvg(b){
     if(done) s += `<g class="chk" transform="translate(${b.w - 9},0)"><circle r="8.5"/><path d="M-3.6 0.2l2.4 2.4 4.6-4.8"/></g>`;
   }
   if(b.hasKids && b.lvl){
-    const lbl = b.open ? '−' : '+' + (subtreeIds(n.id).size - 1), pw = Math.max(22, lbl.length * 7 + 12);
-    s += `<g class="smf" data-fold="${esc(n.id)}" transform="translate(${r1(b.w - 5 + pw / 2)},${r1(b.h / 2)})"><title>${b.open ? 'Thu gọn nhánh' : `Mở nhánh (${lbl.slice(1)} mục)`}</title><rect x="${-pw / 2}" y="-10" width="${pw}" height="20" rx="10"/><text y="4" text-anchor="middle">${lbl}</text></g>`;
+    const cnt = b.lvl >= MAX_LEVEL ? b.nTasks : subtreeIds(n.id).size - 1;
+    const lbl = b.open ? '−' : '+' + cnt, pw = Math.max(22, lbl.length * 7 + 12);
+    const tip = b.open ? (b.lvl >= MAX_LEVEL ? 'Ẩn công việc' : 'Thu gọn nhánh') : b.lvl >= MAX_LEVEL ? `Hiện ${cnt} công việc` : `Mở nhánh (${cnt} mục)`;
+    s += `<g class="smf" data-fold="${esc(n.id)}" transform="translate(${r1(b.w - 5 + pw / 2)},${r1(b.h / 2)})"><title>${tip}</title><rect x="${-pw / 2}" y="-10" width="${pw}" height="20" rx="10"/><text y="4" text-anchor="middle">${lbl}</text></g>`;
   }
   return s + '</g>';
 }
@@ -2938,10 +3263,10 @@ function drawMap(M){
     const cy = b.y + b.h / 2;
     b.kids.forEach(k => {
       const x1 = b.x + b.w, x2 = k.x, y2 = k.y + k.h / 2, mx = (x1 + x2) / 2;
-      edges += `<path class="sme e${Math.min(b.lvl, 2)}" d="M${r1(x1)} ${r1(cy)}C${r1(mx)} ${r1(cy)} ${r1(mx)} ${r1(y2)} ${r1(x2)} ${r1(y2)}"/>`;
+      edges += `<path class="sme e${b.lvl >= MAX_LEVEL ? 3 : Math.min(b.lvl, 2)}" d="M${r1(x1)} ${r1(cy)}C${r1(mx)} ${r1(cy)} ${r1(mx)} ${r1(y2)} ${r1(x2)} ${r1(y2)}"/>`;
       walk(k);
     });
-    nodes += nodeSvg(b);
+    nodes += b.task ? taskSvg(b) : nodeSvg(b);
   })(M.L);
   $('stMapG').innerHTML = `<g class="sm-edges">${edges}</g>${nodes}`;
 }
@@ -3105,8 +3430,9 @@ function renderMapPanel(){
     h += `<div class="smp-sec">${esc(LEVELS[lvl + 1].name)}${kids.length ? ` <span>${done}/${kids.length}</span>` : ''}</div>
       ${kids.map(k => kidRowHtml(k, lvl + 1)).join('')}${addBox('node', LEVELS[lvl + 1].add)}`;
   }
-  if(lvl >= MAX_LEVEL || prog.tasks){   // (mục từng là KR rồi đổi tầng vẫn còn việc gắn trực tiếp)
-    h += `<div class="smp-sec">Công việc${prog.tasks ? ` <span>${prog.done}/${prog.tasks}</span>` : ''}</div>${krTasksHtml(n)}${lvl >= MAX_LEVEL ? addBox('task', 'Thêm công việc') : ''}`;
+  if(lvl >= MAX_LEVEL) h += krPartsHtml(n, addBox);
+  else if(prog.tasks){   // (mục từng là KR rồi đổi tầng vẫn còn việc gắn trực tiếp)
+    h += `<div class="smp-sec">Công việc <span>${prog.done}/${prog.tasks}</span></div>${krTasksHtml(n)}`;
   }
   panel.innerHTML = h + '</div>';
   panel.hidden = false;
@@ -3138,6 +3464,12 @@ function toggleFold(id){
 function mapTap(t){
   const f = t.closest?.('[data-fold]');
   if(f){ toggleFold(f.dataset.fold); return; }
+  const tg = t.closest?.('[data-tid]');      // thẻ công việc: bấm ô tròn = xong / chưa xong, bấm thẻ = mở form
+  if(tg){
+    const act = findAct(tg.dataset.tid);
+    if(act){ if(t.closest('[data-tcheck]')) setTaskDone(act, !isCompleted(act)); else openTaskEditor({id:act.id}); }
+    return;
+  }
   const g = t.closest?.('[data-nid]');
   if(g){ selectMapNode(g.dataset.nid); return; }
   if(MAPV.sel){ MAPV.sel = null; renderStrategy(true); }
@@ -3251,6 +3583,11 @@ function addUnder(parent, titles, kind){
   flushTitleSave();
   let last = null;
   if(kind === 'task') titles.forEach(t => addQueueTask(t, parent.id));
+  else if(kind === 'qtask') titles.forEach(t => {
+    const m = t.match(/^(.*\S)\s+[\/|]\s*([\d.,]+)$/), target = m ? parseNum(m[2]) : null;
+    const a = addQueueTask(m && target !== null ? m[1] : t, parent.id);
+    a.qty = {target:target !== null && target >= 0 ? target : null, done:null};
+  });
   else{
     MAPV.fresh.clear();
     titles.forEach(t => { last = newNode(parent.id, t).id; MAPV.fresh.add(last); });
@@ -3588,6 +3925,117 @@ function krOptionsHtml(selectedId){
 // =====================================================
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const findAct = id => state.activities.find(a => a.id === id) || null;
+
+// ----- Công việc con -----
+// Nằm ngay trong công việc gốc: a.subtasks = [{id, title, description, date, startTime, durationMinutes,
+// completed, status, createdAt, order, subtasks}], tối đa 5 cấp dưới việc gốc. (Bản tháng 9 từng dùng a.subs
+// với kiểu khác — giữ nguyên, không đọc.) Việc con không có Key Result: đi theo việc gốc.
+// date = null nghĩa là theo ngày của việc cha. Giờ và thời lượng của việc con chỉ để xếp thứ tự và nhắc việc,
+// không chiếm quỹ giờ trong ngày (việc gốc đã chiếm rồi), cũng không thành thẻ riêng ở các buổi.
+const SUB_MAX_DEPTH = 5;
+const subList = n => Array.isArray(n?.subtasks) ? n.subtasks : [];
+function cleanSubs(list, depth=1){
+  if(!Array.isArray(list) || depth > SUB_MAX_DEPTH) return [];
+  return list.filter(x => x && typeof x === 'object' && x.id && typeof x.title === 'string').map(x => {
+    delete x.krId; delete x.daypart;
+    if(x.completed === undefined) x.completed = x.status === 'done';
+    if(!isDateStr(x.date)) x.date = null;
+    if(x.startTime && timeToMinutes(x.startTime) === null) x.startTime = null;
+    const kids = cleanSubs(x.subtasks, depth + 1);
+    if(kids.length) x.subtasks = kids; else delete x.subtasks;
+    return x;
+  });
+}
+// Anh em cùng cấp: theo ngày rồi theo giờ như trong một buổi (việc chưa có giờ đứng sau), cùng giờ thì theo thứ tự thêm.
+function sortSubs(list, inhDate){
+  const day = x => x.date || inhDate || '9999-12-31';
+  return list.slice().sort((a, b) => day(a).localeCompare(day(b)) || compareByTime(a, b));
+}
+function subAt(list, path){
+  let node = null, cur = list;
+  for(const id of path || []){ node = cur.find(x => x.id === id) || null; if(!node) return null; cur = subList(node); }
+  return node;
+}
+// Xong một việc con thì các việc con của nó cũng xong; bỏ tick thì chỉ bỏ đúng việc đó.
+function markSubDone(node, done){
+  markCompleted(node, done);
+  if(done) subList(node).forEach(k => { if(!isCompleted(k)) markSubDone(k, true); });
+}
+// Xong hết việc con thì việc cha tự xong, lần lượt lên từng cấp; mở lại hay thêm một việc con thì các cấp cha
+// đang xong cũng mở lại. path = đường tới việc vừa đổi. Trả về: việc gốc có phải đổi theo không.
+function syncSubParents(list, path, done){
+  for(let k = path.length - 1; k > 0; k--){
+    const p = subAt(list, path.slice(0, k));
+    if(!p || isCompleted(p) === done) continue;
+    if(done && !subList(p).every(isCompleted)) return false;
+    markCompleted(p, done);
+  }
+  return !done || (list.length > 0 && list.every(isCompleted));
+}
+// Form chỉ sửa bản nháp nên lúc Lưu mới so cây cũ với cây mới: có việc con nào vừa được tick, vừa mở lại hay thêm mới.
+// Chỉ xoá bớt việc con thì không tính là làm xong.
+function subDoneDiff(before, after){
+  const was = new Map(), r = {ticked:false, reopened:false};
+  const walk = (l, fn) => l.forEach(x => { fn(x); walk(subList(x), fn); });
+  walk(before, x => was.set(x.id, isCompleted(x)));
+  walk(after, x => { if(isCompleted(x)){ if(!was.get(x.id)) r.ticked = true; } else if(was.get(x.id) !== false) r.reopened = true; });
+  return r;
+}
+// Việc con kế tiếp = việc chưa xong đứng đầu danh sách (đi sâu vào việc con của nó nếu còn việc chưa xong),
+// danh sách mỗi cấp xếp theo giờ bắt đầu sớm nhất như trong form. Việc gốc đã xong thì không hiện.
+function nextSub(a){
+  if(!a || isCompleted(a)) return null;
+  const walk = (list, date, path) => {
+    for(const x of sortSubs(list, date)){
+      if(isCompleted(x)) continue;
+      const d = x.date || date, p = path.concat(x.id);
+      return walk(subList(x), d, p) || {node:x, path:p, date:d};
+    }
+    return null;
+  };
+  return walk(subList(a), a.date, []);
+}
+// Việc con đi theo ngày của việc cha thì giờ cũng dời theo khi việc gốc đổi giờ (kéo thả, xếp lịch nhanh, sửa trong form).
+// Việc con đã đặt ngày riêng thì giữ nguyên giờ. Việc gốc trước đó chưa có giờ (từ hàng chờ lên) thì lấy việc con
+// sớm nhất làm mốc: việc con đầu tiên bắt đầu cùng lúc với việc gốc.
+function subTimesBase(list){
+  let m = null;
+  const walk = l => l.forEach(x => { if(x.date) return; const t = timeToMinutes(x.startTime); if(t !== null && (m === null || t < m)) m = t; walk(subList(x)); });
+  walk(list);
+  return m;
+}
+function shiftSubTimes(list, delta){
+  list.forEach(x => {
+    if(x.date) return;
+    const t = timeToMinutes(x.startTime);
+    if(t !== null) x.startTime = minutesToClock(Math.min(MINUTES_PER_DAY - 1, Math.max(0, t + delta)));
+    shiftSubTimes(subList(x), delta);
+  });
+}
+function moveSubsWith(list, oldStart, newStart){
+  const n = timeToMinutes(newStart);
+  if(n === null || !list.length) return false;
+  const o = timeToMinutes(oldStart) ?? subTimesBase(list);
+  if(o === null || o === n) return false;
+  shiftSubTimes(list, n - o);
+  return true;
+}
+function subOpenCount(list){
+  return list.reduce((n, x) => n + (isCompleted(x) ? 0 : 1) + subOpenCount(subList(x)), 0);
+}
+function setSubDone(act, path, done){
+  const list = subList(act), node = subAt(list, path);
+  if(!node) return;
+  const before = done ? progressSnapshot() : null;
+  markSubDone(node, done);
+  const root = syncSubParents(list, path, done) && isCompleted(act) !== done;      // việc gốc đổi theo
+  if(root) markCompleted(act, done);
+  save();
+  renderAll();
+  toast(done ? (root ? `Đã xong “${clip(act.title, 44)}”.` : `Đã xong “${clip(node.title, 40)}”.`) : 'Đã bỏ đánh dấu xong.',
+    {action:'Hoàn tác', onAction:undoLastChange});
+  if(root && done) celebrateDone(act, before);
+}
 function dayItems(date){ return state.activities.filter(a => a.date === date); }
 function compareByTime(a,b){
   const at = timeToMinutes(a.startTime), bt = timeToMinutes(b.startTime);
@@ -3687,10 +4135,15 @@ function taskPlayHtml(a){
   const tip = dur ? `Đếm ngược ${fmtMins(dur)}` : 'Bắt đầu tập trung';
   return `<button type="button" class="task-play${dur ? ' has-dur' : ''}${dur >= 1000 ? ' is-long' : ''}" data-play title="${tip}" aria-label="${tip}"><span class="tp-ico" aria-hidden="true">▶</span>${dur ? `<span class="tp-dur" aria-hidden="true">${dur}<small>'</small></span>` : ''}</button>`;
 }
+function whenLine(x){
+  const dur = taskDuration(x), s = timeToMinutes(x.startTime);
+  return [s !== null ? x.startTime + (dur ? '–' + minutesToClock(Math.min(s + dur, MINUTES_PER_DAY)) : '') : '', dur ? fmtMins(dur) : ''].filter(Boolean).join(' · ');
+}
 function taskTip(a){
-  const dur = taskDuration(a), s = timeToMinutes(a.startTime);
-  const when = [s !== null ? a.startTime + (dur ? '–' + minutesToClock(Math.min(s + dur, MINUTES_PER_DAY)) : '') : '', dur ? fmtMins(dur) : ''].filter(Boolean).join(' · ');
-  return a.title + (when ? '\n' + when : '');
+  const when = whenLine(a), nx = nextSub(a);
+  const nxWhen = nx ? [nx.date && nx.date !== a.date ? fmtShort(nx.date) : '', whenLine(nx.node)].filter(Boolean).join(' · ') : '';
+  const qt = taskQtyText(a);
+  return a.title + (when ? '\n' + when : '') + (qt ? '\n' + qt : '') + (nx ? `\n↳ ${nx.node.title}${nxWhen ? ' (' + nxWhen + ')' : ''}` : '');
 }
 // ----- Gắn công việc vào Key Result ngay trên thẻ (máy tính) -----
 // Nút bia ngắm: tím, tâm đặc = đã gắn; xám, tâm rỗng = chưa gắn. Thẻ không ghi tên Key Result ra ngoài, chỉ hiện khi rê chuột.
@@ -3754,11 +4207,17 @@ function linkTask(id, krId){
   flashTask(id);
   toast(kr ? `Đã gắn vào ${nodeCodeShort(kr)} · ${clip(nodeName(kr), 44)}.` : 'Đã bỏ gắn Key Result.', {action:'Hoàn tác', onAction:undoLastChange});
 }
+// Còn công việc con chưa xong: tên việc gốc 1 dòng, dòng dưới là việc con kế tiếp (thẻ vẫn cao như mọi thẻ khác).
+function taskNextHtml(nx){
+  const x = nx.node, t = timeToMinutes(x.startTime) !== null ? x.startTime : '', when = whenLine(x);
+  return `<span class="task-next" data-sub-open title="${esc('↳ ' + x.title + (when ? '\n' + when : ''))}"><button type="button" class="tn-dot" data-sub-done title="Xong: ${esc(x.title)}" aria-label="Đánh dấu xong: ${esc(x.title)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M5 8.3l2.1 2.1L11.2 6"/></svg></button>${t ? `<b class="tn-time">${esc(t)}</b>` : ''}<span class="tn-title">${esc(x.title)}</span></span>`;
+}
 function taskCardHtml(a){
-  const done = isCompleted(a);
-  return `<div class="task ${done ? 'done' : ''}" data-id="${esc(a.id)}">
+  const done = isCompleted(a), nx = done ? null : nextSub(a);
+  const name = `<span class="task-title">${esc(a.title)}</span>`;
+  return `<div class="task ${done ? 'done' : ''}${nx ? ' has-sub' : ''}" data-id="${esc(a.id)}">
     <input type="checkbox" class="task-check" data-complete ${done ? 'checked' : ''} aria-label="Hoàn thành">
-    <div class="task-body" title="${esc(taskTip(a))}"><span class="task-title">${esc(a.title)}</span>${taskWhenHtml(a)}</div>
+    <div class="task-body" title="${esc(taskTip(a))}">${nx ? `<span class="task-main">${name}${taskNextHtml(nx)}</span>` : name}${taskWhenHtml(a)}${taskQtyHtml(a)}</div>
     ${krPickHtml(a)}
     ${taskPlayHtml(a)}
   </div>`;
@@ -3856,16 +4315,18 @@ function queueItems(){
   return state.activities.filter(a => !a.date && !isCompleted(a))
     .sort((a,b) => String(b.onHoldAt || b.createdAt || '').localeCompare(String(a.onHoldAt || a.createdAt || '')));
 }
-// KR đang chạy = còn việc chưa xong. Xong hết thì nhóm tự biến mất, chỉ có pop-up chúc mừng.
-// (Việc chờ gắn vào một mục không còn là KR sau khi đổi tầng vẫn có nhóm riêng.)
+// Mỗi dòng Hàng chờ là một KR đang có việc chờ. Cài đặt "Hàng chờ hiện cả KR chưa có việc chờ" (prefs.queueIdleKr)
+// thêm KR đã xếp lịch hết việc hoặc chưa có việc nào, để thêm việc ngay tại đó. KR xong hết việc thì tự biến mất,
+// chỉ có pop-up chúc mừng. (Việc chờ gắn vào một mục không còn là KR sau khi đổi tầng vẫn có dòng riêng.)
 function queueLanes(){
+  const idle = !!state.prefs?.queueIdleKr;
   beginProgressPass();
   const order = computeTreeOrder();
   const lanes = state.strategy.map(n => {
-    const open = linkedTasks(n.id).filter(a => !isCompleted(a));
+    const lvl = levelOf(n), tasks = linkedTasks(n.id), open = tasks.filter(a => !isCompleted(a));
     const wait = open.filter(a => !a.date).length;
-    if(!open.length || (levelOf(n) < MAX_LEVEL && !wait)) return null;
-    return {n, p:progressOf(n), wait, live:wait || open.some(a => a.date === viewDate) ? 1 : 0, due:dueInfo(n).date, order:order.get(n.id) ?? 1e9};
+    if(!wait && !(idle && lvl >= MAX_LEVEL && (open.length || !tasks.length))) return null;
+    return {n, lvl, p:progressOf(n), wait, live:wait || open.some(a => a.date === viewDate) ? 1 : 0, due:dueInfo(n).date, order:order.get(n.id) ?? 1e9};
   }).filter(Boolean);
   endProgressPass();
   // Ưu tiên: KR có việc chờ / việc trong ngày → ngày gần → tiến độ cao (sắp xong) → thứ tự trong cây.
@@ -3873,48 +4334,63 @@ function queueLanes(){
 }
 // Tên nhóm mà một việc chờ sẽ nằm vào.
 const queueGroupName = a => { const n = nodeById(a.krId); return n ? `nhóm “${clip(nodeName(n), 40)}”` : 'nhóm Khác'; };
-let laneFocus = null;   // KR của việc vừa đưa vào hàng chờ: nhóm này phải nhìn thấy được dù đang quá số nhóm cài đặt
-function pickLanes(all, limit){
-  if(ui.queueAll || all.length <= limit) return all;
-  const shown = all.slice(0, limit);
-  const want = laneFocus && !shown.some(x => x.n.id === laneFocus) ? all.find(x => x.n.id === laneFocus) : null;
-  if(want) shown[limit - 1] = want;
-  return shown;
+let laneFocus = null;   // KR (hoặc '' = Khác) của việc vừa đưa vào hàng chờ: mở nhóm chứa nó nếu đang thu gọn
+const OTHER_GRP = '__other';
+const Q_CHEV = '<svg class="qbox-chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+// Gom dòng theo Milestone cha. Mục không phải KR (việc gắn thẳng vào Milestone/Goal) đứng trong nhóm của chính nó.
+// Nhóm xếp theo dòng gấp nhất của nhóm (thứ tự ưu tiên của queueLanes); trong nhóm, KR theo thứ tự trên cây.
+function queueGroups(lanes){
+  const groups = new Map();
+  lanes.forEach(x => {
+    const g = x.lvl >= MAX_LEVEL ? nodeById(x.n.parentId) || x.n : x.n;
+    if(!groups.has(g.id)) groups.set(g.id, {g, rows:[]});
+    groups.get(g.id).rows.push(x);
+  });
+  const list = [...groups.values()];
+  list.forEach(gr => gr.rows.sort((a,b) => a.order - b.order));
+  // Nhóm còn việc chờ đứng trước; nhóm chỉ có KR đã xếp lịch hết (khi bật cài đặt) xuống cuối, giữ thứ tự ưu tiên.
+  const hasWait = gr => gr.rows.some(x => x.wait);
+  return [...list.filter(hasWait), ...list.filter(gr => !hasWait(gr))];
 }
+const qFolded = key => !!ui.qFold?.[key];
 function qchipHtml(a){
   return `<div class="qchip" data-id="${esc(a.id)}" title="${esc(taskTip(a))}">
-    <span class="task-title">${esc(a.title)}</span>${taskWhenHtml(a)}
+    <span class="task-title">${esc(a.title)}</span>${taskQtyHtml(a)}${taskWhenHtml(a)}
     ${krPickHtml(a)}
     <button type="button" class="qchip-go" data-q-go title="Xếp lịch nhanh: vào giờ trống sớm nhất của ${esc(planDayWord(viewDate))}" aria-label="Xếp lịch nhanh">⚡<span class="qchip-go-t"> Xếp lịch</span></button>
   </div>`;
 }
-function laneHtml(x, tasks){
-  const key = x ? x.n.id : '', name = x ? nodeName(x.n) : 'Khác';
-  const label = `Thêm việc vào “${name}”`;
-  const bar = x ? `<button type="button" class="qlane-bar" data-q-kr="${esc(key)}" title="${esc(nodeTip(x.n, x.p, levelOf(x.n)))}">
-      <span class="qlane-name">${esc(name)}</span><span class="qlane-num"><strong>${pctText(x.p.pct)}</strong><small>${x.p.done}/${x.p.tasks} việc</small></span>
-    </button>` : `<div class="qlane-bar is-other"><span class="qlane-name">Khác</span><span class="qlane-num"><small>${tasks.length} việc</small></span></div>`;
-  const add = `<button type="button" class="qlane-add" data-q-add="${esc(key)}" title="${esc(label)}" aria-label="${esc(label)}">＋</button>`;
-  const list = tasks.length ? tasks.map(qchipHtml).join('') : `<button type="button" class="qlane-none" data-q-add="${esc(key)}" title="${esc(label)}">＋ Thêm việc</button>`;
-  // --p đặt ở cả nhóm: thanh tiêu đề (điện thoại) và vạch dưới tiêu đề (máy tính) cùng dùng.
-  return `<div class="qlane${tasks.length ? '' : ' is-none'}${!x && !tasks.length ? ' is-spare' : ''}" data-lane="${esc(key)}"${x ? ` style="--p:${Math.min(100, x.p.pct).toFixed(1)}%"` : ''}>
-    <div class="qlane-head">${bar}${add}</div>
-    <div class="qlane-list">${list}</div>
-    <button type="button" class="qlane-nav prev" data-q-nav="-1" tabindex="-1" aria-label="Việc phía trước">‹</button>
-    <button type="button" class="qlane-nav next" data-q-nav="1" tabindex="-1" aria-label="Xem thêm việc">›</button>
+// Một Key Result = một dòng: tên + tiến độ (bấm để xem nhanh KR) · lưới việc chờ · ＋ thêm việc.
+function qrowHtml(x, tasks){
+  const id = x.n.id, name = nodeName(x.n), label = `Thêm việc vào “${name}”`, pct = Math.min(100, x.p.pct);
+  const empty = x.p.tasks ? 'Việc đã xếp lịch hết' : 'Chưa có việc';
+  return `<div class="qrow${tasks.length ? '' : ' is-idle'}" data-lane="${esc(id)}">
+    <button type="button" class="qrow-kr" data-q-kr="${esc(id)}" title="${esc(nodeTip(x.n, x.p, x.lvl))}">
+      <span class="qrow-name">${lvlChip(x.n, x.lvl, true)}<span class="nm">${esc(name)}</span></span>
+      <span class="qrow-prog"><i style="--p:${pct.toFixed(1)}%"></i>${x.p.done}/${x.p.tasks}${pct > 0 ? ` · ${pctText(x.p.pct)}` : ''}</span>
+    </button>
+    <div class="qrow-list">${tasks.length ? tasks.map(qchipHtml).join('') : `<span class="qrow-empty">${empty}</span>`}</div>
+    <button type="button" class="qlane-add qrow-add" data-q-add="${esc(id)}" title="${esc(label)}" aria-label="${esc(label)}">＋</button>
   </div>`;
 }
-// Hàng có nhiều việc hơn số ô nhìn thấy: bật mép mờ và nút ‹ › tương ứng.
-function laneScrollState(lane){
-  const list = lane.querySelector('.qlane-list');
-  if(!list) return;
-  const max = list.scrollWidth - list.clientWidth;
-  lane.classList.toggle('more-left', max > 2 && list.scrollLeft > 2);
-  lane.classList.toggle('more-right', max > 2 && list.scrollLeft < max - 2);
+function qgroupHtml(gr, tasksOf){
+  const g = gr.g, lvl = levelOf(g), up = lvl === 2 ? nodeById(g.parentId) : null, folded = qFolded(g.id);
+  const wait = gr.rows.reduce((s,x) => s + x.wait, 0), nKr = gr.rows.filter(x => x.lvl >= MAX_LEVEL).length;
+  const meta = [nKr ? `${nKr} KR` : '', `${wait} việc chờ`].filter(Boolean).join(' · ');
+  const tip = `${up ? nodeCode(up, 1) + ' › ' : ''}${nodeCode(g, lvl)}: ${nodeName(g)}\n${folded ? 'Bấm để mở nhóm' : 'Bấm để thu gọn nhóm'}`;
+  return `<section class="qgrp${folded ? ' is-folded' : ''}" data-grp="${esc(g.id)}">
+    <div class="qgrp-head"><button type="button" class="qgrp-fold" data-q-fold="${esc(g.id)}" aria-expanded="${!folded}" title="${esc(tip)}">${Q_CHEV}${up ? `<span class="qgrp-up">${esc(nodeCodeShort(up, 1))} ›</span>` : ''}${lvlChip(g, lvl, true)}<span class="qgrp-name">${esc(nodeName(g))}</span><span class="qgrp-meta">${esc(meta)}</span></button></div>
+    <div class="qgrp-body">${gr.rows.map(x => qrowHtml(x, tasksOf(x.n.id))).join('')}</div>
+  </section>`;
 }
-const syncLaneScroll = () => document.querySelectorAll('#queueLanes .qlane').forEach(laneScrollState);
-$('queueLanes').addEventListener('scroll', e => { const lane = e.target.closest?.('.qlane'); if(lane) laneScrollState(lane); }, true);
-window.addEventListener('resize', () => { if(ui.queueOpen && ui.tab === 'plan') syncLaneScroll(); });
+// Nhóm Khác luôn có mặt ở cuối: là chỗ ＋ thêm việc không gắn Key Result.
+function qotherHtml(tasks){
+  const folded = tasks.length && qFolded(OTHER_GRP);
+  return `<section class="qgrp is-other${folded ? ' is-folded' : ''}${tasks.length ? '' : ' is-none'}" data-grp="${OTHER_GRP}">
+    <div class="qgrp-head"><button type="button" class="qgrp-fold" data-q-fold="${OTHER_GRP}" aria-expanded="${!folded}" title="Việc chưa gắn Key Result">${Q_CHEV}<span class="qgrp-name">Khác</span><span class="qgrp-meta">${tasks.length} việc chờ</span></button><button type="button" class="qlane-add" data-q-add="" title="Thêm việc không gắn Key Result" aria-label="Thêm việc không gắn Key Result">＋</button></div>
+    ${tasks.length ? `<div class="qgrp-body"><div class="qrow-list">${tasks.map(qchipHtml).join('')}</div></div>` : ''}
+  </section>`;
+}
 function renderQueue(){
   const items = queueItems();
   $('queueCount').textContent = items.length;
@@ -3923,31 +4399,25 @@ function renderQueue(){
   $('queueToggle').setAttribute('aria-expanded', String(open));
   $('queueBody').hidden = !open;
   if(!open){ box.innerHTML = ''; return; }
-  const groups = new Map();
+  const byKr = new Map();
   items.forEach(a => {
     const k = a.krId && nodeById(a.krId) ? a.krId : '';
-    if(!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(a);
+    if(!byKr.has(k)) byKr.set(k, []);
+    byKr.get(k).push(a);
   });
-  const all = queueLanes();
-  const limit = prefNum('queueGroupCount');
-  const shown = pickLanes(all, limit);
-  const lanes = shown.map(x => ({x, tasks:groups.get(x.n.id) || []}));
-  // Nhóm Khác luôn có mặt ở cuối: là chỗ ＋ thêm việc không gắn Key Result (bản PC không còn ô ghi nhanh).
-  lanes.push({x:null, tasks:groups.get('') || []});
-  const n = lanes.filter(l => l.x || l.tasks.length).length;
-  box.classList.toggle('is-empty', !n);
-  // Mỗi nhóm một hàng ngang, các hàng dài bằng nhau; nhiều nhóm thì khoảng cách giữa các hàng khít lại.
-  box.dataset.density = n > 6 ? '2' : n ? '1' : '';
-  // Vẽ lại (tick việc, dữ liệu từ điện thoại về...) vẫn giữ nguyên chỗ đang cuộn ngang của từng hàng.
-  const scrolled = new Map([...box.querySelectorAll('.qlane[data-lane]')].map(l => [l.dataset.lane, l.querySelector('.qlane-list')?.scrollLeft || 0]).filter(([, x]) => x > 0));
-  box.innerHTML = lanes.map(l => laneHtml(l.x, l.tasks)).join('') + (n ? '' : '<div class="qbox-empty">Chưa có việc chờ</div>');
-  if(scrolled.size) box.querySelectorAll('.qlane[data-lane]').forEach(l => { const x = scrolled.get(l.dataset.lane); if(x) l.querySelector('.qlane-list').scrollLeft = x; });
-  syncLaneScroll();
-  const hidden = all.filter(x => !shown.includes(x));
-  const hiddenTasks = hidden.reduce((s,x) => s + x.wait, 0);
-  foot.hidden = !hidden.length && !(ui.queueAll && all.length > limit);
-  $('queueMore').textContent = hidden.length ? `＋ ${hidden.length} Key Result khác${hiddenTasks ? ` (${hiddenTasks} việc chờ)` : ''}` : 'Thu gọn';
+  const groups = queueGroups(queueLanes()), other = byKr.get('') || [];
+  if(laneFocus !== null){      // việc vừa đưa vào hàng chờ nằm trong nhóm đang thu gọn: mở nhóm đó ra
+    const key = laneFocus ? groups.find(gr => gr.rows.some(x => x.n.id === laneFocus))?.g.id : OTHER_GRP;
+    if(key && ui.qFold[key]){ delete ui.qFold[key]; saveUI(); }
+    laneFocus = null;
+  }
+  box.innerHTML = groups.map(gr => qgroupHtml(gr, id => byKr.get(id) || [])).join('') + qotherHtml(other);
+  // "Thu gọn hết" / "Mở hết" ở đầu khay (thay cho giới hạn số KR trước đây).
+  const keys = [...groups.map(gr => gr.g.id), ...(other.length ? [OTHER_GRP] : [])];
+  const anyOpen = keys.some(k => !qFolded(k));
+  foot.hidden = keys.length < 2;
+  $('queueMore').textContent = anyOpen ? 'Thu gọn hết' : 'Mở hết';
+  $('queueMore').dataset.all = anyOpen ? 'fold' : 'open';
 }
 $('queueForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -3963,12 +4433,17 @@ $('queueForm').addEventListener('submit', e => {
 });
 $('queue').addEventListener('click', e => {
   if(e.target.closest('#queueToggle')){ ui.queueOpen = !ui.queueOpen; saveUI(); renderQueue(); return; }
-  if(e.target.closest('#queueMore')){ ui.queueAll = !ui.queueAll; saveUI(); renderQueue(); return; }
-  const nav = e.target.closest('[data-q-nav]');
-  if(nav){
-    const list = nav.closest('.qlane')?.querySelector('.qlane-list');
-    if(list) list.scrollBy({left:Number(nav.dataset.qNav) * Math.max(160, list.clientWidth - 60), behavior:'smooth'});
-    return;
+  if(e.target.closest('#queueMore')){
+    const fold = $('queueMore').dataset.all === 'fold';
+    ui.qFold = {};
+    if(fold) $('queueLanes').querySelectorAll('.qgrp[data-grp]:not(.is-none)').forEach(s => { ui.qFold[s.dataset.grp] = true; });
+    saveUI(); renderQueue(); return;
+  }
+  const fold = e.target.closest('[data-q-fold]');
+  if(fold){
+    const k = fold.dataset.qFold;
+    if(ui.qFold[k]) delete ui.qFold[k]; else ui.qFold[k] = true;
+    saveUI(); renderQueue(); return;
   }
   const add = e.target.closest('[data-q-add]');
   if(add){ openTaskEditor({krId:add.dataset.qAdd || null, mode:'queue'}); return; }
@@ -4017,8 +4492,7 @@ function renderKrPeek(){
     <h2 class="peek-title" id="krPeekTitle">${esc(nodeName(n))}</h2>
     <div class="smp-prog">${barHtml(p.pct)}<b>${pctText(p.pct)}</b></div>
     ${up.length ? `<div class="peek-up">${up.map(u => { const l = levelOf(u), q = progressOf(u); return `<div class="peek-row" title="${esc(nodeTip(u, q, l))}">${lvlChip(u, l, true)}<span class="nm">${esc(nodeName(u))}</span>${barHtml(q.pct)}<span class="pc">${pctText(q.pct)}</span></div>`; }).join('')}</div>` : ''}
-    <div class="smp-sec">Công việc <span>${p.done}/${p.tasks}</span></div>
-    <div class="peek-tasks">${krTasksHtml(n)}</div>`;
+    <div class="peek-tasks">${krPartsHtml(n, null)}</div>`;
   endProgressPass();
   box.querySelector('.peek-tasks').scrollTop = top;
 }
@@ -4055,6 +4529,8 @@ board.addEventListener('click', e => {
   if(pick){ openKrPicker(act.id, pick); return; }
   const cb = e.target.closest('[data-complete]');
   if(cb){ setTaskDone(act, cb.checked); return; }
+  if(e.target.closest('[data-sub-done]')){ const nx = nextSub(act); if(nx) setSubDone(act, nx.path, true); return; }
+  if(e.target.closest('[data-sub-open]')){ openTaskEditor({id:act.id, subPath:nextSub(act)?.path || null}); return; }
   if(e.target.closest('.task-body')) openTaskEditor({id:act.id});
 });
 function flashTask(id){
@@ -4064,18 +4540,12 @@ function flashTask(id){
     c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
     return;
   }
-  if(a && !a.date && a.krId && !document.querySelector(`.qchip[data-id="${CSS.escape(id)}"]`)){ laneFocus = a.krId; renderQueue(); }
+  const chipEl = document.querySelector(`.qchip[data-id="${CSS.escape(id)}"]`);      // chưa vẽ, hoặc nằm trong nhóm đang thu gọn
+  if(a && !a.date && (!chipEl || chipEl.closest('.qgrp.is-folded'))){ laneFocus = a.krId && nodeById(a.krId) ? a.krId : ''; renderQueue(); }
   requestAnimationFrame(() => {
     const el = document.querySelector(`.task[data-id="${CSS.escape(id)}"], .qchip[data-id="${CSS.escape(id)}"]`);
     if(!el) return;
     el.classList.add('just-moved');
-    // Thẻ nằm khuất trong một hàng Hàng chờ đang cuộn ngang: cuộn hàng đó tới thẻ.
-    const list = el.closest('.qlane-list');
-    if(list){
-      const lr = list.getBoundingClientRect(), er = el.getBoundingClientRect(), pad = 8;
-      const dx = er.left < lr.left + pad ? er.left - lr.left - pad : er.right > lr.right - pad ? er.right - lr.right + pad : 0;
-      if(dx) list.scrollTo({left:list.scrollLeft + dx, behavior:'smooth'});
-    }
     el.scrollIntoView({block:'nearest', behavior:'smooth'});
     setTimeout(() => el.classList.remove('just-moved'), 1700);
   });
@@ -4144,7 +4614,7 @@ function applyReorder(plan){
     const x = findAct(xid);
     if(!x) return;
     x.order = idx;
-    if(xid in plan.times){ x.startTime = minutesToClock(plan.times[xid]); x.daypart = plan.part; }
+    if(xid in plan.times){ const old = x.startTime; x.startTime = minutesToClock(plan.times[xid]); x.daypart = plan.part; moveSubsWith(subList(x), old, x.startTime); }
   });
 }
 const shortTitle = t => { t = String(t || '').trim(); return t.length > 32 ? t.slice(0, 31).trimEnd() + '…' : t; };
@@ -4152,7 +4622,9 @@ function placeTask(a, part, start){
   const oldPart = a.date === viewDate ? activityDaypart(a) : null;
   a.date = viewDate;
   a.daypart = part;
+  const oldStart = a.startTime;
   a.startTime = start === null ? null : minutesToClock(start);
+  moveSubsWith(subList(a), oldStart, a.startTime);
   delete a.onHoldAt;
   a.order = colActs(part).filter(x => x.id !== a.id).length;
   if(oldPart && oldPart !== part) normalizeOrderCol(oldPart);
@@ -4181,9 +4653,11 @@ document.addEventListener('pointerdown', e => {
     x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, offX:e.clientX - r.left, offY:e.clientY - r.top, w:r.width,
     ready:e.pointerType !== 'touch', started:false, target:null, targetEl:null, beforeId:null, plan:null, slots:{}};
   if(e.pointerType === 'touch'){
+    card.classList.add(e.target.closest('[data-sub-open]') ? 'press-sub' : 'press-main');      // báo trước sẽ mở việc con hay việc gốc
     drag.timer = setTimeout(() => {
       if(!drag || drag.card !== card) return;
       drag.ready = true;
+      card.classList.remove('press-main','press-sub');
       card.classList.add('drag-ready');
       navigator.vibrate?.(15);
     }, 260);
@@ -4309,7 +4783,7 @@ function endDrag(commit){
   clearTimeout(d.timer);
   cancelAnimationFrame(d.raf);
   d.float?.remove();
-  d.card.classList.remove('drag-ready','drag-ghost');
+  d.card.classList.remove('drag-ready','drag-ghost','press-main','press-sub');
   d.targetEl?.classList.remove('drop-on');
   if(d.homeList && d.card.parentNode === d.homeList && d.card.nextElementSibling !== d.homeNext) d.homeList.insertBefore(d.card, d.homeNext);
   document.body.classList.remove('is-dragging');
@@ -4363,7 +4837,7 @@ function dropTask(d){
 
 // =====================================================
 //   HOÀN THÀNH CÔNG VIỆC + POP-UP QUICK WIN
-//   Mọi đường hoàn thành (ô tick, đồng hồ, sơ đồ chiến lược) đi qua setTaskDone.
+//   Mọi đường hoàn thành (ô tick, đồng hồ, sơ đồ chiến lược, tick hết việc con) đều gọi celebrateDone.
 //   Chỉ chúc mừng khi công việc vừa xong chính là việc kết thúc Key Result của nó; pop-up tự tắt.
 // =====================================================
 function progressSnapshot(){
@@ -4378,7 +4852,9 @@ function setTaskDone(act, done){
   markCompleted(act, done);
   save();
   renderAll();
-  if(!done) return;
+  if(done) celebrateDone(act, before);
+}
+function celebrateDone(act, before){
   const after = progressSnapshot();
   const reached = id => (after.get(id) ?? 0) >= 100 && (before.get(id) ?? 0) < 100;
   if(act.krId && reached(act.krId)) showWin([...after.keys()].filter(reached), before, after);   // kèm milestone / goal xong theo, nếu có
@@ -4431,9 +4907,17 @@ $('winCard').addEventListener('mouseleave', () => {
 //   Chống mất chữ: bấm ra ngoài / Esc không đóng khi đang có nội dung chưa lưu;
 //   nội dung được giữ nháp trên máy để mở lại nếu trang bị tải lại.
 // =====================================================
-let editor = null;   // {id|null, initial, ctxPart, lockPart, autoStart, wasQueued}
+let editor = null;   // {id|null, levelInitial, ctxPart, lockPart, autoStart, wasQueued, subs, subsInitial, path, frames}
 const taskModal = $('taskModal');
 const fTitle = $('fTitle'), fDesc = $('fDesc'), fKr = $('fKr'), fDate = $('fDate'), fStart = $('fStart'), fDur = $('fDur');
+const fQtyDone = $('fQtyDone'), fQtyTarget = $('fQtyTarget'), fQtyKind = $('fQtyKind');
+// "Loại việc" (định tính / định lượng) chỉ hiện ở việc gốc có gắn Key Result; dòng "Kết quả" chỉ với việc định lượng.
+function refreshQtyRow(){
+  const kr = editor && !editor.path.length ? nodeById(fKr.value) : null;
+  $('fKindRow').hidden = !kr;
+  $('fQtyRow').hidden = !kr || fQtyKind.value !== 'qty';
+}
+fQtyKind.addEventListener('change', refreshQtyRow);
 const editorDur = () => Number(parseDuration(fDur.value)) || 0;
 const editorQueued = () => !isDateStr(fDate.value);
 const editorDate = () => editorQueued() ? viewDate : fDate.value;
@@ -4444,13 +4928,15 @@ const startCombo = makeCombo(fStart, {
   parse: parseClock,
   listWidth: 200,
   startAt: () => {
+    if(editor?.path.length) return minutesToClock(subStartHint());
     const hit = editor ? suggestStart(editorDate(), editorDur(), editor.id, editorCtxPart()) : null;
     return minutesToClock(hit ? hit.start : morningStartMinute());
   },
   onCommit: v => {
     if(!editor) return;
     editor.autoStart = false;
-    if(v && editorQueued()) fDate.value = viewDate;      // đặt giờ cho việc đang chờ = xếp vào ngày đang xem
+    if(v && editorQueued() && !editor.path.length) fDate.value = viewDate;      // đặt giờ cho việc đang chờ = xếp vào ngày đang xem
+    syncSubsToStart();
     refreshEditorInfo(); saveDraft();
   }
 });
@@ -4473,6 +4959,14 @@ function autoFillStart(){
   }else hit = suggestStart(date, editorDur(), editor.id, editorCtxPart());
   startCombo.set(hit ? minutesToClock(hit.start) : '');
   editor.autoStart = true;
+  syncSubsToStart();
+}
+function syncSubsToStart(){
+  if(!editor || editor.path.length) return;
+  const v = parseClock(fStart.value);
+  if(!v) return;
+  if(moveSubsWith(editor.subs, editor.subBase, v)) renderSubRows();
+  editor.subBase = v;
 }
 function editorPart(){
   const s = timeToMinutes(parseClock(fStart.value) || '');
@@ -4482,6 +4976,14 @@ function editorPart(){
 }
 function refreshEditorInfo(){
   if(!editor) return;
+  refreshQtyRow();
+  if(editor.path.length){                // đang mở một công việc con: không có hàng chờ, không báo trùng giờ
+    $('fDateRow').classList.toggle('is-none', !fDate.value);
+    $('fNote').hidden = true;
+    $('taskToQueue').hidden = true;
+    $('taskSave').textContent = 'Lưu';
+    return;
+  }
   const queued = editorQueued(), act = editor.id ? findAct(editor.id) : null;
   $('fDateRow').classList.toggle('is-none', queued);
   fKr.classList.toggle('empty', !fKr.value);
@@ -4495,8 +4997,31 @@ function refreshEditorInfo(){
   $('taskSave').textContent = queued && !(act && (!act.date || isCompleted(act))) ? 'Đưa vào hàng chờ' : act ? 'Lưu' : 'Tạo công việc';
   editor.wasQueued = queued;
 }
+// Các ô đang hiện trên form (của việc gốc hoặc của việc con đang mở).
+function readInputs(){
+  return {title:fTitle.value, desc:fDesc.value, kr:fKr.value, mode:editorQueued() ? 'queue' : 'date', date:fDate.value, start:fStart.value, dur:fDur.value,
+    qk:fQtyKind.value, qd:fQtyDone.value, qt:fQtyTarget.value};
+}
+function writeInputs(f){
+  fTitle.value = f.title || '';
+  fDesc.value = f.desc || '';
+  if(f.kr !== undefined && fKr.querySelector(`option[value="${CSS.escape(f.kr)}"]`)) fKr.value = f.kr;
+  fDate.value = f.date || '';
+  fQtyKind.value = f.qk === 'qty' ? 'qty' : 'qual'; fQtyDone.value = f.qd || ''; fQtyTarget.value = f.qt || '';
+  startCombo.set(f.start || '');
+  const d = parseDuration(f.dur || '');
+  if(d === null){ durCombo.set(''); fDur.value = String(f.dur); } else durCombo.set(d || '');
+}
+// Bản nháp chống mất chữ: các ô của việc gốc + cả cây việc con, gộp luôn phần đang gõ dở ở các cấp con.
 function editorFields(){
-  return {title:fTitle.value, desc:fDesc.value, kr:fKr.value, mode:editorQueued() ? 'queue' : 'date', date:fDate.value, start:fStart.value, dur:fDur.value};
+  if(!editor.path.length) return {...readInputs(), subs:editor.subs};
+  const subs = cloneSubs(editor.subs);
+  const levels = editor.frames.slice(1).map(f => f.fields).concat([readInputs()]);
+  levels.forEach((f, k) => {
+    const n = subAt(subs, editor.path.slice(0, k + 1));
+    if(n) applySubFields(n, f, editor.frames[k].fields.date || '');
+  });
+  return {...editor.frames[0].fields, subs};
 }
 function applyEditorFields(f){
   fTitle.value = f.title || '';
@@ -4507,8 +5032,15 @@ function applyEditorFields(f){
   fDate.value = queued ? '' : f.date;
   startCombo.set(queued ? '' : parseClock(f.start || '') || '');
   durCombo.set(parseDuration(f.dur || '') || '');
+  fQtyKind.value = f.qk === 'qty' ? 'qty' : 'qual'; fQtyDone.value = f.qd || ''; fQtyTarget.value = f.qt || '';
+  if(Array.isArray(f.subs)) editor.subs = cleanSubs(cloneSubs(f.subs));
 }
-const editorDirty = () => !!editor && JSON.stringify(editorFields()) !== editor.initial;
+// Có gì chưa lưu: ô đang hiện, cây việc con, hay ô của một cấp phía trên đang tạm cất.
+const editorDirty = () => !!editor && (JSON.stringify(readInputs()) !== editor.levelInitial
+  || JSON.stringify(editor.subs) !== editor.subsInitial || editor.frames.some(f => JSON.stringify(f.fields) !== f.initial));
+// Riêng cấp việc con đang mở (để Esc chỉ lùi một cấp khi cấp này chưa sửa gì).
+const levelDirty = () => !!editor && editor.path.length > 0 && (JSON.stringify(readInputs()) !== editor.levelInitial
+  || JSON.stringify(editor.subs) !== editor.frames[editor.frames.length - 1].snap);
 function saveDraft(){
   if(!editor) return;
   try{
@@ -4528,15 +5060,15 @@ function growEditorText(ta){
   if(document.activeElement === ta && ta.selectionEnd >= ta.value.length - 1) ta.scrollTop = ta.scrollHeight;
   if(body) body.scrollTop = top;
 }
-function openTaskEditor({id=null, date=null, daypart=null, krId=null, mode=null, restore=null}={}){
+function openTaskEditor({id=null, date=null, daypart=null, krId=null, mode=null, restore=null, subPath=null}={}){
   closePop();
   const act = id ? findAct(id) : null;
   if(id && !act) return;
   const m = mode || (act ? (act.date ? 'date' : 'queue') : (date ? 'date' : 'queue'));
   editor = {id, initial:'', ctxPart:act?.date ? activityDaypart(act) : (DAYPART_IDS.includes(daypart) ? daypart : null),
-    lockPart:!act && DAYPART_IDS.includes(daypart), autoStart:false, wasQueued:m === 'queue'};
-  $('taskModalTitle').textContent = act ? 'Công việc' : 'Công việc mới';
-  $('taskDelete').hidden = !act;
+    lockPart:!act && DAYPART_IDS.includes(daypart), autoStart:false, wasQueued:m === 'queue',
+    subs:cloneSubs(subList(act)), path:[], frames:[]};
+  editor.subsInitial = JSON.stringify(editor.subs);
   const linked = act?.krId || krId || '';
   fKr.innerHTML = krOptionsHtml(linked);
   fKr.value = nodeById(linked) ? linked : '';
@@ -4545,16 +5077,191 @@ function openTaskEditor({id=null, date=null, daypart=null, krId=null, mode=null,
   fDate.value = m === 'queue' ? '' : act?.date || date || viewDate;
   startCombo.set(act?.startTime || '');
   durCombo.set(act?.durationMinutes || '');
+  // Việc đã tick xong tính đủ mục tiêu, nên ô "Đã làm" hiện đúng số đang được tính cho KR.
+  const q = qtyOf(act), qt = Number(q?.target) || 0;
+  fQtyKind.value = q ? 'qty' : 'qual';
+  fQtyTarget.value = numInputVal(q?.target);
+  fQtyDone.value = numInputVal(act && isCompleted(act) && qt ? Math.max(qt, Number(q?.done) || 0) : q?.done);
+  editor.qtyInitial = {qk:fQtyKind.value, qd:fQtyDone.value, qt:fQtyTarget.value};
   if(!act && m === 'date') autoFillStart();
-  editor.initial = JSON.stringify(editorFields());
+  editor.levelInitial = JSON.stringify(readInputs());
   if(restore){ applyEditorFields(restore); editor.autoStart = false; }
-  refreshEditorInfo();
-  [fTitle, fDesc, fDate, fStart, fDur].forEach(t => t.classList.remove('invalid'));
+  editor.subBase = parseClock(fStart.value) || null;     // giờ của việc gốc mà giờ các việc con đang khớp theo
+  $('fSubAdd').value = '';
   taskModal.classList.add('open');
+  showEditorLevel();
+  // Bấm dòng việc con trên thẻ: mở thẳng việc con đó (các cấp cha nằm trên đường dẫn ở đầu form).
+  if(subPath) for(const sid of subPath){ if(!enterSub(sid, {quiet:true})) break; }
+  focusEditorTitle();
+}
+function focusEditorTitle(){
+  if(!touchUI.matches) setTimeout(() => { if(!editor) return; fTitle.focus(); const p = fTitle.value.length; fTitle.setSelectionRange(p,p); }, 60);
+}
+
+// ----- Công việc con trong form -----
+// Một bản nháp (editor.subs) cho cả cây; Lưu ở việc gốc mới ghi vào dữ liệu (một bước Hoàn tác).
+// Mở một việc con = cùng form chuyển sang việc đó; đường dẫn ở đầu form để quay lên.
+// Ở cấp con: Lưu = giữ thay đổi và về việc cha; Huỷ / Esc = bỏ thay đổi của cấp này và về việc cha; ✕ = đóng cả form.
+const cloneSubs = list => JSON.parse(JSON.stringify(list || []));
+const editorNode = () => editor && editor.path.length ? subAt(editor.subs, editor.path) : null;
+const editorKids = () => editor.path.length ? subList(editorNode()) : editor.subs;
+// Ngày của việc cha đang hiện trên form cấp trên (việc con chưa đặt ngày thì theo ngày này).
+const inheritedDate = () => editor.path.length ? (editor.frames[editor.frames.length - 1].fields.date || '') : '';
+function applySubFields(node, f, inhDate, strict=false){
+  const title = String(f.title || '').replace(/\s+/g, ' ').trim();
+  if(title) node.title = title.slice(0, 400);
+  node.description = String(f.desc || '').trim();
+  const dur = parseDuration(f.dur), start = parseClock(f.start);
+  if(dur !== null || strict) node.durationMinutes = dur || null;
+  if(start !== null || strict) node.startTime = start || null;
+  node.date = isDateStr(f.date) && f.date !== inhDate ? f.date : null;
+}
+// Giờ gợi ý khi mở danh sách giờ của một việc con: ngay sau việc con cùng cấp kết thúc muộn nhất, không thì giờ của việc cha.
+function subStartHint(){
+  const me = editor.path[editor.path.length - 1];
+  const ends = editorSiblings().filter(x => x.id !== me && timeToMinutes(x.startTime) !== null)
+    .map(x => timeToMinutes(x.startTime) + taskDuration(x));
+  if(ends.length) return Math.min(MINUTES_PER_DAY - 15, Math.ceil(Math.max(...ends) / 5) * 5);
+  const ps = timeToMinutes(parseClock(editor.frames[editor.frames.length - 1].fields.start || '') || '');
+  return ps ?? morningStartMinute();
+}
+function editorSiblings(){
+  const parentPath = editor.path.slice(0, -1);
+  return parentPath.length ? subList(subAt(editor.subs, parentPath)) : editor.subs;
+}
+function showEditorLevel(){
+  const L = editor.path.length, act = editor.id ? findAct(editor.id) : null;
+  $('taskModalTitle').textContent = L ? 'Công việc con' : act ? 'Công việc' : 'Công việc mới';
+  const crumb = $('taskCrumb');
+  crumb.hidden = !L;
+  crumb.innerHTML = editor.frames.map((f, k) => {
+    const n = String(f.fields.title || '').replace(/\s+/g, ' ').trim() || (k ? 'Công việc con' : 'Công việc mới');
+    return `${k ? '<span class="sep" aria-hidden="true">›</span>' : '<span class="back" aria-hidden="true">‹</span>'}<button type="button" data-up="${k}" title="${esc(n)}">${esc(n)}</button>`;
+  }).join('');
+  $('fKrRow').hidden = L > 0;
+  $('taskDelete').hidden = L ? false : !act;
+  [fTitle, fDesc, fDate, fStart, fDur, fQtyDone, fQtyTarget].forEach(t => t.classList.remove('invalid'));
+  renderSubRows();
+  refreshEditorInfo();
   taskModal.querySelector('.sheet-body').scrollTop = 0;
   requestAnimationFrame(() => { growEditorText(fTitle); growEditorText(fDesc); });
-  if(!touchUI.matches) setTimeout(() => { fTitle.focus(); const p = fTitle.value.length; fTitle.setSelectionRange(p,p); }, 60);
 }
+function renderSubRows(flashId){
+  const box = $('fSubs');
+  box.hidden = editor.path.length >= SUB_MAX_DEPTH;      // cấp thứ 5 là cấp cuối
+  if(box.hidden) return;
+  const inh = editorQueued() && !editor.path.length ? '' : fDate.value;
+  const kids = sortSubs(editorKids(), inh);
+  box.classList.toggle('has-times', kids.some(x => x.startTime));
+  $('fSubRows').innerHTML = kids.map(x => {
+    const done = isCompleted(x), dur = taskDuration(x);
+    const meta = [x.date && x.date !== inh ? fmtShort(x.date) : '', dur ? fmtHM(dur) : ''].filter(Boolean).join(' · ');
+    return `<div class="ts-row${done ? ' done' : ''}${x.id === flashId ? ' flash' : ''}" data-sid="${esc(x.id)}">
+      <input type="checkbox" class="ts-check" ${done ? 'checked' : ''} aria-label="Hoàn thành: ${esc(x.title)}">
+      <button type="button" class="ts-open" title="${esc(x.title)}">${x.startTime ? `<b class="ts-time">${esc(x.startTime)}</b>` : '<span class="ts-time"></span>'}<span class="ts-title">${esc(x.title)}</span>${meta ? `<span class="ts-meta">${meta}</span>` : ''}<span class="ts-chev" aria-hidden="true"></span></button>
+    </div>`;
+  }).join('');
+}
+// Mở một việc con của cấp đang hiện: cất các ô của cấp này lại, nạp việc con vào form.
+function enterSub(id, {quiet=false}={}){
+  if(!editor || editor.path.length >= SUB_MAX_DEPTH) return false;
+  const node = editorKids().find(x => x.id === id);
+  if(!node) return false;
+  startCombo.close(); durCombo.close();
+  editor.frames.push({fields:readInputs(), initial:editor.levelInitial, snap:JSON.stringify(editor.subs), autoStart:editor.autoStart});
+  editor.path.push(id);
+  editor.autoStart = false;
+  writeInputs({title:node.title, desc:node.description || '', date:node.date || inheritedDate(), start:node.startTime || '', dur:node.durationMinutes || ''});
+  editor.levelInitial = JSON.stringify(readInputs());
+  showEditorLevel();
+  if(!quiet) focusEditorTitle();
+  return true;
+}
+// Về việc cha. keep = giữ thay đổi của cấp đang mở (Lưu); không giữ = trả cây việc con về như lúc mở cấp này (Huỷ).
+function leaveSub(keep){
+  if(!editor?.path.length) return false;
+  if(keep){
+    const title = fTitle.value.replace(/\s+/g, ' ').trim();
+    if(!title){ markInvalid(fTitle, 'Nhập tên công việc con.'); return false; }
+    if(parseDuration(fDur.value) === null){ markInvalid(fDur, 'Thời lượng chưa đúng (VD: 45, 1h30).'); return false; }
+    if(parseClock(fStart.value) === null){ markInvalid(fStart, 'Giờ chưa đúng (VD: 9:30, 930, 21h15).'); return false; }
+    applySubFields(editorNode(), readInputs(), inheritedDate(), true);
+  }
+  startCombo.close(); durCombo.close();
+  const f = editor.frames.pop(), id = editor.path.pop();
+  if(!keep) editor.subs = JSON.parse(f.snap);
+  writeInputs(f.fields);
+  editor.levelInitial = f.initial;
+  editor.autoStart = f.autoStart;
+  showEditorLevel();
+  renderSubRows(id);
+  saveDraft();
+  return true;
+}
+function deleteEditorSub(){
+  const id = editor.path[editor.path.length - 1];
+  const sibs = editorSiblings(), i = sibs.findIndex(x => x.id === id);
+  if(i < 0) return;
+  const parentPath = editor.path.slice(0, -1);
+  const parent = parentPath.length ? subAt(editor.subs, parentPath) : null;
+  sibs.splice(i, 1);
+  if(parent && !parent.subtasks.length) delete parent.subtasks;
+  startCombo.close(); durCombo.close();
+  const f = editor.frames.pop();
+  editor.path.pop();
+  writeInputs(f.fields);
+  editor.levelInitial = f.initial;
+  editor.autoStart = f.autoStart;
+  showEditorLevel();
+  saveDraft();
+  toast('Đã xoá công việc con (bấm Huỷ ở công việc gốc nếu muốn lấy lại).');
+}
+// Ô "＋ Thêm công việc con": Enter là thêm; dán nhiều dòng là thêm nhiều việc (bỏ gạch đầu dòng "- ", "1.").
+function addSubsFromText(text){
+  const titles = String(text || '').split(/\r?\n/).map(t => t.replace(/^\s*(?:[-*•+]|\d+[.)])\s+/, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if(!titles.length || !editor || editor.path.length >= SUB_MAX_DEPTH) return 0;
+  const parent = editorNode();
+  const list = parent ? (parent.subtasks ||= []) : editor.subs;
+  let order = list.reduce((m, x) => Math.max(m, Number.isFinite(x.order) ? x.order : -1), -1);
+  const now = new Date().toISOString();
+  titles.forEach(t => list.push({id:uid(), title:t.slice(0, 400), date:null, startTime:null, durationMinutes:null,
+    completed:false, status:'todo', createdAt:now, order:++order}));
+  syncSubParents(editor.subs, editor.path.concat(''), false);      // còn việc mới thì việc cha chưa xong
+  renderSubRows();
+  saveDraft();
+  return titles.length;
+}
+const fSubAdd = $('fSubAdd');
+fSubAdd.addEventListener('keydown', e => {
+  if(e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if(addSubsFromText(fSubAdd.value)) fSubAdd.value = '';
+});
+fSubAdd.addEventListener('input', () => {
+  if(fSubAdd.value.includes('\n') && addSubsFromText(fSubAdd.value)) fSubAdd.value = '';
+});
+// Bấm ra ngoài ô mà còn chữ thì vẫn thêm, đỡ mất chữ.
+fSubAdd.addEventListener('blur', () => { if(editor && addSubsFromText(fSubAdd.value)) fSubAdd.value = ''; });
+$('fSubRows').addEventListener('click', e => {
+  const row = e.target.closest('.ts-row');
+  if(!row || !editor) return;
+  const node = editorKids().find(x => x.id === row.dataset.sid);
+  if(!node) return;
+  if(e.target.closest('.ts-check')){
+    markSubDone(node, e.target.checked);
+    syncSubParents(editor.subs, editor.path.concat(node.id), e.target.checked);      // việc gốc đổi theo lúc Lưu
+    renderSubRows(); saveDraft(); return;
+  }
+  if(e.target.closest('.ts-open')) enterSub(node.id);
+});
+$('taskCrumb').addEventListener('click', e => {
+  const b = e.target.closest('[data-up]');
+  if(!b || !editor) return;
+  const to = Number(b.dataset.up);
+  while(editor.path.length > to) if(!leaveSub(true)) break;
+  if(editor.path.length === to) focusEditorTitle();
+});
 function closeEditor(){
   startCombo.close(); durCombo.close();
   taskModal.classList.remove('open');
@@ -4567,6 +5274,8 @@ function shakeEditor(){
 }
 async function requestCloseEditor(source){
   if(!editor) return;
+  // Đang mở một việc con: Esc lùi về việc cha nếu cấp này chưa sửa gì.
+  if(source === 'esc' && editor.path.length && !levelDirty()){ leaveSub(false); return; }
   if(!editorDirty()){ closeEditor(); return; }
   if(source === 'backdrop' || source === 'esc'){
     shakeEditor();
@@ -4583,6 +5292,7 @@ function markInvalid(el, msg){
 }
 function saveEditor(toQueue=false){
   if(!editor) return;
+  if(editor.path.length){ if(leaveSub(true)) focusEditorTitle(); return; }
   const title = fTitle.value.replace(/\n+/g, ' ').trim();
   if(!title){ markInvalid(fTitle, 'Nhập tên công việc.'); return; }
   const dur = parseDuration(fDur.value);
@@ -4593,17 +5303,38 @@ function saveEditor(toQueue=false){
     if(start === null){ markInvalid(fStart, 'Giờ chưa đúng (VD: 9:30, 930, 21h15).'); return; }
     date = editorQueued() ? (start ? viewDate : null) : fDate.value;
   }
+  // Loại việc + số của việc định lượng: chỉ ghi khi có sửa (undefined = để nguyên, null = thành việc định tính).
+  let qty;
+  const qi = editor.qtyInitial || {};
+  if(!$('fKindRow').hidden && (fQtyKind.value !== qi.qk || fQtyDone.value !== qi.qd || fQtyTarget.value !== qi.qt)){
+    if(fQtyKind.value === 'qty'){
+      const rd = fQtyDone.value.trim(), rt = fQtyTarget.value.trim();
+      const d = rd ? parseNum(rd) : null, t = rt ? parseNum(rt) : null;
+      if(rd && (d === null || d < 0)){ markInvalid(fQtyDone, 'Nhập số đã làm, VD 35 hoặc 1,5.'); return; }
+      if(rt && (t === null || t < 0)){ markInvalid(fQtyTarget, 'Nhập mục tiêu của việc, VD 60.'); return; }
+      qty = {target:t, done:d};
+    }else qty = null;
+  }
   const now = new Date().toISOString();
   let act = editor.id ? findAct(editor.id) : null;
   if(editor.id && !act){ toast('Công việc này vừa bị xoá ở thiết bị khác.'); closeEditor(); renderAll(); return; }
   const isNew = !act;
   const part = editorPart();
   if(isNew){ act = {id:uid(), completed:false, status:'todo', createdAt:now}; state.activities.push(act); }
-  const prevDate = act.date || null;
+  const prevDate = act.date || null, before = progressSnapshot();
   act.title = title;
   act.description = fDesc.value.trim();
   act.krId = fKr.value || null;
+  if(qty !== undefined){ if(qty) act.qty = qty; else delete act.qty; }
   act.durationMinutes = dur || null;
+  const subs = cleanSubs(cloneSubs(editor.subs)), diff = subDoneDiff(subList(act), subs);
+  if(subs.length) act.subtasks = subs; else delete act.subtasks;
+  // Có mục tiêu thì số quyết định xong hay chưa: đạt đủ (VD 60/60) = xong; việc đã xong mà sửa xuống dưới mục tiêu = mở lại.
+  const qReach = qty && qty.target > 0 && qty.done !== null ? qty.done >= qty.target : null;
+  const finished = !isCompleted(act) && ((diff.ticked && subs.every(isCompleted)) || qReach === true);
+  const reopened = !finished && isCompleted(act) && (diff.reopened || qReach === false);
+  if(finished) markCompleted(act, true);
+  else if(reopened) markCompleted(act, false);
   if(date){
     act.date = date;
     act.startTime = start || null;
@@ -4618,14 +5349,22 @@ function saveEditor(toQueue=false){
   if(act.date && ui.tab === 'plan') viewDate = act.date;
   renderAll(true);
   const where = act.date ? `${planDayWord(act.date)} · buổi ${partOf(act.daypart).label.toLowerCase()}${act.startTime ? ' lúc ' + act.startTime : ''}` : '';
-  toast(!act.date && (isNew || prevDate) ? `Đã đưa vào hàng chờ · ${queueGroupName(act)}.`
+  if(finished) toast(`Đã xong “${clip(act.title, 44)}”.`, {action:'Hoàn tác', onAction:undoLastChange});
+  else if(reopened && qReach === false) toast('Chưa đủ mục tiêu của việc nên việc chuyển về chưa xong.', {action:'Hoàn tác', onAction:undoLastChange});
+  else toast(!act.date && (isNew || prevDate) ? `Đã đưa vào hàng chờ · ${queueGroupName(act)}.`
     : isNew ? `Đã thêm vào ${where}.` : !prevDate && act.date ? `Đã xếp vào ${where}.` : 'Đã lưu.');
   if(ui.tab === 'plan') flashTask(act.id);
+  if(finished || qty !== undefined) celebrateDone(act, before);      // số mới có thể đẩy KR lên 100%
 }
 taskModal.querySelectorAll('[data-task-cancel]').forEach(b => b.addEventListener('click', () => requestCloseEditor('cancel')));
+$('taskCancel').addEventListener('click', () => {
+  if(editor?.path.length){ if(leaveSub(false)) focusEditorTitle(); }
+  else requestCloseEditor('cancel');
+});
 $('taskSave').addEventListener('click', () => saveEditor());
 $('taskToQueue').addEventListener('click', () => saveEditor(true));
 $('taskDelete').addEventListener('click', () => {
+  if(editor?.path.length){ deleteEditorSub(); return; }
   const act = editor && findAct(editor.id);
   if(!act) return;
   state.activities = state.activities.filter(a => a.id !== act.id);
@@ -4641,12 +5380,14 @@ $('taskForm').addEventListener('submit', e => {
 });
 fDate.addEventListener('change', () => {
   if(!editor) return;
+  if(editor.path.length){ refreshEditorInfo(); renderSubRows(); return; }
   if(editorQueued()){                   // bỏ ngày = về hàng chờ, bỏ luôn giờ (nhớ giờ tự nhập, lỡ tay xoá rồi chọn lại ngày thì trả về)
     if(!editor.wasQueued) editor.keptStart = editor.autoStart ? '' : fStart.value;
     startCombo.set(''); editor.autoStart = false;
   }else if(editor.wasQueued && !parseClock(fStart.value) && parseClock(editor.keptStart || '')) startCombo.set(parseClock(editor.keptStart));
   else if(editor.autoStart || (editor.wasQueued && !parseClock(fStart.value))) autoFillStart();
   refreshEditorInfo();
+  renderSubRows();
 });
 fStart.addEventListener('input', () => { if(editor) editor.autoStart = false; refreshEditorInfo(); });
 fKr.addEventListener('change', refreshEditorInfo);
@@ -4726,6 +5467,7 @@ function renderSettings(){
   if(document.activeElement !== $('setMorning')) morningCombo.set(state.morningStartTime);
   if(document.activeElement !== $('setEvening')) eveningCombo.set(state.eveningEndTime);
   $('setDark').checked = state.theme === 'dark';
+  $('setQueueIdle').checked = !!state.prefs?.queueIdleKr;
   document.querySelectorAll('.stepper[data-pref]').forEach(st => {
     const key = st.dataset.pref, [min, max] = PREF_RANGE[key], v = prefNum(key);
     st.querySelector('output').textContent = v;
@@ -4733,6 +5475,12 @@ function renderSettings(){
     st.querySelector('[data-step="1"]').disabled = v >= max;
   });
 }
+$('setQueueIdle').addEventListener('change', e => {
+  state.prefs.queueIdleKr = e.target.checked;
+  save();
+  renderAll();
+  toast(e.target.checked ? 'Hàng chờ hiện cả KR chưa có việc chờ.' : 'Hàng chờ chỉ hiện KR đang có việc chờ.');
+});
 $('setDark').addEventListener('change', e => { state.theme = e.target.checked ? 'dark' : 'light'; save(); applyTheme(); });
 function applyTheme(){
   document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : 'light';
@@ -4847,8 +5595,9 @@ restoreDraft();
 <script type="module">
 /* =====================================================
    CLOUD SYNC (Firebase Realtime Database)
-   Bước 1: Dán firebaseConfig của bạn vào bên dưới
-   Bước 2: Đổi SYNC_ID thành một chuỗi bí mật của riêng bạn
+   Mã đồng bộ KHÔNG ghi trong file này vì repo công khai: ai có mã là xem và sửa được dữ liệu.
+   Mã tạo trong Cài đặt › Dữ liệu, chỉ lưu trên từng máy; máy khác dán mã hoặc mở link #dong-bo=<mã>.
+   Rules của Firebase chỉ cho đọc/ghi sync/<mã> khi mã bắt đầu bằng "vuoncam-" và đủ dài.
    ===================================================== */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
@@ -4865,8 +5614,14 @@ const firebaseConfig = {
 };
 // ⬆️⬆️⬆️ HẾT PHẦN CẦN DÁN ⬆️⬆️⬆️
 
-// Đổi thành chuỗi bí mật của riêng bạn (như mật khẩu, khó đoán)
-const SYNC_ID = "dung-le-da-poet-x9k2";
+const SYNC_KEY = 'vuoncam_sync_v1';
+const SYNC_RE = /^vuoncam-[a-z0-9-]{16,56}$/;
+let syncCode = localStorage.getItem(SYNC_KEY) || '';
+if(!SYNC_RE.test(syncCode)) syncCode = '';
+function newSyncCode(){
+  const chars = 'abcdefghijkmnpqrstuvwxyz23456789', v = crypto.getRandomValues(new Uint32Array(20));   // 32 ký tự, 100 bit
+  return 'vuoncam-' + Array.from(v, x => chars[x % 32]).join('').match(/.{4}/g).join('-');
+}
 
 const CONFIG_OK = !firebaseConfig.apiKey.startsWith("DAN_");
 let db = null;
@@ -4889,7 +5644,7 @@ function fmtSyncTime(value){
 
 // Firebase trả về mã lỗi thô ("PERMISSION_DENIED: Permission denied") không nói
 // được phải làm gì. Dịch các lỗi hay gặp thành hướng dẫn xử lý cụ thể.
-const RULES_HINT = 'Firebase từ chối truy cập (PERMISSION_DENIED). Gần như luôn là do Rules của Realtime Database đã hết hạn (rules thử nghiệm chỉ sống 30 ngày). Mở Firebase Console \u2192 Realtime Database \u2192 tab Rules, cấp quyền cho nhánh "sync", rồi tải lại trang.';
+const RULES_HINT = 'Firebase từ chối truy cập (PERMISSION_DENIED). Mở Firebase Console \u2192 Realtime Database \u2192 tab Rules, kiểm tra nhánh "sync" còn cho phép mã bắt đầu bằng "vuoncam-", rồi tải lại trang.';
 function explainSyncError(e){
   const msg = (e && (e.message || e.code)) ? String(e.message || e.code) : String(e || '');
   if(/permission[_ ]denied/i.test(msg)) return RULES_HINT;
@@ -4898,7 +5653,7 @@ function explainSyncError(e){
 }
 function shortSyncError(e){
   const msg = (e && (e.message || e.code)) ? String(e.message || e.code) : String(e || '');
-  if(/permission[_ ]denied/i.test(msg)) return 'Firebase chặn truy cập \u2014 Rules đã hết hạn. Xem hướng dẫn ở dòng trạng thái bên dưới.';
+  if(/permission[_ ]denied/i.test(msg)) return 'Firebase chặn truy cập. Xem hướng dẫn ở dòng trạng thái bên dưới.';
   return 'Lỗi đồng bộ. Kiểm tra mạng hoặc Rules trên Firebase.';
 }
 
@@ -4940,9 +5695,10 @@ let remoteRefreshQueued = false;
 let realtimeReady = false;
 let initialCloudCheckComplete = false;
 let syncConflict = false;
-const liveRef = db ? ref(db, 'sync/' + SYNC_ID) : null;
+const liveRef = db && syncCode ? ref(db, 'sync/' + syncCode) : null;
 
 function localStateSnapshot(){ return JSON.stringify(state); }
+const hasOwnData = () => state.activities.length > 0 || state.strategy.length > 0;
 
 function applyCloudState(cloud, {announce=true, force=false}={}){
   if(!cloud || !cloud.state) return false;
@@ -5110,6 +5866,112 @@ document.getElementById('syncDownBtn').addEventListener('click', async () => {
   }
 });
 
+// ----- Mã đồng bộ: tạo, dán, chép, tắt. Đổi mã xong thì tải lại trang vì kênh realtime gắn với mã từ lúc mở trang. -----
+const el = id => document.getElementById(id);
+const maskedCode = () => 'vuoncam-••••-••••-' + syncCode.slice(-4);
+function showSyncBox(){
+  el('syncOff').hidden = !!syncCode;
+  el('syncOn').hidden = !syncCode;
+  el('syncCodeShow').textContent = syncCode ? maskedCode() : '';
+  if(!syncCode) setStatus('Đang tắt trên máy này.');
+}
+function useSyncCode(code, {known=0, dirty=false}={}){
+  try{
+    if(code) localStorage.setItem(SYNC_KEY, code); else localStorage.removeItem(SYNC_KEY);
+    setKnownStamp(known);
+    setLocalDirty(dirty);
+  }catch(e){ toast('Trình duyệt đang chặn lưu dữ liệu nên chưa đổi được mã.'); return; }
+  location.reload();
+}
+function copySync(text, done){
+  const fallback = () => {
+    const t = document.createElement('textarea');
+    t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(t); t.select();
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    t.remove();
+    toast(ok ? done : 'Trình duyệt không cho chép. Bấm “Hiện” rồi tự chép.');
+  };
+  if(navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast(done), fallback); else fallback();
+}
+// Nhận cả mã lẫn link có #dong-bo=
+const cleanSyncCode = v => String(v || '').trim().replace(/^.*#dong-bo=/, '').trim().toLowerCase();
+let joining = false;
+async function joinSync(raw){
+  const code = cleanSyncCode(raw);
+  if(!SYNC_RE.test(code)){ toast('Mã chưa đúng. Chép lại nguyên vẹn từ máy kia.'); return; }
+  if(code === syncCode){ toast('Máy này đang dùng mã đó rồi.'); return; }
+  if(joining || !requireConfig()) return;
+  joining = true;
+  const before = statusEl.textContent;
+  setStatus('⏳ Đang kiểm tra mã…');
+  try{
+    const wait = new Promise((_, no) => setTimeout(() => no(new Error('network')), 12000));
+    const snap = await Promise.race([get(ref(db, 'sync/' + code)), wait]);
+    const cloud = snap.exists() ? snap.val() : null;
+    // Mã gõ sai thì báo, không lặng lẽ mở một kho mới.
+    if(!cloud?.state){ setStatus(before); toast('Không có dữ liệu ở mã này. Kiểm tra lại mã.'); return; }
+    if(cloud.state !== localStateSnapshot() && hasOwnData()){
+      let n = 0;
+      try{ n = (JSON.parse(cloud.state).activities || []).length; }catch(e){}
+      const takeCloud = await askConfirm({
+        title:'Lấy dữ liệu trên mây về máy này?',
+        text:`Trên mây có ${n} việc, lưu lúc ${fmtSyncTime(cloud.updatedAt)}. Máy này có ${state.activities.length} việc và sẽ được thay bằng bản trên mây.`,
+        yes:'Lấy bản trên mây', no:'Để sau'
+      });
+      // Để sau: chưa bật gì cả, dữ liệu hai bên giữ nguyên.
+      if(!takeCloud){ setStatus(before); return; }
+    }
+    if(!applyCloudState(cloud, {announce:false, force:true}) && cloud.state !== localStateSnapshot()) return;
+    useSyncCode(code, {known:Number(cloud.stamp) || 0});
+  }catch(e){
+    setStatus('❌ Chưa bật được: ' + explainSyncError(e));
+    toast('Chưa bật được đồng bộ. Kiểm tra mạng rồi thử lại.');
+  }finally{ joining = false; }
+}
+el('syncJoinBtn').addEventListener('click', () => joinSync(el('syncCodeIn').value));
+el('syncCodeIn').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); joinSync(e.target.value); } });
+el('syncNewBtn').addEventListener('click', () => {
+  if(!requireConfig()) return;
+  sessionStorage.setItem('vuoncam_sync_new', '1');
+  useSyncCode(newSyncCode(), {dirty:true});   // kho mới còn trống: mở lại trang là gửi bản trên máy này lên
+});
+el('syncRevealBtn').addEventListener('click', () => {
+  const show = el('syncCodeShow').textContent !== syncCode;
+  el('syncCodeShow').textContent = show ? syncCode : maskedCode();
+  el('syncRevealBtn').textContent = show ? 'Ẩn' : 'Hiện';
+});
+el('syncCopyBtn').addEventListener('click', () => copySync(syncCode, 'Đã chép mã đồng bộ.'));
+el('syncLinkBtn').addEventListener('click', () => copySync(location.origin + location.pathname + '#dong-bo=' + syncCode, 'Đã chép link. Mở link này trên máy khác.'));
+el('syncLeaveBtn').addEventListener('click', async () => {
+  const ok = await askConfirm({title:'Tắt đồng bộ trên máy này?', text:'Dữ liệu trên máy và trên mây vẫn còn. Muốn bật lại phải có mã, hãy chép mã ra trước.', yes:'Tắt', danger:true});
+  if(ok) useSyncCode('');
+});
+async function joinFromLink(){
+  const m = /^#dong-bo=(.+)$/.exec(location.hash);
+  if(!m) return;
+  history.replaceState(null, '', location.pathname + location.search);   // không để mã nằm lại trên thanh địa chỉ
+  const code = cleanSyncCode(m[1]);
+  if(SYNC_RE.test(code) && code !== syncCode){
+    const ok = await askConfirm({title: syncCode ? 'Đổi sang mã đồng bộ khác?' : 'Bật đồng bộ trên máy này?', text:'Chỉ bật nếu link này là của bạn.', yes: syncCode ? 'Đổi mã' : 'Bật đồng bộ'});
+    if(!ok) return;
+  }
+  joinSync(code);
+}
+showSyncBox();
+if(syncCode && sessionStorage.getItem('vuoncam_sync_new')){
+  sessionStorage.removeItem('vuoncam_sync_new');
+  el('syncRevealBtn').click();
+  toast('Đã tạo mã. Chép mã hoặc link sang máy kia.');
+}else if(!syncCode && knownStamp > 0 && !location.hash.startsWith('#dong-bo=')){
+  // Máy từng đồng bộ bằng mã cũ: nhắc một lần mỗi khi mở app cho tới khi có mã mới.
+  toast('Đồng bộ đang tắt trên máy này.', {action:'Nhập mã', onAction:() => go('settings')});
+}
+joinFromLink();
+window.addEventListener('hashchange', joinFromLink);
+window.addEventListener('storage', e => { if(e.key === SYNC_KEY) location.reload(); });   // tab khác vừa đổi mã
+
 // True realtime pull: every browser/device subscribes to the same Firebase path.
 // Foreign writes are applied automatically, including while the user is on mobile.
 if(db && liveRef){
@@ -5122,7 +5984,7 @@ if(db && liveRef){
     }
     initialCloudCheckComplete = true;
     if(!snap.exists()){
-      if((localDirty || window.__syncHadLocalDataAtBoot) && !syncConflict) pushImmediately();
+      if((localDirty || hasOwnData()) && !syncConflict) pushImmediately();
       return;
     }
     const cloud = snap.val();
@@ -5131,7 +5993,7 @@ if(db && liveRef){
     // Chỉ thiết bị chưa từng đồng bộ mới cần hỏi khi cả máy và mây đều có dữ liệu.
     // Thiết bị đã đồng bộ và không có thay đổi chờ gửi phải tự nhận bản mới từ mây.
     if(firstSnapshot && cloud.state !== localStateSnapshot()
-       && knownStamp === 0 && window.__syncHadLocalDataAtBoot){
+       && knownStamp === 0 && hasOwnData()){
       syncConflict = true;
       setStatus('⚠️ Dữ liệu trên máy và trên mây khác nhau. Chọn "Đồng bộ ngay" để giữ bản trên máy, hoặc "Tải về máy" để lấy bản trên mây.');
       return;
