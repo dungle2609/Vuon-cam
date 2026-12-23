@@ -3377,8 +3377,7 @@ function seat(tree, krs) {
 const DIM = {
   H: [[0, 24], [.08, 58], [.25, 104], [.5, 142], [.8, 168], [1, 180]],
   P: [[0, 40], [.08, 82], [.25, 134], [.5, 188], [.8, 246], [1, 276]],
-  W: [[0, 4.5], [.08, 7], [.25, 15], [.5, 28], [.8, 46], [1, 57]],
-  Z: [[0, 3.6], [.08, 2.35], [.25, 1.72], [.5, 1.32], [.8, 1.07], [1, 1]]
+  W: [[0, 4.5], [.08, 7], [.25, 15], [.5, 28], [.8, 46], [1, 57]]
 };
 
 function taper(g, pts, w0, w1, flare = 0) {
@@ -3501,7 +3500,25 @@ function cloud(g, x, y, s, c, a) {
   g.rect(x - 1.5 * s, y - .1 * s, 3.1 * s, .74 * s); g.fill(); g.restore();
 }
 /* Phông nền tĩnh: trời, đồi, vườn xa, cỏ, hoa dại. */
-function paintBackdrop(g, W, H, gy, ox, k, name, bare) {
+/* Góc nhìn. Cây, bình tưới, chim, cỏ dưới gốc luôn chung một tỉ lệ thật: mầm thấp hơn bình, cây con vừa vượt bình, cây trưởng thành cao gấp tám lần bình.
+   Cây còn bé thì máy quay đứng gần, cây càng lớn máy quay càng lùi ra. Đồi và vườn xa ở xa nên không đổi cỡ.
+   st cho sẵn: k (cỡ khi nhìn toàn cảnh), gy0, ox0 (gốc cây khi nhìn toàn cảnh), vw, sky, floor (khoảng trên và mép dưới được phép vẽ). */
+const NEAR = [[0, 1], [.02, .85], [.05, .72], [.08, .62], [.15, .46], [.25, .33], [.35, .23], [.5, .16], [.65, .1], [.8, .03], [1, 0]], CAN = [[0, 104], [.08, 114], [.25, 150], [.5, 200], [.8, 240], [1, 240]];
+const zoomAt = (z0, L) => Math.pow(z0, at(NEAR, L));           // NEAR đo từ độ cao thật của sáu dáng cây: máy quay lùi chậm hơn cây lớn, nên trên màn hình cây luôn cao dần
+function aim(st, L) {
+  const { k, vw, sky, floor } = st, n = at(NEAR, L), tall = floor - sky, z0 = clamp(Math.min(tall * mix(.66, .5, smooth(200, 600, tall)) / 130, vw * .86 / 196) / k, 1, 4.4), s = k * zoomAt(z0, L), d = at(CAN, L) * s;
+  st.s = s; st.d = d;
+  st.gy = Math.min(st.gy0, floor - 42 * s - Math.max(0, tall - 230 * s) * .28 * n);
+  st.ox = Math.max(st.ox0 + 34 * s * n, 6 + d + 56 * s);
+}
+/* Vẽ lại nền khi góc nhìn đã đổi. */
+function scene(st) {
+  const p = st.shot;
+  if (p && Math.abs(p.gy - st.gy) < .4 && Math.abs(p.ox - st.ox) < .4 && Math.abs(p.s / st.s - 1) < .003) return;
+  const b = st.back.getContext('2d'); b.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); b.clearRect(0, 0, st.W, st.H);
+  paintBackdrop(b, st.W, st.H, st.gy, st.ox, st.k, st.name, st.bare, st.s); st.shot = { gy: st.gy, ox: st.ox, s: st.s };
+}
+function paintBackdrop(g, W, H, gy, ox, k, name, bare, s = k) {
   const S = SKY[name], T = THEMES[name], R = rng(42);
   let gr = g.createLinearGradient(0, 0, 0, gy); S.sky.forEach((c, i) => gr.addColorStop([0, .55, 1][i], c)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   const sx = ox - Math.min(W * .30, 335 * k), sy = gy - Math.min(gy * .80, (H > W * 1.15 ? 690 : 575) * k);
@@ -3517,10 +3534,11 @@ function paintBackdrop(g, W, H, gy, ox, k, name, bare) {
   g.beginPath(); g.moveTo(0, H); g.lineTo(0, gy + 26 * k); g.quadraticCurveTo(ox, gy - 40 * k, W, gy + 26 * k); g.lineTo(W, H); g.closePath(); g.fill();
   g.save(); g.translate(ox - 40 * k, gy + 26 * k); g.scale(1, .2); gr = g.createRadialGradient(0, 0, 0, 0, 0, 430 * k); gr.addColorStop(0, `rgba(${S.lit},.75)`); gr.addColorStop(1, `rgba(${S.lit},0)`); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 430 * k, 0, TAU); g.fill(); g.restore();
   const edge = x => { const u = x / W, a = gy + 26 * k, m = gy - 40 * k; return (1 - u) * (1 - u) * a + 2 * u * (1 - u) * m + u * u * a; };
-  for (let i = Math.round(Math.min(W / 5, 320)); i > 0; i--) { const y = gy + Math.pow(R(), .8) * (H - gy) + 6 * k; tuft(g, R() * W, y, mix(.6, 1.25, (y - gy) / Math.max(1, H - gy)) * k, S, R); }
+  const z = s / k;
+  for (let i = Math.round(Math.min(W / 5, 320)); i > 0; i--) { const y = gy + Math.pow(R(), .8) * (H - gy) + 6 * s; tuft(g, ox + (R() * W - ox) * z, y, mix(.6, 1.25, (y - gy) / Math.max(1, H - gy)) * s, S, R); }
   for (let i = 0; i < W / 26; i++) {
-    const x = R() * W, y = gy + (.12 + R() * .88) * (H - gy); if (Math.abs(x - ox) < 60 * k && y < gy + 24 * k || y < edge(x) + 14 * k) continue; const r = mix(3.4, 5.6, R()) * k * 1.1, pick = R();
-    g.strokeStyle = S.blade[0]; g.lineWidth = 1.5 * k; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - r * 2.4); g.stroke();
+    const x = ox + (R() * W - ox) * z, y = gy + (.12 + R() * .88) * (H - gy), r = mix(3.4, 5.6, R()) * s * 1.1, pick = R(); if (x < -20 || x > W + 20 || Math.abs(x - ox) < 60 * k && y < gy + 24 * k || y < edge(x) + 14 * k) continue;
+    g.strokeStyle = S.blade[0]; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - r * 2.4); g.stroke();
     for (let j = 0; j < 6; j++) { const a = j * TAU / 6; g.beginPath(); g.ellipse(x + Math.cos(a) * r * .62, y - r * 2.4 + Math.sin(a) * r * .5, r * .5, r * .42, a, 0, TAU); g.fillStyle = S.dark ? '#B9D2E8' : pick < .7 ? '#FFFFFF' : pick < .88 ? '#FFE27A' : '#FF9E7D'; g.fill(); }
     g.beginPath(); g.arc(x, y - r * 2.4, r * .36, 0, TAU); g.fillStyle = pick < .7 ? '#FFC233' : '#FFF3C4'; g.fill();
   }
@@ -3529,7 +3547,7 @@ function tuft(g, x, y, s, S, R) {
   g.lineCap = 'round'; const n = 3 + (R() * 3 | 0);
   for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * .34 + (R() - .5) * .25, l = mix(8, 17, R()) * s; g.strokeStyle = S.blade[(R() * 4) | 0]; g.lineWidth = mix(1.6, 2.6, R()) * s; g.beginPath(); g.moveTo(x + i * 1.6 * s, y); g.quadraticCurveTo(x + i * 1.6 * s + Math.sin(a) * l * .3, y - l * .7, x + i * 1.6 * s + Math.sin(a) * l, y - Math.cos(a) * l); g.stroke(); }
 }
-function baseGrass(g, ox, gy, k, w, S) { const R = rng(77); for (let i = 0; i < 26; i++) { const x = (R() * 2 - 1) * w; tuft(g, ox + x * k, gy + mix(2, 11, R()) * k, mix(.7, 1.1, R()) * k, S, R); } }
+function baseGrass(g, ox, gy, k, w, S, tall) { const R = rng(77); for (let i = 0; i < 26; i++) { const x = (R() * 2 - 1) * w; tuft(g, ox + x * k, gy + mix(2, 11, R()) * k, mix(.7, 1.1, R()) * tall * k, S, R); } }
 
 /* Chim vành khuyên */
 function bird(g, x, y, s, t, night) {
@@ -3573,12 +3591,13 @@ function can(g, x, y, s, night, sh = 1) {
 
 /* Một khung hình hoàn chỉnh. st: { W, H, dpr, gy, ox, k, name, tree, seats, L, t, wind, touch, back, layer, squash, pour } */
 function frame(g, st) {
-  const { W, H, dpr, gy, ox, k, name, L, t } = st, T = THEMES[name], S = SKY[name];
+  aim(st, st.L); if (!(st.fade > 0)) scene(st);
+  const { W, H, dpr, gy, ox, k, s, name, L, t } = st, T = THEMES[name], S = SKY[name];
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(st.back, 0, 0); if (st.fade > 0 && st.old) { g.globalAlpha = st.fade; g.drawImage(st.old, 0, 0); g.globalAlpha = 1; } g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const drift = v => (((v + t * 5 * k) % (W + 240 * k)) + W + 240 * k) % (W + 240 * k) - 120 * k;
   cloud(g, drift(W * .80), gy * .17, 34 * k, S.cloud, S.dark ? .13 : .92); cloud(g, drift(W * .10), gy * .40, 24 * k, S.cloud, S.dark ? .1 : .8); cloud(g, drift(W * 1.12), gy * .52, 17 * k, S.cloud, S.dark ? .08 : .7);
-  const K = k * at(DIM.Z, L) * mix(st.zoom || 1, 1, smooth(.15, .7, L)) * (st.squash || 1), r = at(DIM.P, L) * K * mix(.55, 1, smooth(.05, .3, L));
-  g.save(); g.globalCompositeOperation = 'multiply'; g.translate(ox + r * .16, gy + 9 * k); g.scale(1, .16);
+  const K = s * (st.squash || 1), r = at(DIM.P, L) * K * mix(.55, 1, smooth(.05, .3, L));
+  g.save(); g.globalCompositeOperation = 'multiply'; g.translate(ox + r * .16, gy + 9 * s); g.scale(1, .16);
   let gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.12); gr.addColorStop(0, `rgba(${T.shadow},1)`); gr.addColorStop(.55, `rgba(${T.shadow},.9)`); gr.addColorStop(1, `rgba(${T.shadow},0)`); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r * 1.12, 0, TAU); g.fill(); g.restore();
   const lx = Math.max(0, Math.floor((ox - 350 * k) * dpr)), lg = st.layer.getContext('2d'); lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, st.layer.width, st.layer.height); lg.setTransform(dpr, 0, 0, dpr, -lx, 0);
   const b = drawTree(lg, st.tree, L, name, ox, gy, K, t, st);
@@ -3586,13 +3605,13 @@ function frame(g, st) {
   const wash = (x, y, c) => { const w = lg.createRadialGradient(x, y, 0, x, y, b.r * 1.5); w.addColorStop(0, c); w.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); lg.fillStyle = w; lg.fillRect(0, 0, W, H); };
   wash(b.x - b.r * .75, b.y - b.r, T.warm); wash(b.x + b.r * .85, b.y + b.r * .95, T.cool);
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(st.layer, lx, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  baseGrass(g, ox, gy, k, mix(16, 62, L), S);
-  const cx = ox - Math.min(240 * k, st.vw * .36), pour = st.pour || 0;
-  g.save(); g.translate(cx, gy + 36 * k); g.translate(pour * 26 * k, -pour * 34 * k); g.rotate(pour * .62); can(g, 0, 0, 1.2 * k, !!S.dark, 1 - pour); g.restore();
-  bird(g, cx - 2 * k - pour * 34 * k, gy - 33 * k + pour * 66 * k, 17 * k, t, !!S.dark);
+  baseGrass(g, ox, gy, s, mix(20, 62, L), S, mix(.42, 1, smooth(0, .3, L)));
+  const cx = ox - st.d, pour = st.pour || 0, near = (st.d / s - 104) / 136;
+  g.save(); g.translate(cx, gy + 36 * s); g.translate(pour * 26 * near * s, -pour * 34 * s); g.rotate(pour * .62); can(g, 0, 0, 1.2 * s, !!S.dark, 1 - pour); g.restore();
+  bird(g, cx - 2 * s - pour * 34 * s, gy - 33 * s + pour * 66 * s, 17 * s, t, !!S.dark);
   return b;
 }
-return {clamp, mix, smooth, at, canvas, DIM, SKY, THEMES, growTree, seat, drawTree, paintBackdrop, frame, leafSprites};
+return {clamp, mix, smooth, at, canvas, DIM, SKY, THEMES, growTree, seat, drawTree, zoomAt, aim, scene, frame, leafSprites};
 })();
 
 // =====================================================
@@ -4359,19 +4378,20 @@ document.fonts?.addEventListener?.('loadingdone', relayoutMapIfShown);
 document.fonts?.ready?.then(relayoutMapIfShown);
 
 // ----- Hạt chuyển động quanh cây (giọt nước, lá, cánh hoa, đom đóm) và dòng nước đi lên thân: dùng chung cho cây lớn và vườn ở Kế hoạch -----
-const treeZoom = (st, L) => st.k * GARDEN.at(GARDEN.DIM.Z, L) * GARDEN.mix(st.zoom || 1, 1, GARDEN.smooth(.15, .7, L));
-const canSpot = st => st.ox - Math.min(240 * st.k, st.vw * .36);
+const canSpot = st => st.ox - st.d;
 function burstBits(bits, st, x, y, n, kind){
   if(bits.length > 90) return;
-  for(let i = 0; i < n; i++){ const a = Math.random() * 6.283, v = GARDEN.mix(20, 90, Math.random()) * st.k; bits.push({kind, x:x + Math.cos(a) * 20 * st.k, y:y + Math.sin(a) * 20 * st.k, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 40 * st.k, a:Math.random() * 6.283, w:(Math.random() - .5) * 5, life:0, max:GARDEN.mix(1.8, 3.6, Math.random()), s:GARDEN.mix(.7, 1.15, Math.random()), i:5 + (Math.random() * 6 | 0)}); }
+  for(let i = 0; i < n; i++){ const a = Math.random() * 6.283, v = GARDEN.mix(20, 90, Math.random()) * st.s; bits.push({kind, x:x + Math.cos(a) * 20 * st.s, y:y + Math.sin(a) * 20 * st.s, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 40 * st.s, a:Math.random() * 6.283, w:(Math.random() - .5) * 5, life:0, max:GARDEN.mix(1.8, 3.6, Math.random()), s:GARDEN.mix(.7, 1.15, Math.random()), i:5 + (Math.random() * 6 | 0)}); }
 }
 function dropBits(bits, st){
   const {mix} = GARDEN;
-  for(let i = 0; i < 2; i++) bits.push({kind:'drop', x:canSpot(st) + (96 + Math.random() * 8) * st.k, y:st.gy + (10 - Math.random() * 10) * st.k, vx:mix(60, 130, Math.random()) * st.k, vy:-mix(40, 110, Math.random()) * st.k, life:0, max:2});
+  const k = st.s, near = (st.d / k - 104) / 136;           // cây còn bé thì bình đứng sát gốc, nước chảy gần
+  for(let i = 0; i < 2; i++) bits.push({kind:'drop', x:canSpot(st) + (70 + 26 * near + Math.random() * 8) * k, y:st.gy + (10 - Math.random() * 10) * k, vx:mix(60, 130, Math.random()) * mix(.4, 1, near) * k, vy:-mix(40, 110, Math.random()) * k, life:0, max:2});
 }
 function drawBits(g, st, bits, dt){
-  const {clamp, mix} = GARDEN, T = GARDEN.THEMES[st.name], k = st.k, spr = GARDEN.leafSprites(st.name);
+  const {clamp, mix} = GARDEN, T = GARDEN.THEMES[st.name], spr = GARDEN.leafSprites(st.name);
   for(const b of bits){
+    const k = b.kind === 'fly' ? st.k : st.s;
     b.life += dt;
     if(b.kind === 'drop'){ b.vy += 620 * k * dt; b.x += b.vx * dt; b.y += b.vy * dt; if(b.y > st.gy + 14 * k) b.life = 9; g.beginPath(); g.ellipse(b.x, b.y, 2.6 * k, 4.6 * k, Math.atan2(b.vy, b.vx) - Math.PI / 2, 0, 6.283); g.fillStyle = 'rgba(120,215,250,.95)'; g.fill(); continue; }
     if(b.kind === 'fly'){ b.x += Math.sin(b.life * 1.3 + b.a) * 14 * k * dt; b.y += Math.cos(b.life * 1.1 + b.a * 2) * 12 * k * dt; const o = Math.max(0, Math.sin(b.life * 1.6 + b.a)) * clamp(b.max - b.life), h = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, 11 * k); h.addColorStop(0, `rgba(255,240,150,${o})`); h.addColorStop(.25, `rgba(230,240,120,${o * .45})`); h.addColorStop(1, 'rgba(230,240,120,0)'); g.fillStyle = h; g.fillRect(b.x - 11 * k, b.y - 11 * k, 22 * k, 22 * k); continue; }
@@ -4385,10 +4405,10 @@ function drawBits(g, st, bits, dt){
   return bits.filter(b => b.life < b.max);
 }
 function drawSap(g, st, L, u){                          // nước đi từ gốc lên tán
-  const {mix, at, DIM} = GARDEN, W = at(DIM.W, L), H = at(DIM.H, L), P = at(DIM.P, L), K = treeZoom(st, L), top = st.tree.bend * W / 57;
+  const {mix, at, DIM} = GARDEN, W = at(DIM.W, L), H = at(DIM.H, L), P = at(DIM.P, L), K = st.s, top = st.tree.bend * W / 57;
   for(let i = 0; i < 6; i++){
     const v = u * 1.5 - i * .09; if(v <= 0 || v >= 1) continue; const e = v * v * (3 - 2 * v), y = -mix(-4, H + P * .55, e), x = top * e * e + Math.sin(e * 7 + i) * W * .12;
-    const X = st.ox + x * K, Y = st.gy + y * K, r = mix(17, 11, i / 6) * st.k, h = g.createRadialGradient(X, Y, 0, X, Y, r); h.addColorStop(0, 'rgba(235,252,255,.98)'); h.addColorStop(.3, 'rgba(120,220,255,.7)'); h.addColorStop(1, 'rgba(90,200,250,0)'); g.fillStyle = h; g.beginPath(); g.arc(X, Y, r, 0, 6.283); g.fill();
+    const X = st.ox + x * K, Y = st.gy + y * K, r = mix(17, 11, i / 6) * mix(.5, 1, GARDEN.smooth(0, .3, L)) * K, h = g.createRadialGradient(X, Y, 0, X, Y, r); h.addColorStop(0, 'rgba(235,252,255,.98)'); h.addColorStop(.3, 'rgba(120,220,255,.7)'); h.addColorStop(1, 'rgba(90,200,250,0)'); g.fillStyle = h; g.beginPath(); g.arc(X, Y, r, 0, 6.283); g.fill();
   }
 }
 
@@ -4443,19 +4463,20 @@ const TREEV = (() => {
     const low = a.fh < 300, strips = !low && !a.sheet && (isAdmin() || reach > 0), foot = strips ? 70 : 6, sky = low ? 8 : 22;
     let k = Math.min((a.fh - foot - sky) / 704, a.fw * .95 / 612), gy = a.fh - foot - 42 * k;
     gy -= Math.max(0, gy - sky - 660 * k) * .24;            // khung cao mà hẹp (điện thoại): nâng mặt đất lên cho cân
-    return {k, gy, ox:a.fw / 2, vw:a.fw, zoom:a.fh > a.fw * 1.3 ? 1.36 : 1.08, strips};
+    return {k, gy0:gy, ox0:a.fw / 2, vw:a.fw, floor:a.fh - foot, sky, strips};
   }
+  const VIEW = ['k', 'gy0', 'ox0', 'vw', 'floor', 'sky'];
   function layout(force){
     const a = freeArea(), name = skin();
     if(!a.W || !a.H) return;
     const p = place(a), bare = !isAdmin() && reach < 4, same = st.back && st.W === a.W && st.H === a.H && st.name === name && st.dpr === dpr && st.bare === bare;
     strip.hidden = !p.strips; strip.style.left = a.fw / 2 + 'px'; pill.style.maxWidth = a.fw - 24 + 'px';
-    if(same && !force && Math.abs(p.k - st.k) < .004 && Math.abs(p.ox - st.ox) < 3 && Math.abs(p.gy - st.gy) < 3) return;
-    const old = same ? {k:st.k, gy:st.gy, ox:st.ox, vw:st.vw, back:st.back} : null;
+    if(same && !force && Math.abs(p.k - st.k) < .004 && Math.abs(p.ox0 - st.ox0) < 3 && Math.abs(p.gy0 - st.gy0) < 3 && Math.abs(p.floor - st.floor) < 3) return;
+    const old = same ? {...Object.fromEntries(VIEW.map(q => [q, st[q]])), back:st.back} : null;
     if(!same){ st.bare = bare; st.W = a.W; st.H = a.H; st.dpr = dpr; cv.width = Math.round(a.W * dpr); cv.height = Math.round(a.H * dpr); }
     if(st.name !== name){ st.name = name; bits = []; }
     st.back = canvas(cv.width, cv.height);
-    const b = st.back.getContext('2d'); b.scale(dpr, dpr); GARDEN.paintBackdrop(b, a.W, a.H, p.gy, p.ox, p.k, name, bare);
+    const next = {...st, ...p, shot:null}; GARDEN.aim(next, L); GARDEN.scene(next); st.shot = next.shot;
     st.layer = canvas(Math.min(cv.width, Math.ceil(700 * Math.max(p.k, old ? old.k : 0) * dpr)), cv.height);
     move = old && !calm.matches ? {from:old, to:p, t0:performance.now()} : null;
     if(move){ st.old = old.back; st.fade = 1; } else { Object.assign(st, p); st.fade = 0; st.old = null; }
@@ -4476,7 +4497,7 @@ const TREEV = (() => {
         const x = c.getContext('2d'); x.scale(2, 2);
         const s = x.createLinearGradient(0, 0, 0, h); s.addColorStop(0, S.sky[1]); s.addColorStop(1, S.sky[2]); x.fillStyle = s; x.fillRect(0, 0, w, h);
         x.fillStyle = S.ground[0]; x.beginPath(); x.ellipse(w / 2, h * 1.13, w * .86, h * .32, 0, 0, Math.PI * 2); x.fill();
-        GARDEN.drawTree(x, st.tree, l, st.name, w / 2, h * .89, Math.min(h * .82 / 600, w * .92 / 620) * at(DIM.Z, l) * mix(1.7, 1, smooth(.05, .5, l)), 0, {wind:0, seats:dreamed(l).map(f => ({...f, r:f.r * 1.4}))});
+        GARDEN.drawTree(x, st.tree, l, st.name, w / 2, h * .89, Math.min(h * .82 / 600, w * .92 / 620) * GARDEN.zoomAt(4.4, l), 0, {wind:0, seats:dreamed(l).map(f => ({...f, r:f.r * 1.4}))});
       });
     }, 60);
   }
@@ -4558,7 +4579,7 @@ const TREEV = (() => {
 
   // ----- Chuyển động -----
   const burst = (x, y, n, kind) => { if(!calm.matches) burstBits(bits, st, x, y, n, kind); };
-  const zoomK = () => treeZoom(st, L);
+  const zoomK = () => st.s;
   const canX = () => canSpot(st);
   const stir = () => { lively = performance.now() + 1500; };
   function tick(now){
@@ -4570,7 +4591,7 @@ const TREEV = (() => {
     const gap = now - drawn, dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = drawn = now; if(!calm.matches) clock += dt;
     if(move){
       const u = clamp((now - move.t0) / 320), e = 1 - Math.pow(1 - u, 3);
-      for(const q of ['k', 'gy', 'ox', 'vw']) st[q] = mix(move.from[q], move.to[q], e);
+      for(const q of VIEW) st[q] = mix(move.from[q], move.to[q], e);
       st.fade = 1 - e; if(u >= 1){ Object.assign(st, move.to); move = null; st.fade = 0; st.old = null; }
     }
     if(due && now >= due && !$('winCard').classList.contains('show')){ due = 0; water(); }
@@ -4612,7 +4633,7 @@ const TREEV = (() => {
     return best;
   }
   const onTree = (x, y) => !!area && (Math.hypot((x - area.x) / area.r, (y - area.y) / area.r) < 1.05 || (Math.abs(x - st.ox) < Math.max(22, area.W * zoomK()) && y > area.y && y < st.gy + 14));
-  const onCan = (x, y) => Math.hypot(x - canX(), y - st.gy + 4 * st.k) < Math.max(26, 52 * st.k);
+  const onCan = (x, y) => Math.hypot(x - canX(), y - st.gy + 4 * st.s) < Math.max(26, 52 * st.s);
   function poke(x, y, hard){
     if(!onTree(x, y)) return;
     const K = zoomK();
@@ -4662,9 +4683,8 @@ const TREEV = (() => {
       if(!root || !W || !H) return;
       const D = Math.min(2, window.devicePixelRatio || 1), size = treeSize(root), T = GARDEN.growTree(seedOf(root)), k = Math.min(H * .84 / 600, W * .9 / 620), gy = H * .92, x = c.getContext('2d');
       c.width = Math.round(W * D); c.height = Math.round(H * D);
-      const lay = canvas(c.width, c.height), back = canvas(c.width, c.height), b = back.getContext('2d');
-      b.scale(D, D); GARDEN.paintBackdrop(b, W, H, gy, W / 2, k, night, !isAdmin() && stageOf(size) < 4);
-      GARDEN.frame(x, {W, H, dpr:D, gy, ox:W / 2, vw:W, k, name:night, tree:T, seats:GARDEN.seat(T, krsOf(root)).map(f => ({...f, v:f.k.v, lit:0, pop:0, s:1})), L:size, zoom:1.5, t:0, wind:0, touch:null, back, layer:lay, squash:1, pour:0});
+      const lay = canvas(c.width, c.height), back = canvas(c.width, c.height);
+      GARDEN.frame(x, {W, H, dpr:D, gy0:gy, ox0:W / 2, vw:W, sky:8, floor:H - 4, k, name:night, bare:!isAdmin() && stageOf(size) < 4, tree:T, seats:GARDEN.seat(T, krsOf(root)).map(f => ({...f, v:f.k.v, lit:0, pop:0, s:1})), L:size, t:0, wind:0, touch:null, back, layer:lay, squash:1, pour:0});
     });
   }
   return {show, layout, paintCards, STAGES, stageOf, seedOf, krsOf, forget(){ rootId = null; }, leave(){ if(peek < 0) return false; setPeek(-1); return true; }, get dev(){ return {st, area, L, real, to, peek, care, due, dpr, reach, bits:bits.length}; }};
@@ -4742,10 +4762,9 @@ const PLOT = (() => {
       const wide = W > H * 1.7, foot = name.hidden ? 5 : 24, sky = wide ? 6 : 34;
       const k = Math.min((H - foot - sky) / 704, W * .95 / 612);
       let gy = H - foot - 42 * k; gy -= Math.max(0, gy - sky - 660 * k) * .3;
-      Object.assign(st, {W, H, dpr:D, name:night, bare, named:!name.hidden, k, gy, ox:wide ? W * .58 : W / 2, vw:W, zoom:1.5});
+      Object.assign(st, {W, H, dpr:D, name:night, bare, named:!name.hidden, k, gy0:gy, ox0:wide ? W * .58 : W / 2, vw:W, sky, floor:H - foot, shot:null});
       cv.width = Math.round(W * D); cv.height = Math.round(H * D);
       st.back = canvas(cv.width, cv.height);
-      const b = st.back.getContext('2d'); b.scale(D, D); GARDEN.paintBackdrop(b, W, H, gy, st.ox, k, night, bare);
       st.layer = canvas(Math.min(cv.width, Math.ceil(700 * k * D)), cv.height);
       dirty = true;
       return true;
@@ -4780,7 +4799,7 @@ const PLOT = (() => {
       }
       return busy || !!due;
     }
-    return {el, st, load, step, fit, idle, wait(ms){ if(!due && care < 0) due = performance.now() + ms; }, get dev(){ return {id:root?.id, L, real, to, care, due, reach, k:st.k, gy:st.gy, ox:st.ox, W:st.W, H:st.H, hits:area?.hits?.length || 0, stage:STAGES[stageOf(L)][0]}; }};
+    return {el, st, load, step, fit, idle, wait(ms){ if(!due && care < 0) due = performance.now() + ms; }, get dev(){ return {id:root?.id, L, real, to, care, due, reach, k:st.k, s:st.s, d:st.d, gy0:st.gy0, ox0:st.ox0, vw:st.vw, sky:st.sky, floor:st.floor, gy:st.gy, ox:st.ox, W:st.W, H:st.H, hits:area?.hits?.length || 0, stage:STAGES[stageOf(L)][0]}; }};
   }
 
   // ----- Xếp ô: cột trái (máy tính) hoặc dải ngang (điện thoại) -----
