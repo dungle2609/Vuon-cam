@@ -978,7 +978,6 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
 .stc-goals-head{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:2px 10px 8px}
 .stg{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(70px,130px) 46px;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:11px;padding:7px 10px;color:var(--ink)}
 .stg:hover{background:var(--surface-2)}
-.stg-code{grid-row:1 / span 2;justify-self:start;font-size:11.5px;font-weight:800;color:var(--lv1);background:var(--lv1-soft);border-radius:7px;padding:2px 7px}
 .stg-name{grid-column:2;font-size:14px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stg-meta{grid-column:2;grid-row:2;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stg-bar{grid-column:3;grid-row:1 / span 2;display:flex}
@@ -1458,14 +1457,9 @@ html:root[data-theme="dark"]{
 .smn.smt.is-rep:hover .card{stroke:var(--warn)}
 .smn.smt.is-rep .pc{fill:var(--warn)}
 .smn.smt.is-done .card{fill:color-mix(in srgb,var(--st-ok) 13%,var(--map-card));stroke:color-mix(in srgb,var(--st-ok) 40%,var(--map-card))}
-.stg{grid-template-columns:50px minmax(0,1fr) minmax(70px,130px) 46px}
-.stc-goals.is-one .stg-code{display:none}
-.stc-goals.is-one .stg{grid-template-columns:0 minmax(0,1fr) minmax(70px,130px) 46px;padding-left:0}
-.stg-code.l2{color:var(--lv2);background:var(--lv2-soft)}
+.stg{grid-template-columns:0 minmax(0,1fr) minmax(70px,130px) 46px;padding-left:0}
 @media (max-width:760px){                       /* tên được cả hàng, thanh tiến độ xuống dưới */
-  .stg{grid-template-columns:50px minmax(0,1fr) 44px;grid-template-rows:auto auto auto;padding:9px 10px}
-  .stc-goals.is-one .stg{grid-template-columns:0 minmax(0,1fr) 44px;padding-left:0}
-  .stg-code{grid-row:1;align-self:start;margin-top:1px}
+  .stg{grid-template-columns:0 minmax(0,1fr) 44px;grid-template-rows:auto auto auto;padding:9px 10px 9px 0}
   .stg-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .stg-bar{grid-column:2;grid-row:3;margin-top:5px}
   .stg-bar .bar{height:6px}
@@ -1549,7 +1543,6 @@ html:root[data-theme="dark"]{
 .per-more:hover{border-color:var(--blue);color:var(--blue)}
 .pop.slot-pop{min-width:0;padding:10px;max-width:calc(100vw - 16px);max-height:min(320px,calc(100vh - 16px));overflow:auto}
 .sp-grid{display:grid;grid-template-columns:repeat(4,62px);gap:6px}
-.sp-grid.is-few{grid-template-columns:repeat(3,78px)}
 .pop .sp-grid button{display:grid;place-items:center;width:100%;height:36px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .pop .sp-grid button:hover{border-color:var(--blue)}
 .pop .sp-grid button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -1561,12 +1554,41 @@ html:root[data-theme="dark"]{
 .smp-tasks .kt:hover{background:var(--surface)}
 .smp-tasks textarea.smp-in:hover,.smp-tasks textarea.smp-in:focus{background:var(--surface)}
 .peek-tasks .smp-tasks{margin:6px 8px 0;padding:2px 8px 8px}
+.sp-grid + .sp-grid{margin-top:10px}
+/* Nhóm của mục tiêu và đường nối sang năm xa */
+.cat-grid{display:grid;grid-template-columns:repeat(2,136px);gap:6px}
+.pop .cat-grid button{gap:9px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13.5px;font-weight:600}
+.pop .cat-grid button:hover{border-color:var(--blue)}
+.pop .cat-grid button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.cat-grid i,.tag-chip i{font-style:normal;font-size:16px;line-height:1}
+.smp-tags{display:flex;gap:6px;margin:7px 0 0;min-width:0}
+.tag-chip{position:relative;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:600;cursor:pointer}
+.tag-chip:hover{border-color:var(--blue)}
+.tag-chip i{font-size:14px}
+.tag-chip svg{flex:0 0 auto;color:var(--muted)}
+.tag-chip.is-none{border-style:dashed;border-color:var(--edge);background:none;color:var(--muted)}
+.tag-chip.is-link{flex:0 1 auto}
+.tag-chip.is-link span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag-chip select{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}
+.tag-chip:focus-within{outline:2px solid var(--cyan);outline-offset:1px}
+.smp-goals{margin-top:14px}
+.stg-name i{font-style:normal;margin-right:7px}
+.smp-row.has-cat .smp-kid{padding-left:42px}
+.cat-btn{position:absolute;z-index:1;left:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:9px;background:none;font-size:16px;line-height:1}
+.cat-btn:hover{border-color:var(--line);background:var(--surface)}
+.cat-btn.is-none{color:var(--muted)}
+.sm-up rect{fill:var(--map-card);stroke:var(--nc);stroke-width:1.2}
+.sm-up text{fill:var(--nc);font:700 10.5px var(--font-body);font-variant-numeric:tabular-nums}
+.sm-up:hover rect{fill:var(--nc)}
+.sm-up:hover text{fill:var(--map-card)}
 /* Mục tiêu mới */
 .gm .sheet-body{padding-bottom:18px}
 .gm-years{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .gm-years > *{display:flex;align-items:center;justify-content:center;gap:5px;height:40px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .gm-years > :hover{border-color:var(--blue)}
 .gm-years > .has{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+.gm-years > [aria-pressed="true"],.gm-years > .on{background:var(--blue);border-color:var(--blue);color:#fff}
+[data-theme="dark"] .gm-years > :is([aria-pressed="true"],.on){color:#082016}
 .gm-more{position:relative;cursor:pointer}
 .gm-more select{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
 .gm-more:focus-within{outline:2px solid var(--cyan);outline-offset:1px}
@@ -1831,11 +1853,12 @@ html:root[data-theme="dark"]{
   </div>
 </div>
 
-<!-- ============ MỤC TIÊU MỚI: bấm một năm là có box của năm đó ============ -->
+<!-- ============ MỤC TIÊU MỚI: chọn năm rồi bấm nút để mở box của năm đó ============ -->
 <div class="modal-back confirm" id="goalModal">
   <div class="sheet gm" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
     <div class="sheet-head"><h2 id="goalModalTitle">Mục tiêu mới</h2><button type="button" class="icon-btn" data-gm-close aria-label="Đóng">✕</button></div>
     <div class="sheet-body"><div class="gm-years" id="gmYears" role="group" aria-label="Chọn năm"></div></div>
+    <div class="sheet-foot"><span class="spacer"></span><button type="button" class="btn btn-ghost" data-gm-close>Huỷ</button><button type="button" class="btn btn-primary" id="gmOk"></button></div>
   </div>
 </div>
 
@@ -2116,6 +2139,26 @@ function toYearBoxes(){
     state.strategy = state.strategy.filter(n => n.id !== r.id);
   });
 }
+// Mục tiêu năm nằm trong box của chính năm đó. Bản trước cho box 2030 chứa cả mục tiêu 2026, 2027: chuyển chúng về box của năm mình,
+// box cũ chỉ có đúng một mục tiêu của năm nó thì nối luôn vào mục tiêu đó.
+function toOwnYears(){
+  const boxes = new Map(childrenOf(null).map(r => [r.t, r]));
+  [...boxes.values()].forEach(r => {
+    delete r.hid;
+    const kids = childrenOf(r.id), own = kids.filter(k => k.t === r.t);
+    kids.forEach(k => {
+      if(k.t === r.t) return;
+      if(!Number.isInteger(k.t) || k.t < 1900 || k.t > 9999){ k.t = r.t; return; }
+      let b = boxes.get(k.t);
+      if(!b){
+        b = {id:`y${k.t}`, parentId:null, title:`Mục tiêu ${k.t}`, t:k.t, order:0, createdAt:r.createdAt, box:1};
+        boxes.set(k.t, b); state.strategy.push(b);
+      }
+      k.parentId = b.id;
+      if(own.length === 1 && k.t < r.t && k.up === undefined) k.up = own[0].id;
+    });
+  });
+}
 // Trước khi đổi, giữ nguyên một bản cũ trên máy (tải về được trong Cài đặt › Sao lưu).
 const OLD_COPY_KEY = 'vuoncam_truoc_theo_nam_v1';
 function keepOldCopy(){
@@ -2139,6 +2182,7 @@ function migrateActivities(){
   });
   fillTimes();
   toYearBoxes();
+  toOwnYears();
   nodeIds = new Set(state.strategy.map(n => n.id));
   if(!Array.isArray(state.reviews)) state.reviews = [];
   if(!state.prefs || typeof state.prefs !== 'object' || Array.isArray(state.prefs)) state.prefs = {};
@@ -3143,15 +3187,10 @@ function subtreeIds(id){
   while(grew){ grew = false; state.strategy.forEach(n => { if(n.parentId && ids.has(n.parentId) && !ids.has(n.id)){ ids.add(n.id); grew = true; } }); }
   return ids;
 }
-function subtreeHeight(id, guard=0){
-  const kids = childrenOf(id);
-  if(!kids.length || guard > 10) return 0;
-  return 1 + Math.max(...kids.map(k => subtreeHeight(k.id, guard+1)));
-}
 // ----- Mốc thời gian -----
 //   Gốc là BOX NĂM (n.box = 1), mỗi năm một box: không phải một mục tiêu mà là mốc thời hạn, tên đi theo năm, tiến độ là của các mục tiêu
-//   trong đó. Mục tiêu của đúng năm đó mọc thẳng từ box. Box của năm xa (2034) có thêm nhánh cho các năm trước nó, không năm con nào vượt quá.
-//   n.t = mốc, tính BÊN TRONG mốc của mục cha: box = năm · mục tiêu năm = 2027 · quý = 1..4 · tháng = 1..3 (trong quý)
+//   của năm đó. Mục tiêu của năm nào nằm trong box của năm đó; mục tiêu năm gần nối vào mục tiêu năm xa hơn (xem "Nhóm và nối").
+//   n.t = mốc, tính BÊN TRONG mốc của mục cha: box = năm · mục tiêu năm = đúng năm của box · quý = 1..4 · tháng = 1..3 (trong quý)
 //   · tuần = 1..5 (trong tháng). Đổi mốc của mục cha thì cả nhánh bên dưới tự dời theo.
 //   Tuần tính thứ hai → chủ nhật và thuộc tháng chứa ngày thứ năm của nó, nên không tuần nào bị đếm hai lần.
 const nowYear = () => new Date().getFullYear();
@@ -3195,30 +3234,86 @@ const codeName = node => node.parentId ? `mục tiêu ${spanName(node)}` : `mọ
 // Mốc của mục tiêu khi nói về việc của nó: "năm 2027", "quý 4", "tháng 12", "tuần 4".
 const spanName = node => { const p = perOf(node); return p.lvl < 2 ? `năm ${p.y}` : nodeCodeShort(node).toLowerCase(); };
 const farText = y => { const k = y - nowYear(); return k > 0 ? `còn ${k} năm` : k ? `đã qua ${-k} năm` : 'năm nay'; };
-// Các nhánh thời gian ngay dưới một mục: box năm → các năm trước nó, năm → 4 quý, quý → 3 tháng, tháng → các tuần. to = ngày cuối, far = năm chưa phải lúc lo tới.
+// ----- Nhóm và nối mục tiêu các năm -----
+//   n.cat = nhóm của mục tiêu năm. Tám nhóm là các mảng đời sống lặp lại nhiều nhất giữa Wheel of Life, 11 loại mục tiêu ở 15 nền văn hoá
+//   (Grouzet và cộng sự, 2005) và khảo sát mục tiêu năm mới 2027 của YouGov.
+//   Cùng nhóm thì tự nối: mục tiêu xa nhất của nhóm là đích, các năm trước nó nối vào đó, miễn là nhóm trải từ 2 năm trở lên.
+//   n.up = id mục tiêu tự tay chọn để nối, '' = không nối. Mục tiêu đã nối vẫn nằm trong box của năm mình; trên sơ đồ của năm xa nó hiện thành
+//   nhánh năm dưới mục tiêu đích, và phần trăm của nó tính vào đích.
+const CATS = [['tc', '💰', 'Tài chính'], ['sn', '💼', 'Sự nghiệp'], ['sk', '💪', 'Sức khoẻ'], ['ht', '📚', 'Học tập'],
+  ['gd', '🏡', 'Gia đình'], ['qh', '🤝', 'Quan hệ'], ['tn', '🌴', 'Trải nghiệm'], ['tt', '🧘', 'Tinh thần']].map(([id, icon, name]) => ({id, icon, name}));
+const catOf = n => CATS.find(c => c.id === n?.cat) || null;
+const isYearGoal = n => { const p = n && nodeById(n.parentId); return !!p && !p.parentId; };
+let linkMemo = null;                         // {up: id → mục tiêu đích, down: id đích → [mục tiêu các năm trước]}
+function links(){
+  if(linkMemo) return linkMemo;
+  const up = new Map(), down = new Map(), goals = childrenOf(null).flatMap(r => childrenOf(r.id)), byId = new Map(goals.map(n => [n.id, n])), span = new Map();      // goals đã xếp theo năm
+  goals.forEach(n => { if(!catOf(n)) return; const s = span.get(n.cat); if(!s) span.set(n.cat, {from:n.t, far:n}); else if(n.t > s.far.t) s.far = n; });
+  goals.forEach(n => {
+    if(n.up === '') return;
+    const own = byId.get(n.up), s = span.get(n.cat), to = own && own.t > n.t ? own : s && s.far.t - s.from >= 2 ? s.far : null;
+    if(!to || to.t <= n.t) return;
+    up.set(n.id, to);
+    if(down.has(to.id)) down.get(to.id).push(n); else down.set(to.id, [n]);
+  });
+  return {up, down};
+}
+const upGoal = n => links().up.get(n?.id) || null;
+const downGoals = n => links().down.get(n?.id) || [];
+// Mục con trên sơ đồ: mục tiêu các năm trước đã nối vào, rồi tới mục con của chính nó.
+const kidsOf = n => isYearGoal(n) ? [...downGoals(n), ...childrenOf(n.id)] : childrenOf(n.id);
+function treeIds(id){
+  const ids = new Set();
+  (function add(n){ if(!n || ids.has(n.id)) return; ids.add(n.id); kidsOf(n).forEach(add); })(nodeById(id));
+  return ids;
+}
+// Đường từ gốc của sơ đồ đang mở tới một mục, đi qua cả chỗ nối.
+function mapPath(id){
+  const out = [], root = ui.st?.id;
+  let n = nodeById(id), guard = 0;
+  while(n && guard++ < 60){
+    out.unshift(n);
+    if(n.id === root) break;
+    const p = nodeById(n.parentId);
+    n = p && !p.parentId && p.id !== root ? upGoal(n) || p : p;
+  }
+  return out;
+}
+// Đặt đích: trùng với đích tự nối thì khỏi ghi, để sau này đổi nhóm vẫn tự theo.
+function setLink(n, toId){
+  delete n.up;
+  if((upGoal(n)?.id || '') !== toId) n.up = toId;
+  const to = nodeById(toId);
+  if(to && !catOf(n) && catOf(to)){ n.cat = to.cat; delete n.up; if(upGoal(n)?.id !== toId) n.up = toId; }
+}
+// Các nhánh thời gian ngay dưới một mục: năm → các năm trước nó (chỗ của mục tiêu nối vào) và 4 quý, quý → 3 tháng, tháng → các tuần. to = ngày cuối, far = chưa phải lúc lo tới.
 function slotsOf(node){
   const p = perOf(node);
-  if(p.lvl === 0){
-    const a = Math.min(p.y > workYear() ? nowYear() : p.y, ...childrenOf(node.id).map(k => k.t));      // box của năm trước mắt thì chỉ có năm đó
-    return Array.from({length:p.y - a}, (_, i) => a + i).map(t => ({t, name:`${t}`, sub:farText(t), to:`${t}-12-31`, far:t !== workYear()}));
+  if(p.lvl === 1){
+    const a = Math.min(p.y > workYear() ? nowYear() : p.y, ...downGoals(node).map(k => k.t)), far = p.y > workYear();      // mục tiêu của năm trước mắt thì chỉ chia theo quý
+    return [...Array.from({length:p.y - a}, (_, i) => a + i).map(t => ({t, year:true, name:`${t}`, sub:farText(t), to:`${t}-12-31`, far:t !== workYear() || !!upGoal(node)})),
+      ...[1,2,3,4].map(q => ({t:q, name:`Quý ${q}`, sub:`${pad2(q * 3 - 2)}–${pad2(q * 3)}/${p.y}`, to:`${p.y}-${pad2(q * 3)}-${lastDay(p.y, q * 3)}`, far}))];
   }
-  if(p.lvl === 1) return [1,2,3,4].map(q => ({t:q, name:`Quý ${q}`, sub:`${pad2(q * 3 - 2)}–${pad2(q * 3)}/${p.y}`, to:`${p.y}-${pad2(q * 3)}-${lastDay(p.y, q * 3)}`}));
   if(p.lvl === 2) return [1,2,3].map(k => { const m = (p.q - 1) * 3 + k; return {t:k, name:`Tháng ${m}`, sub:`${p.y}`, to:`${p.y}-${pad2(m)}-${lastDay(p.y, m)}`}; });
   if(p.lvl === 3) return weeksOf(p.y, p.m).map((w, i) => ({t:i + 1, name:`Tuần ${i + 1}`, sub:spanText(w.from, w.to), to:w.to}));
   return [];
 }
 const SLOT_WORD = ['năm', 'quý', 'tháng', 'tuần'];            // tên nhánh theo cấp của mục cha
-const slotName = (node, s) => node.parentId ? s.name.toLowerCase() : `năm ${s.t}`;
+const slotName = s => s.year ? `năm ${s.t}` : s.name.toLowerCase();
+// Chữ của nút gom các nhánh đang ẩn: “+3 năm”, “+2 quý”, lẫn cả năm và quý thì “+6 mốc”.
+const moreWord = (node, off) => { const k = off.filter(s => s.year).length; return k === off.length ? 'năm' : k ? 'mốc' : SLOT_WORD[levelOf(node)]; };
 // Các nhánh kèm mục tiêu của từng nhánh và nhánh nào đang ẩn. Mặc định chỉ hiện cái trước mắt: nhánh còn trống của năm chưa tới hoặc
 // của mốc đã qua thì ẩn. Tự tay ẩn / hiện thì ghi vào n.hid[t] = 1 / 0, đồng bộ sang máy khác.
-// direct = mục tiêu của chính năm đó, nối thẳng vào box năm.
+// Box năm không có nhánh: mục tiêu của năm nối thẳng vào box (direct).
 function branchesOf(node){
-  const kids = childrenOf(node.id), slots = slotsOf(node), root = !node.parentId, last = slots.length && slots[slots.length - 1].t, today = todayStr();
+  const kids = childrenOf(node.id), slots = slotsOf(node), last = slots.length && slots[slots.length - 1].t, today = todayStr();
+  if(!node.parentId) return {list:[], shown:[], off:[], direct:kids};
+  const near = slots.some(s => s.year) ? downGoals(node) : [];
   const list = slots.map(s => {
-    const own = kids.filter(k => (root ? k.t : Math.min(k.t, last)) === s.t), v = node.hid?.[s.t], auto = !own.length && (!!s.far || s.to < today);
+    const own = s.year ? near.filter(k => k.t === s.t) : kids.filter(k => Math.min(k.t, last) === s.t), v = node.hid?.[s.t], auto = !own.length && (!!s.far || s.to < today);
     return {...s, own, auto, hide:v === undefined ? auto : v === 1};
   });
-  return {list, shown:list.filter(s => !s.hide), off:list.filter(s => s.hide), direct:root ? kids.filter(k => k.t > last) : []};
+  return {list, shown:list.filter(s => !s.hide), off:list.filter(s => s.hide), direct:[]};
 }
 function hideSlot(node, t, hide){
   const s = branchesOf(node).list.find(x => x.t === t);
@@ -3234,20 +3329,19 @@ function perOptionsHtml(node){
   if(!node.parentId){
     return rootYearsHtml(node);
   }
-  if(p.lvl === 1) return yearOptionsHtml(pathNodes(node.id)[0], p.y);
+  if(p.lvl === 1) return yearOptionsHtml(p.y);
   const parent = nodeById(node.parentId);
   return slotsOf(parent).map(x => opt(x.t, p.lvl === 3 ? `${x.name}/${p.y}` : `${x.name} · ${x.sub}`, x.t === (p.lvl === 2 ? p.q : p.lvl === 3 ? p.m - (p.q - 1) * 3 : p.w))).join('');
 }
-// Năm của box: không sớm hơn năm đang có mục tiêu bên trong, không trùng năm đã có box.
+// Năm của box: không trùng năm đã có box.
 function rootYearsHtml(root){
-  const y = perOf(root).y, last = Math.max(0, ...childrenOf(root.id).map(k => k.t).filter(t => t < y)), used = new Set(childrenOf(null).filter(r => r.id !== root.id).map(r => r.t));
-  const a = Math.min(nowYear(), y), b = Math.max(nowYear() + 40, y);
-  return Array.from({length:b - a + 1}, (_, i) => a + i).map(k => `<option value="${k}" ${k === y ? 'selected' : ''} ${k <= last || used.has(k) ? 'disabled' : ''}>${k}</option>`).join('');
+  const y = perOf(root).y, used = new Set(childrenOf(null).filter(r => r.id !== root.id).map(r => r.t));
+  return yearOptionsHtml(y, k => used.has(k));
 }
-// Năm của một mục tiêu trong box: từ năm nay tới đúng năm của box, không quá.
-function yearOptionsHtml(root, cur){
-  const b = perOf(root).y, a = Math.min(nowYear(), cur, b);
-  return Array.from({length:b - a + 1}, (_, i) => a + i).map(y => `<option value="${y}" ${y === cur ? 'selected' : ''}>${y}</option>`).join('');
+// Năm của một mục tiêu: chọn năm nào cũng được, mục tiêu tự chuyển sang box của năm đó.
+function yearOptionsHtml(cur, off=() => false){
+  const a = Math.min(nowYear(), cur), b = Math.max(nowYear() + 40, cur);
+  return Array.from({length:b - a + 1}, (_, i) => a + i).map(y => `<option value="${y}" ${y === cur ? 'selected' : ''} ${off(y) ? 'disabled' : ''}>${y}</option>`).join('');
 }
 const nodeName = node => node.parentId ? (node.title || '').trim() || '(chưa đặt tên)' : `Mục tiêu ${perOf(node).y}`;
 function placeNode(node, parentId, index){
@@ -3264,7 +3358,8 @@ function newNode(parentId, title='', index=Infinity, t=null){
   return node;
 }
 // Box của một năm; chưa có thì dựng.
-const boxOf = y => childrenOf(null).find(r => perOf(r).y === y) || newNode(null, `Mục tiêu ${y}`, Infinity, y);
+const boxAt = y => childrenOf(null).find(r => perOf(r).y === y);
+const boxOf = y => boxAt(y) || newNode(null, `Mục tiêu ${y}`, Infinity, y);
 
 // Mục vừa tạo mà bỏ trống thì tự gỡ (dòng dàn ý tạo bằng Enter, chiến lược mới chưa đặt tên).
 const freshIds = new Set();
@@ -3413,6 +3508,7 @@ function tickRep(a){
 let progMemo = null, taskIndex = null;
 function beginProgressPass(){
   progMemo = new Map();
+  linkMemo = null; linkMemo = links();
   taskIndex = new Map();
   state.activities.forEach(a => {
     if(!a.krId) return;
@@ -3421,7 +3517,7 @@ function beginProgressPass(){
   });
 }
 // Kết thúc một lượt tính: tránh đọc lại số liệu cũ khi dữ liệu đã đổi mà chưa vẽ lại.
-function endProgressPass(){ progMemo = null; taskIndex = null; }
+function endProgressPass(){ progMemo = null; taskIndex = null; linkMemo = null; }
 const linkedTasks = id => (taskIndex ? taskIndex.get(id) : state.activities.filter(a => a.krId === id)) || [];
 // Việc của chính năm, quý, tháng nhỏ hơn mục tiêu cấp dưới: cả nhóm việc chỉ nặng bằng 1/4 một mục tiêu con. Không có mục tiêu con thì tính hết theo việc.
 const OWN_W = 0.25;
@@ -3432,7 +3528,7 @@ function blendPct(kids, own){
 }
 function progressOf(node, guard=0){
   if(progMemo && progMemo.has(node.id)) return progMemo.get(node.id);
-  const kids = guard > 10 ? [] : childrenOf(node.id);
+  const kids = guard > 40 ? [] : kidsOf(node);
   const tasks = linkedTasks(node.id);
   const done = tasks.filter(isCompleted).length;
   // Mỗi việc ngang nhau, chỉ tính khi đã tick xong; việc lặp lại tính theo số lần đã xong.
@@ -3462,7 +3558,8 @@ function dateChipHtml(node){
   const tip = d ? 'Đổi ngày' : 'Đặt ngày';
   return `<label class="due ${d ? 'set' : ''}" title="${tip}">${ICON_CAL}${d ? `<span>${fmtDue(d)}</span>` : ''}<input type="date" data-due value="${d}" aria-label="${tip}"></label>`;
 }
-const subtreeTasks = id => { const ids = subtreeIds(id); return state.activities.filter(a => a.krId && ids.has(a.krId)); };
+// Việc của một cây, kể cả việc của mục tiêu các năm trước đã nối vào.
+const subtreeTasks = id => { const ids = treeIds(id); return state.activities.filter(a => a.krId && ids.has(a.krId)); };
 // ----- Độ lớn của cây chiến lược -----
 //   Mỗi việc hoàn thành lấp g phần còn lại của cây: g = phần tiến độ chiến lược việc đó vừa lấp, kẹp trong 2%..15%.
 //   Độ lớn = 1 − tích các (1 − g) của những việc đã xong, nên thêm việc mới cây không nhỏ đi, bỏ tick thì trả đúng phần vừa lớn.
@@ -3506,8 +3603,11 @@ function noteGrowth(){
 function keepGrowth(tasks){
   const due = growthDue();
   tasks.forEach(a => {
-    const root = a.krId && isCompleted(a) ? pathNodes(a.krId)[0] : null, g = unit(a.g) || due.get(a.id);
-    if(root && g) root.tree = {...root.tree, kept:r4(1 - (1 - unit(root.tree?.kept)) * (1 - g))};
+    const path = a.krId && isCompleted(a) ? pathNodes(a.krId) : [], g = unit(a.g) || due.get(a.id);
+    if(!path.length || !g) return;
+    const roots = new Set([path[0]]);
+    for(let up = upGoal(path[1]); up; up = upGoal(up)) roots.add(nodeById(up.parentId));      // các cây năm xa được việc này nuôi
+    roots.forEach(root => { root.tree = {...root.tree, kept:r4(1 - (1 - unit(root.tree?.kept)) * (1 - g))}; });
   });
 }
 function treeSize(root){
@@ -3520,7 +3620,7 @@ function treeSize(root){
 // Đếm số mục đã xong theo từng tầng của một chiến lược.
 function treeStats(root){
   const st = {1:[0,0], 2:[0,0], 3:[0,0], 4:[0,0], tasks:[0,0]};
-  subtreeIds(root.id).forEach(id => {
+  treeIds(root.id).forEach(id => {
     const n = id === root.id ? null : nodeById(id);
     if(!n) return;
     const s = st[Math.min(MAX_LEVEL, levelOf(n))];
@@ -3577,11 +3677,11 @@ function krPartsHtml(n, addBox){
 
 // ----- Trang chủ: mỗi chiến lược là một box đóng -----
 function goalRowHtml(g){
-  const p = progressOf(g), qs = childrenOf(g.id), lvl = levelOf(g), sub = lvl === 1 ? 'quý' : 'tháng';
+  const p = progressOf(g), lvl = levelOf(g), c = catOf(g), near = downGoals(g), qs = near.length ? near : childrenOf(g.id), up = upGoal(g);
+  const ys = [...new Set(near.map(k => k.t))], sub = near.length ? `năm ${ys.length > 3 ? `${ys[0]}–${ys[ys.length - 1]}` : ys.join(', ')}` : 'quý';
   return `<button type="button" class="stg ${p.pct >= 100 ? 'is-done' : ''}" data-st-goal="${esc(g.id)}" title="${esc(nodeTip(g, p, lvl))}">
-    <span class="stg-code lvl l${lvl}">${esc(nodeCodeShort(g))}</span>
-    <span class="stg-name">${esc(nodeName(g))}</span>
-    <span class="stg-meta">${qs.length ? `${qs.filter(m => progressOf(m).pct >= 100).length}/${qs.length} mục tiêu ${sub}` : `Chưa chia ${sub}`}</span>
+    <span class="stg-name">${c ? `<i>${c.icon}</i>` : ''}${esc(nodeName(g))}</span>
+    <span class="stg-meta">${qs.length ? `${qs.filter(m => progressOf(m).pct >= 100).length}/${qs.length} mục tiêu ${sub}` : `Chưa chia ${sub}`}${up ? ` · ↗ ${up.t}` : ''}</span>
     <span class="stg-bar">${barHtml(p.pct)}</span>
     <span class="stg-pct">${p.pct >= 100 ? '✓ ' : ''}${pctText(p.pct)}</span>
   </button>`;
@@ -3604,7 +3704,7 @@ function stCardHtml(root){
         <button type="button" class="more" data-st-menu title="Thao tác khác" aria-label="Thao tác khác">⋯</button>
       </div>
     </div>
-    <div class="stc-goals${goals.every(g => g.t === y) ? ' is-one' : ''}">
+    <div class="stc-goals">
       <div class="stc-goals-head"><span>Mục tiêu năm · ${goals.length}</span><span>Tiến độ</span></div>
       ${goals.map(goalRowHtml).join('') || `<button type="button" class="link stc-addgoal" data-st-addgoal>＋ Thêm mục tiêu năm ${y}</button>`}
     </div>
@@ -4096,6 +4196,7 @@ return {clamp, mix, smooth, at, canvas, DIM, SKY, THEMES, growTree, seat, drawTr
 
 // =====================================================
 //   SƠ ĐỒ CÂY (kiểu Root): cây ngang trái → phải, mỗi tầng mục tiêu một cột thẳng hàng.
+//   Mục tiêu năm xa mang theo mục tiêu các năm trước đã nối vào nó: 2030 → nhánh 2026, 2027 → mục tiêu của năm đó.
 //   Giữa hai tầng mục tiêu là các nhánh thời gian luôn có sẵn: mục tiêu năm → 4 quý → mục tiêu của từng quý → 3 tháng →
 //   mục tiêu của từng tháng → các tuần → mục tiêu của từng tuần. Nhánh không lưu trong dữ liệu, chỉ gom các mục cùng mốc (n.t).
 //   Công việc không phải một tầng nên không có cột riêng: treo ngay dưới thẻ của mục tiêu chứa nó, dạng nhỏ.
@@ -4151,7 +4252,7 @@ function nodeBox(n, lvl){
   const [fw, fs, lh, maxL] = MTXT[lvl];
   const w = MW[lvl];
   ctx.font = `${fw} ${fs}px ${MFONT}`;
-  const lines = wrapLines(ctx, nodeName(n), w - 30, maxL);
+  const cat = lvl === 1 && catOf(n), lines = wrapLines(ctx, (cat ? cat.icon + ' ' : '') + nodeName(n), w - 30, maxL);
   const p = progressOf(n);
   const tTop = 11, by = tTop + lines.length * lh + 7;
   return {n, lvl, w, lines, p, fw, fs, lh, tTop, by, h:Math.round(by + 17), labH:0};
@@ -4177,48 +4278,52 @@ function taskSvg(b){
   return s + '</g>';
 }
 const mapDepthNow = () => MAPV.depth ?? MAPV.autoD;
+// Box năm xa đã có mục tiêu các năm trước nối vào: sơ đồ mở sẵn ở tầng năm, quý trở xuống gói lại.
+const yearTree = root => perOf(root).y > workYear() && childrenOf(root.id).some(k => downGoals(k).length > 0);
 function layoutMap(root, depth, useFold){
-  // Cột của từng tầng: [nhánh thời gian][mục tiêu]. Box của đúng một năm thì mục tiêu nối thẳng vào box, không có cột năm.
-  const gx = [0], sx = [0], today = todayStr();
-  for(let l = 1, x = MW[0]; l <= MAX_LEVEL; l++){
-    if(l === 1 && !branchesOf(root).list.length) gx[l] = x + MGX;
-    else{ sx[l] = x + SLOT.in; gx[l] = sx[l] + SLOT.w + SLOT.out; }
-    x = gx[l] + MW[l];
-  }
+  // Mỗi bậc một cột: [nhánh thời gian][mục tiêu]. Mục tiêu của năm xa có thể mang mục tiêu các năm trước nên cột đi theo bậc trên sơ đồ, không theo cấp.
+  const today = todayStr(), wide = [];                     // wide[d] = thẻ rộng nhất ở bậc d
   // Chưa chọn tầng nào ở góc trên thì nhánh đang chạy (năm, quý, tháng, tuần có hôm nay) mở sẵn tới tận việc của tuần này, miễn là còn gọn:
   // mục có quá nhiều mục con, hoặc còn trống mà cùng mốc đã có mục khác, thì gói lại thành “+N”.
-  const running = (n, lvl, kids) => {
-    if(!useFold || MAPV.depth !== null) return false;
+  const years = yearTree(root), running = (n, lvl, kids) => {
+    if(!useFold || years || MAPV.depth !== null) return false;
     const p = perOf(n);
     if(p.from > today || p.to < today) return false;
     return lvl >= MAX_LEVEL || (kids.length ? kids.length <= 6 : childrenOf(n.parentId).filter(k => k.t === n.t).length === 1);
   };
-  function build(n, lvl){
-    const b = nodeBox(n, lvl), goal = lvl < MAX_LEVEL, kids = goal ? childrenOf(n.id) : [];
+  function build(n, lvl, d){
+    const b = nodeBox(n, lvl), goal = lvl < MAX_LEVEL, kids = goal ? kidsOf(n) : [], near = lvl === 1 && (downGoals(n).length > 0 || (d === 1 && n.t > workYear())), up = lvl === 1 && d === 1 && upGoal(n);
+    b.d = d; wide[d] = Math.max(wide[d] || 0, b.w);
+    if(up) b.up = up;                                      // đang ở box của năm mình: nhãn nhỏ dẫn sang mục tiêu đích
     // Việc: kế hoạch trước, lặp lại sau; giữ nguyên thứ tự khi tick để thẻ không chạy khỏi con trỏ.
     const p = perOf(n), tasks = [...linkedTasks(n.id)].sort((a,b) => KIND_ORDER[taskKind(a)] - KIND_ORDER[taskKind(b)]);
     // Nút mở của năm, quý, tháng gói các nhánh bên dưới; của tuần gói danh sách việc.
     b.nTasks = tasks.length;
     b.hasKids = goal || tasks.length > 0;
     // Chưa có mục tiêu con thì các nhánh trống chỉ mở sẵn khi mốc đó đang tới lượt: năm còn xa, mốc đã qua hay các tuần của một tháng thì gói lại, bấm là mở.
-    const due = kids.length > 0 || !goal || (lvl < MAX_LEVEL - 1 && p.to >= today && p.y <= workYear());
-    b.open = b.hasKids && (useFold && MAPV.fold.has(n.id) ? MAPV.fold.get(n.id) : lvl === 0 || running(n, lvl, kids) || (lvl < depth && due));
+    const due = kids.length > 0 || !goal || (lvl === 1 && p.y > workYear()) || (lvl < MAX_LEVEL - 1 && p.to >= today && p.y <= workYear());
+    b.open = b.hasKids && (useFold && MAPV.fold.has(n.id) ? MAPV.fold.get(n.id) : lvl === 0 || near || running(n, lvl, kids) || (lvl < depth && due));
     b.kids = [];
     if(b.open && goal){
-      const br = branchesOf(n), made = list => list.map(k => build(k, lvl + 1)), base = {slot:true, of:n.id, lvl:lvl + 1, w:SLOT.w, labH:0, dh:0, dock:[]};
+      const br = branchesOf(n), made = list => list.map(k => build(k, levelOf(k), d + 1)), base = {slot:true, of:n.id, d:d + 1, lvl:lvl + 1, w:SLOT.w, labH:0, dh:0, dock:[]};
       b.kids = br.shown.map(s => {
         const id = `${n.id}@${s.t}`, open = !useFold || MAPV.fold.get(id) !== false;
-        return {...base, n:{id}, t:s.t, name:s.name, sub:s.sub, word:slotName(n, s), h:SLOT.h, own:s.own.length, open,
-          under:s.own.reduce((c, k) => c + subtreeIds(k.id).size, 0), kids:open ? made(s.own) : []};
+        return {...base, lvl:s.year ? 1 : lvl + 1, n:{id}, t:s.t, name:s.name, sub:s.sub, word:slotName(s), h:SLOT.h, own:s.own.length, open,
+          under:s.own.reduce((c, k) => c + treeIds(k.id).size, 0), kids:open ? made(s.own) : []};
       });
-      if(br.off.length) b.kids.push({...base, n:{id:`${n.id}@more`}, more:br.off.length, h:SLOT.mh, own:0, kids:[]});
+      if(br.off.length) b.kids.push({...base, n:{id:`${n.id}@more`}, more:br.off.length, word:moreWord(n, br.off), h:SLOT.mh, own:0, kids:[]});
       b.kids.push(...made(br.direct));
     }
     b.dock = goal || b.open ? tasks.map(a => taskBox(a, lvl)) : [];
     b.dh = b.dock.length ? DOCK.top + b.dock.reduce((s, t) => s + t.h, 0) + DOCK.gap * (b.dock.length - 1) + 4 : 0;
     return b;
   }
-  const L = build(root, 0);
+  const L = build(root, 0, 0), gx = [0], sx = [0];
+  for(let d = 1, x = MW[0]; d <= wide.length; d++){        // mục tiêu của năm nối thẳng vào box nên bậc đầu không có cột nhánh
+    if(d === 1) gx[d] = x + MGX;
+    else{ sx[d] = x + SLOT.in; gx[d] = sx[d] + SLOT.w + SLOT.out; }
+    x = gx[d] + (wide[d] || 0);
+  }
   const oh = b => b.h + b.labH + b.dh;
   // Khoảng cách dọc: các nhánh trống đứng sát nhau, nhánh đã có mục tiêu thì tách hẳn khỏi nhánh kế bên.
   const gap = (b, i) => b.slot ? 9 : !b.kids[i].slot || !b.kids[i + 1].slot ? 18 : b.kids[i].own || b.kids[i + 1].own ? (b.kids[i].kids.length || b.kids[i + 1].kids.length ? 16 : 9) : 6;
@@ -4230,7 +4335,7 @@ function layoutMap(root, depth, useFold){
   let maxX = 0;
   const lay = new Map();
   (function place(b, top){
-    b.x = (b.slot ? sx : gx)[b.lvl];
+    b.x = (b.slot ? sx : gx)[b.d];
     b.y = top + (b.sh - oh(b)) / 2 + b.labH;
     maxX = Math.max(maxX, b.x + b.w + (b.hasKids || b.own ? 34 : 4));
     let ty = b.y + b.h + DOCK.top;
@@ -4239,7 +4344,7 @@ function layoutMap(root, depth, useFold){
     b.kids.forEach((k, i) => { place(k, y); y += k.sh + (i < b.kids.length - 1 ? gap(b, i) : 0); });
     lay.set(b.n.id, b);
   })(L, 0);
-  return {L, W:maxX, H:L.sh, lay, bend:sx[1] || 0};
+  return {L, W:maxX, H:L.sh, lay};
 }
 function svgBar(x, y, w, h, pct){
   let s = `<rect class="trk" x="${x}" y="${r1(y)}" width="${r1(w)}" height="${h}" rx="${h / 2}"/>`;
@@ -4256,8 +4361,7 @@ function foldSvg(id, x, y, open, cnt, tip){
 function slotSvg(b){
   const at = `transform="translate(${r1(b.x)},${r1(b.y)})"`;
   if(b.more){
-    const word = SLOT_WORD[b.lvl - 1];
-    return `<g class="smn slot is-more" data-more="${esc(b.of)}" ${at}><title>Chọn ${word} cần hiện</title><rect class="card" width="${b.w}" height="${b.h}" rx="11"/><text class="sn" x="${b.w / 2}" y="15" text-anchor="middle">+${b.more} ${word}</text></g>`;
+    return `<g class="smn slot is-more" data-more="${esc(b.of)}" ${at}><title>Chọn ${b.word} cần hiện</title><rect class="card" width="${b.w}" height="${b.h}" rx="11"/><text class="sn" x="${b.w / 2}" y="15" text-anchor="middle">+${b.more} ${b.word}</text></g>`;
   }
   const k = b.own;
   return `<g class="smn slot l${b.lvl}${k ? '' : ' is-none'}" data-of="${esc(b.of)}" data-slot="${b.t}" ${at}><title>${esc(k ? `${cap(b.word)}: ${k} mục tiêu` : `Thêm mục tiêu ${b.word}`)}</title>`
@@ -4283,10 +4387,11 @@ function nodeSvg(b){
   }else{
     s += title + svgBar(16, b.by, b.w - 16 - 14 - 41, 6, pct);
     s += `<text class="pc" x="${b.w - 13}" y="${r1(b.by + 7)}" text-anchor="end">${pctText(b.p.pct)}</text>`;
+    if(b.up) s += `<g class="sm-up" data-up="${esc(b.up.id)}" transform="translate(${b.w - (done ? 76 : 62)},-9)"><title>${esc(`Nối vào mục tiêu năm ${b.up.t}: ${nodeName(b.up)}`)}</title><rect width="50" height="18" rx="9"/><text x="25" y="12.700" text-anchor="middle">↗ ${b.up.t}</text></g>`;
     if(done) s += `<g class="chk" transform="translate(${b.w - 9},0)"><circle r="8.5"/><path d="M-3.6 0.2l2.4 2.4 4.6-4.8"/></g>`;
   }
   if(b.hasKids){
-    const wk = b.lvl >= MAX_LEVEL, cnt = wk ? b.nTasks : subtreeIds(n.id).size - 1;
+    const wk = b.lvl >= MAX_LEVEL, cnt = wk ? b.nTasks : treeIds(n.id).size - 1;
     s += foldSvg(n.id, b.w - 5, b.h / 2, b.open, cnt, b.open ? (wk ? 'Ẩn công việc' : 'Thu gọn nhánh') : wk ? `Hiện ${cnt} công việc` : cnt ? `Mở ${cnt} mục tiêu bên dưới` : 'Mở các nhánh bên dưới');
   }
   return s + '</g>';
@@ -4296,8 +4401,8 @@ function drawMap(M){
   (function walk(b){
     const cy = b.y + b.h / 2;
     b.kids.forEach(k => {
-      const x1 = b.x + b.w, y2 = k.y + k.h / 2, thru = !b.lvl && !k.slot && M.bend, x2 = thru || k.x, mx = (x1 + x2) / 2;      // mục tiêu của chính năm đó: nét đi thẳng qua cột các năm
-      edges += `<path class="sme e${b.lvl ? 1 : 0} l${k.lvl}" d="M${r1(x1)} ${r1(cy)}C${r1(mx)} ${r1(cy)} ${r1(mx)} ${r1(y2)} ${r1(x2)} ${r1(y2)}${thru ? `H${r1(k.x)}` : ''}"/>`;
+      const x1 = b.x + b.w, y2 = k.y + k.h / 2, x2 = k.x, mx = (x1 + x2) / 2;
+      edges += `<path class="sme e${b.lvl ? 1 : 0} l${k.lvl}" d="M${r1(x1)} ${r1(cy)}C${r1(mx)} ${r1(cy)} ${r1(mx)} ${r1(y2)} ${r1(x2)} ${r1(y2)}"/>`;
       walk(k);
     });
     b.dock.forEach(t => {                       // nét gấp khúc từ chân thẻ sang từng việc
@@ -4340,7 +4445,7 @@ function zoomAt(f, cx, cy){
   applyMapT();
 }
 function frameBranch(id){
-  const path = pathNodes(id).map(n => MAPV.lay.get(n.id)).filter(Boolean);
+  const path = mapPath(id).map(n => MAPV.lay.get(n.id)).filter(Boolean);
   if(!path.length) return;
   const {vw, vh} = mapViewport();
   const availW = vw - FIT.padX * 2, availH = vh - FIT.top - FIT.bottom;
@@ -4376,8 +4481,9 @@ function ensureVisible(id){
 }
 // Cây to: tự chọn tầng sâu nhất mà vẫn vừa khung ở cỡ chữ đọc được; tầng sâu hơn gói vào "+N".
 function pickAutoDepth(root, vw, vh){
+  if(yearTree(root)) return 1;
   // Ít nhất tới tầng quý: đặt xong mục tiêu năm là thấy ngay 4 nhánh quý. Sâu nhất là các nhánh còn trống dưới tầng cuối đã có mục tiêu.
-  const min = 2, h = subtreeHeight(root.id), maxD = Math.max(min, Math.min(MAX_LEVEL, h) + 1);
+  const min = 2, h = Math.max(...[...treeIds(root.id)].map(id => levelOf(nodeById(id)))), maxD = Math.max(min, Math.min(MAX_LEVEL, h) + 1);
   for(let d = maxD; d > min; d--){
     const M = layoutMap(root, d, false);
     const k = Math.min((vw - panelWidth() - FIT.padX * 2) / M.W, (vh - FIT.top - FIT.bottom) / M.H);
@@ -4406,7 +4512,7 @@ function drawRoot(root){
 function renderMapView(root){
   if(MAPV.key !== root.id) resetMapFor(root.id);
   const selNode = nodeById(MAPV.sel);
-  if(!selNode || pathNodes(selNode.id)[0]?.id !== root.id) MAPV.sel = null;
+  if(!selNode || !treeIds(root.id).has(selNode.id)) MAPV.sel = null;
   $('stMap').classList.toggle('has-panel', !!MAPV.sel);
   $('stMap').classList.toggle('is-tree', treeMode());
   sizeMapBox();
@@ -4444,35 +4550,44 @@ function redrawMapSoon(){ if(!mapRaf) mapRaf = requestAnimationFrame(() => { map
 
 // ----- Box bên phải: thông tin của thẻ đang chọn, sửa ngay tại chỗ -----
 let panelRen = null;   // mục con đang đổi tên ngay trong danh sách của box
-function kidRowHtml(k, lvl){
-  const p = progressOf(k), code = nodeCode(k);
+// kind: 'cat' = mục tiêu trong box năm, có nút nhóm ở đầu dòng · 'link' = mục tiêu năm trước đã nối vào: ✕ là bỏ nối, không xoá mục tiêu.
+function kidRowHtml(k, lvl, kind=''){
+  const p = progressOf(k), code = nodeCode(k), c = kind === 'cat' && catOf(k), x = kind === 'link' ? ['data-smp-unlink', 'Bỏ nối'] : ['data-smp-del', 'Xoá'];
   if(panelRen === k.id) return `<div class="smp-row is-ren" data-node="${esc(k.id)}"><textarea class="smp-in" data-ren data-id="${esc(k.id)}" rows="1" aria-label="Tên ${esc(code)}">${esc(k.title)}</textarea></div>`;
-  return `<div class="smp-row ${p.pct >= 100 ? 'is-done' : ''}" data-node="${esc(k.id)}">
+  return `<div class="smp-row ${p.pct >= 100 ? 'is-done' : ''}${kind === 'cat' ? ' has-cat' : ''}" data-node="${esc(k.id)}">
+    ${kind === 'cat' ? `<button type="button" class="cat-btn${c ? '' : ' is-none'}" data-cat title="${c ? esc(c.name) : 'Chọn nhóm'}" aria-label="Nhóm: ${c ? esc(c.name) : 'chưa chọn'}">${c ? c.icon : ICON_TAG}</button>` : ''}
     <button type="button" class="smp-kid" data-smp-sel title="${esc(nodeTip(k, p, lvl))}"><span class="nm">${esc(nodeName(k))}</span>${barHtml(p.pct)}<span class="pc">${pctText(p.pct)}</span></button>
-    <span class="smp-acts"><button type="button" tabindex="-1" data-smp-ren title="Đổi tên" aria-label="Đổi tên ${esc(code)}">✎</button><button type="button" tabindex="-1" data-smp-del title="Xoá" aria-label="Xoá ${esc(code)}">✕</button></span>
+    <span class="smp-acts"><button type="button" tabindex="-1" data-smp-ren title="Đổi tên" aria-label="Đổi tên ${esc(code)}">✎</button><button type="button" tabindex="-1" ${x[0]} title="${x[1]}" aria-label="${x[1]} ${esc(code)}">✕</button></span>
   </div>`;
 }
+const ICON_TAG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 12.200V5a1.500 1.500 0 0 1 1.500-1.500h7.200a2 2 0 0 1 1.400.6l6.800 6.800a2 2 0 0 1 0 2.800l-6.700 6.700a2 2 0 0 1-2.800 0L4.100 13.600a2 2 0 0 1-.6-1.400z"/><circle cx="8.300" cy="8.300" r="1.300"/></svg>';
 const PER_CHEV = '<svg viewBox="0 0 12 8" width="9" height="6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg>';
 // Nhãn mốc ở đầu box chính là ô đổi mốc.
 function perChipHtml(n, lvl){
   const y = perOf(n).y;
   return `<label class="lvl l${n.parentId ? lvl : 0} per" title="Đổi mốc thời gian"><span>${esc(n.parentId ? nodeCode(n) : `${y} · ${farText(y)}`)}</span>${PER_CHEV}<select data-per aria-label="Đổi mốc thời gian">${perOptionsHtml(n)}</select></label>`;
 }
+// Nhóm và đích của một mục tiêu năm. Đích chỉ chọn được trong các mục tiêu của năm sau nó, cùng nhóm đứng trước.
+function linkTagsHtml(n){
+  const c = catOf(n), up = upGoal(n), far = childrenOf(null).flatMap(r => childrenOf(r.id)).filter(g => g.t > n.t);
+  const opt = g => `<option value="${esc(g.id)}" ${up === g ? 'selected' : ''}>${esc(`${g.t} · ${catOf(g) ? catOf(g).icon + ' ' : ''}${clip(nodeName(g), 44)}`)}</option>`;
+  const same = c ? far.filter(g => g.cat === n.cat) : [], rest = far.filter(g => !same.includes(g));
+  return `<div class="smp-tags"><button type="button" class="tag-chip${c ? '' : ' is-none'}" data-cat title="Đổi nhóm">${c ? `<i>${c.icon}</i>` : ICON_TAG}<span>${c ? c.name : 'Nhóm'}</span>${PER_CHEV}</button>`
+    + (far.length ? `<label class="tag-chip is-link${up ? '' : ' is-none'}" title="${up ? esc(`Nối vào: ${nodeName(up)}`) : 'Nối vào mục tiêu năm xa hơn'}"><span>${up ? `↗ ${up.t} · ${esc(nodeName(up))}` : '↗ Nối vào'}</span>${PER_CHEV}<select data-link aria-label="Nối vào mục tiêu năm xa hơn"><option value="" ${up ? '' : 'selected'}>Không nối</option>${same.map(opt).join('')}${rest.map(opt).join('')}</select></label>` : '') + '</div>';
+}
 const ICON_HIDE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M9.9 5.2A10.4 10.4 0 0 1 12 5c5 0 8.5 4 9.7 7a13 13 0 0 1-2.6 3.8M6.3 6.8A12.700 12.700 0 0 0 2.300 12c1.200 3 4.700 7 9.700 7 1.700 0 3.200-.45 4.500-1.150M10 10.200a2.700 2.700 0 0 0 3.800 3.800"/></svg>';
-// Mục con xếp theo từng nhánh đang hiện, gõ thẳng vào mốc cần đặt; nhánh đang ẩn gom vào nút “+N năm”. Trong box năm: các năm trước, rồi mục tiêu của chính năm đó.
+// Mục con xếp theo từng nhánh đang hiện, gõ thẳng vào mốc cần đặt; nhánh đang ẩn gom vào nút “+N năm”. Box năm chỉ có danh sách mục tiêu của năm đó.
 function kidsByTimeHtml(n, lvl, addBox){
-  const br = branchesOf(n), rows = list => list.map(k => kidRowHtml(k, lvl + 1)).join('');
-  const sec = (name, sub, word, t, list, can) => `<div class="smp-sec per-sec l${lvl + 1}${list.length ? '' : ' is-none'}"><b>${esc(name)}</b><span>${esc(sub)}</span>${can ? `<button type="button" class="per-hide" data-hide="${t}" title="Ẩn ${esc(word)}" aria-label="Ẩn ${esc(word)}">${ICON_HIDE}</button>` : ''}</div>${rows(list)}${addBox('node', `Thêm mục tiêu ${word}`, t)}`;
-  let h = br.shown.map(s => sec(n.parentId ? s.name : `Năm ${s.t}`, s.sub, slotName(n, s), s.t, s.own, true)).join('');
-  if(br.off.length) h += `<button type="button" class="per-more" data-more="${esc(n.id)}">+${br.off.length} ${SLOT_WORD[lvl]}</button>`;
-  if(!n.parentId){ const y = perOf(n).y; h += sec(`Năm ${y}`, farText(y), `năm ${y}`, y, br.direct, false); }
-  return h;
+  const br = branchesOf(n);
+  if(!n.parentId) return `<div class="smp-goals">${br.direct.map(k => kidRowHtml(k, 1, 'cat')).join('')}</div>${addBox('node', `Thêm mục tiêu năm ${perOf(n).y}`)}`;
+  const sec = s => `<div class="smp-sec per-sec l${s.year ? 1 : lvl + 1}${s.own.length ? '' : ' is-none'}"><b>${esc(s.year ? `Năm ${s.t}` : s.name)}</b><span>${esc(s.sub)}</span><button type="button" class="per-hide" data-hide="${s.t}" title="Ẩn ${esc(slotName(s))}" aria-label="Ẩn ${esc(slotName(s))}">${ICON_HIDE}</button></div>${s.own.map(k => kidRowHtml(k, levelOf(k), s.year ? 'link' : '')).join('')}${addBox('node', `Thêm mục tiêu ${slotName(s)}`, s.t)}`;
+  return br.shown.map(sec).join('') + (br.off.length ? `<button type="button" class="per-more" data-more="${esc(n.id)}">+${br.off.length} ${moreWord(n, br.off)}</button>` : '');
 }
 function renderMapPanel(){
   const panel = $('stPanel');
   const n = nodeById(MAPV.sel);
   if(!n){ panel.hidden = true; panel.innerHTML = ''; panel.dataset.for = ''; panelRen = null; return; }
-  const lvl = levelOf(n), prog = progressOf(n), kids = childrenOf(n.id);
+  const lvl = levelOf(n), prog = progressOf(n), kids = kidsOf(n);
   const top = panel.dataset.for === n.id ? panel.querySelector('.smp-scroll')?.scrollTop || 0 : 0;
   if(panelRen && !kids.some(k => k.id === panelRen)) panelRen = null;
   const addBox = (kind, text, t=null) => `<div class="smp-add"><span aria-hidden="true">＋</span><textarea class="smp-in" data-add="${kind}"${t ? ` data-t="${t}"` : ''} rows="1" placeholder="${text}" aria-label="${text}" enterkeyhint="done"></textarea></div>`;
@@ -4485,6 +4600,7 @@ function renderMapPanel(){
     <div class="smp-scroll">
       ${n.parentId ? `<textarea class="smp-in smp-title" data-title data-id="${esc(n.id)}" rows="1" placeholder="Tên ${esc(name)}" aria-label="Tên ${esc(nodeCode(n))}">${esc(n.title)}</textarea>` : ''}
       ${!n.parentId || n.desc ? `<textarea class="smp-in smp-desc" data-desc data-id="${esc(n.id)}" rows="1" placeholder="Mô tả" aria-label="Mô tả">${esc(n.desc || '')}</textarea>` : ''}
+      ${lvl === 1 ? linkTagsHtml(n) : ''}
       <div class="smp-prog">${barHtml(prog.pct)}<b>${pctText(prog.pct)}</b></div>`;
   if(lvl < MAX_LEVEL){
     h += kidsByTimeHtml(n, lvl, addBox);
@@ -4505,14 +4621,14 @@ function focusPanel(sel){
   el.scrollIntoView({block:'nearest'});
 }
 // Mở nhánh chứa một mục để chắc chắn nhìn thấy nó trên sơ đồ.
-function openSlotOf(n){
-  const p = n && nodeById(n.parentId), s = p && branchesOf(p).list.find(x => x.own.includes(n));
+function openSlotOf(n, p){                    // p = mục cha trên sơ đồ
+  const s = p && branchesOf(p).list.find(x => x.own.includes(n));
   if(!s) return false;
   MAPV.fold.delete(`${p.id}@${s.t}`);
   return s.hide && hideSlot(p, s.t, false);
 }
 // Trả về true nếu vừa phải bỏ ẩn một nhánh (dữ liệu có đổi, cần lưu).
-const revealPath = id => pathNodes(id).reduce((hit, x, i, all) => { const o = openSlotOf(x); if(i < all.length - 1) MAPV.fold.set(x.id, true); return o || hit; }, false);
+const revealPath = id => mapPath(id).reduce((hit, x, i, all) => { const o = openSlotOf(x, all[i - 1]); if(i < all.length - 1) MAPV.fold.set(x.id, true); return o || hit; }, false);
 function selectMapNode(id, reveal=false){
   MAPV.sel = id;
   panelRen = null;
@@ -4535,6 +4651,8 @@ function mapTap(t){
     if(act){ if(t.closest('[data-tcheck]')) setTaskDone(act, !isCompleted(act)); else openTaskEditor({id:act.id}); }
     return;
   }
+  const far = nodeById(t.closest?.('[data-up]')?.dataset.up);      // nhãn “↗ 2030”: sang sơ đồ của mục tiêu đích
+  if(far){ openMap(far.parentId, {sel:far.id}); renderStrategy(true); return; }
   const more = t.closest?.('[data-more]');   // các nhánh đang ẩn: chọn nhánh cần hiện
   if(more){ openSlotPop(more.dataset.more, more); return; }
   const hd = t.closest?.('[data-hide]');
@@ -4558,8 +4676,8 @@ function openMap(rootId, {sel=null, reveal=null, tree=false}={}){
   if(MAPV.key !== rootId) resetMapFor(rootId);
   MAPV.needFit = true;
   MAPV.sel = sel;
-  if(reveal){ if(revealPath(reveal)) save({recordUndo:false}); MAPV.fold.set(reveal, true); MAPV.focus = reveal; }
   ui.st = {view:'map', id:rootId};
+  if(reveal){ if(revealPath(reveal)) save({recordUndo:false}); MAPV.fold.set(reveal, true); MAPV.focus = reveal; }
   saveUI();
 }
 (function bindMapGestures(){
@@ -4668,7 +4786,12 @@ function addUnder(parent, titles, kind, t=null){
   else{
     const at = Number(t) || (parent.parentId ? 1 : perOf(parent).y);
     MAPV.fresh.clear();
-    titles.forEach(x => { last = newNode(parent.id, x, Infinity, at).id; MAPV.fresh.add(last); });
+    const near = isYearGoal(parent) && at > 4;             // thêm vào nhánh năm: mục tiêu nằm trong box của năm đó, nối ngay vào đây
+    titles.forEach(x => {
+      const n = newNode(near ? boxOf(at).id : parent.id, x, Infinity, at);
+      if(near){ if(catOf(parent)) n.cat = parent.cat; setLink(n, parent.id); }
+      last = n.id; MAPV.fresh.add(last);
+    });
     setTimeout(() => MAPV.fresh.clear(), 1500);
   }
   MAPV.fold.set(parent.id, true);      // mở nhánh để mục mới hiện ngay trên sơ đồ
@@ -4683,7 +4806,7 @@ function addFromBox(ta, titles){
   const id = addUnder(parent, titles, kind, t);
   if(id && MAPV.depth === null){              // còn chỗ thì mục tiêu vừa thêm có sẵn luôn các nhánh tầng dưới
     const svg = $('stMapSvg');
-    if(svg.clientWidth) MAPV.autoD = Math.max(MAPV.autoD, pickAutoDepth(pathNodes(parent.id)[0], svg.clientWidth, svg.clientHeight));
+    if(svg.clientWidth) MAPV.autoD = Math.max(MAPV.autoD, pickAutoDepth(mapPath(parent.id)[0], svg.clientWidth, svg.clientHeight));
   }
   keepStill(parent.id, () => renderStrategy(true));
   if(id) ensureVisible(id);
@@ -4708,19 +4831,25 @@ function restoreName(ta){
   autosize(ta);
   if(n && n.title !== ta.value){ n.title = ta.value; scheduleTitleSave(); redrawMapSoon(); }
 }
-// Đổi mốc: các mục bên dưới giữ nguyên vị trí tương đối nên tự dời theo. Đổi năm của box thì mục tiêu của chính năm đó đi theo.
+// Đổi mốc: các mục bên dưới giữ nguyên vị trí tương đối nên tự dời theo. Đổi năm của box thì mọi mục tiêu trong đó đi theo.
 function setNodePer(node, value){
   flushTitleSave();
   const y = Number(value) || node.t, old = node.t;
   if(y === old) return;
   if(!node.parentId){
-    childrenOf(node.id).forEach(k => { if(k.t === old) k.t = y; });
+    childrenOf(node.id).forEach(k => { k.t = y; });
     node.title = `Mục tiêu ${y}`;
     MAPV.needFit = true;
+  }else if(isYearGoal(node)){                  // sang box của năm mới, chưa có thì dựng
+    const box = boxOf(y);
+    node.order = childrenOf(box.id).length;
+    node.parentId = box.id;
   }
   node.t = y;
-  revealPath(node.id);
+  const here = treeIds(ui.st?.id).has(node.id);
+  if(here) revealPath(node.id);
   save();
+  if(!here && ui.st?.view === 'map'){ openMap(node.parentId, {sel:node.id, reveal:node.id}); renderStrategy(true); renderPlan(); return; }      // đi theo mục tiêu sang sơ đồ của năm mới
   keepStill(MAPV.sel, () => renderStrategy(true));
   ensureVisible(node.id);
   renderPlan();
@@ -4737,8 +4866,8 @@ function openSlotPop(id, anchor){
   const draw = () => {
     const n = nodeById(id);
     if(!n){ closePop(); return; }
-    const list = branchesOf(n).list;
-    pop.innerHTML = `<div class="sp-grid${n.parentId ? ' is-few' : ''}">${list.map(s => `<button type="button" data-sp="${s.t}" aria-pressed="${!s.hide}">${esc(s.name)}</button>`).join('')}</div>`;
+    const list = branchesOf(n).list, grid = l => l.length ? `<div class="sp-grid">${l.map(s => `<button type="button" data-sp="${s.t}" aria-pressed="${!s.hide}">${esc(s.name)}</button>`).join('')}</div>` : '';
+    pop.innerHTML = grid(list.filter(s => s.year)) + grid(list.filter(s => !s.year));
   };
   pop.className = 'pop slot-pop'; pop.style.maxHeight = '';
   draw();
@@ -4747,19 +4876,62 @@ function openSlotPop(id, anchor){
     const b = e.target.closest('[data-sp]');
     if(b){ toggleSlot(id, Number(b.dataset.sp), b.getAttribute('aria-pressed') === 'true'); draw(); }
   };
-  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  seatPop(r);
+}
+function seatPop(r){
+  const pop = $('pop'), pw = pop.offsetWidth, ph = pop.offsetHeight;
   pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left)) + 'px';
   pop.style.top = (r.bottom + ph + 14 > window.innerHeight ? Math.max(8, r.top - ph - 6) : r.bottom + 6) + 'px';
+}
+// ----- Nhóm của mục tiêu năm: bấm một nhóm là đổi, bấm lại nhóm đang chọn là bỏ -----
+function openCatPop(id, anchor){
+  const pop = $('pop'), r = anchor.getBoundingClientRect(), n = nodeById(id);
+  if(!n) return;
+  pop.className = 'pop slot-pop'; pop.style.maxHeight = '';
+  pop.innerHTML = `<div class="cat-grid">${CATS.map(c => `<button type="button" data-c="${c.id}" aria-pressed="${n.cat === c.id}"><i>${c.icon}</i>${c.name}</button>`).join('')}</div>`;
+  pop.hidden = false;
+  pop.onclick = e => {
+    const c = e.target.closest('[data-c]')?.dataset.c, g = nodeById(id);
+    if(!c || !g) return;
+    closePop();
+    setCat(g, g.cat === c ? '' : c);
+  };
+  seatPop(r);
+}
+// Vẽ lại sau khi đổi nhóm hoặc đường nối: cây thêm hay bớt mục tiêu thì thu phóng lại cho vừa khung.
+function redrawLinks(before){
+  const now = treeIds(ui.st?.id);
+  if(now.size !== before.size || [...now].some(id => !before.has(id))) MAPV.needFit = true;
+  save();
+  keepStill(MAPV.sel, () => renderStrategy(true));
+  if(MAPV.sel) ensureVisible(MAPV.sel);
+  renderPlan();
+}
+function setCat(n, cat){
+  flushTitleSave();
+  const before = treeIds(ui.st?.id), under = downGoals(n).filter(k => !catOf(k)), to = nodeById(n.up);
+  if(cat) n.cat = cat; else delete n.cat;
+  if(!to || (catOf(to) && to.cat !== n.cat)) delete n.up;          // đổi sang nhóm khác thì đường nối đi theo nhóm mới
+  if(cat) under.forEach(k => { k.cat = cat; });                    // mục tiêu đã nối vào mà chưa có nhóm thì theo cùng nhóm
+  redrawLinks(before);
+}
+function relink(n, toId){
+  flushTitleSave();
+  const before = treeIds(ui.st?.id);
+  setLink(n, toId);
+  redrawLinks(before);
 }
 stPanel.addEventListener('click', e => {
   const t = e.target;
   if(t.closest('[data-smp-close]')){ MAPV.sel = null; renderStrategy(true); return; }
   const menu = t.closest('[data-smp-menu]');
   if(menu){ const n = boxNode(); if(n) openNodeMenu(n, menu); return; }
-  const k = nodeById(t.closest('.smp-row')?.dataset.node);
+  const k = nodeById(t.closest('.smp-row')?.dataset.node), cat = t.closest('[data-cat]');
+  if(cat){ openCatPop(k ? k.id : stPanel.dataset.for, cat); return; }
   if(k){
     if(t.closest('[data-smp-ren]')) startRename(k);
     else if(t.closest('[data-smp-del]')) deleteNode(k);
+    else if(t.closest('[data-smp-unlink]')){ relink(k, ''); toast(`Đã bỏ nối “${clip(nodeName(k), 40)}”.`, {action:'Hoàn tác', onAction:undoLastChange}); }
     else if(t.closest('[data-smp-sel]')) selectMapNode(k.id, true);
     return;
   }
@@ -4773,6 +4945,7 @@ stPanel.addEventListener('click', e => {
 stPanel.addEventListener('change', e => {
   const t = e.target;
   if(t.matches('[data-per]')){ const n = boxNode(); if(n) setNodePer(n, t.value); return; }
+  if(t.matches('[data-link]')){ const n = boxNode(); if(n) relink(n, t.value); return; }
   if(t.matches('[data-kt-done]')){ const act = findAct(t.closest('[data-task]')?.dataset.task); if(act) setTaskDone(act, t.checked); }
 });
 stPanel.addEventListener('input', e => {
@@ -4917,7 +5090,7 @@ function openStrategyMenu(root, anchor){
   if(!root) return;
   showPop([[`Xoá “${nodeName(root)}”`, () => { const n = nodeById(root.id); if(n) deleteNode(n); }, 'danger']], anchor);
 }
-document.addEventListener('pointerdown', e => { if(!$('pop').hidden && !e.target.closest('#pop, [data-smp-menu], [data-st-menu], [data-kr-pick], [data-more]')) closePop(); });
+document.addEventListener('pointerdown', e => { if(!$('pop').hidden && !e.target.closest('#pop, [data-smp-menu], [data-st-menu], [data-kr-pick], [data-more], [data-cat]')) closePop(); });
 window.addEventListener('scroll', closePop, {passive:true});
 // ----- Ô chọn ngày lặp: bấm là đổi ngay, đóng bằng cách bấm ra ngoài hoặc Esc -----
 const repPop = document.createElement('div');
@@ -5054,8 +5227,9 @@ const TREEV = (() => {
     return first.id === root.id ? 23 : [7, 11, 3, 58, 91][[...root.id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7) % 5];
   }
   function krsOf(root){
-    const out = [];
-    childrenOf(root.id).forEach(goal => childrenOf(goal.id).forEach(ms => childrenOf(ms.id).forEach(k =>
+    const out = [], goals = new Set();
+    (function add(list){ list.forEach(g => { if(!goals.has(g)){ goals.add(g); add(downGoals(g)); } }); })(childrenOf(root.id));
+    goals.forEach(goal => childrenOf(goal.id).forEach(ms => childrenOf(ms.id).forEach(k =>
       out.push({id:k.id, ms:ms.id, goal:goal.id, at:String(k.createdAt || ''), v:clamp(progressOf(k).pct / 100)}))));
     return out.sort((a, b) => a.at.localeCompare(b.at) || String(a.id).localeCompare(String(b.id)));
   }
@@ -5176,7 +5350,7 @@ const TREEV = (() => {
     if(changed){ const s = ui.tree?.[root.id]; L = from = to = s && s.L >= 0 && s.L <= 1 ? s.L : real; reach = stageOf(Math.min(L, real)); }
     else if(stageOf(real) < reach) reach = stageOf(real);
     if(peek > reach && !isAdmin()) peek = -1;
-    const sel = MAPV.sel && MAPV.sel !== root.id ? subtreeIds(MAPV.sel) : null;
+    const sel = MAPV.sel && MAPV.sel !== root.id ? treeIds(MAPV.sel) : null;
     st.seats.forEach(f => { f.on = !!sel && sel.has(f.id); });
     crown.hidden = !(progressOf(root).pct >= 100 && !root.tree?.done) || !$('stPanel').hidden;
     cv.setAttribute('aria-label', `Cây mục tiêu: ${STAGES[stageOf(real)][0]}, ${krs.filter(k => k.v >= 1).length}/${krs.length} mục tiêu tháng đã chín`);
@@ -5592,33 +5766,41 @@ function openRootBox(id, focusSel){
   window.scrollTo({top:0});
   focusPanel(focusSel);
 }
-// Mục tiêu mới: gốc là một năm nên chỉ cần bấm năm. Chưa có box thì tạo rồi đặt sẵn con trỏ vào ô mục tiêu của năm đó; có rồi (ô nền xanh) thì mở ra.
-let gmOpen = false;
-function closeGoalForm(){ $('goalModal').classList.remove('open'); gmOpen = false; }
+// Mục tiêu mới: gốc là một năm nên chỉ chọn năm, đổi qua lại thoải mái, bấm nút mới tạo. Năm đã có box (ô nền xanh nhạt) thì nút là mở box đó.
+let gm = null;                               // {y}
+function drawGoalForm(){
+  const a = nowYear(), far = gm.y > a + 8, years = (from, n) => Array.from({length:n}, (_, i) => from + i);
+  $('gmYears').innerHTML = years(a, 9).map(y => `<button type="button" data-gm-year="${y}" aria-pressed="${y === gm.y}"${boxAt(y) ? ' class="has"' : ''}>${y}</button>`).join('')
+    + `<label class="gm-more${far ? ' on' : ''}">${far ? gm.y : 'Khác'} ${PER_CHEV}<select id="gmMore" aria-label="Năm khác"><option value="" ${far ? '' : 'selected'} disabled>Khác</option>${years(a + 9, 32).map(y => `<option ${y === gm.y ? 'selected' : ''}>${y}</option>`).join('')}</select></label>`;
+  $('gmOk').textContent = `${boxAt(gm.y) ? 'Mở' : 'Tạo'} mục tiêu ${gm.y}`;
+}
+function closeGoalForm(){ $('goalModal').classList.remove('open'); gm = null; }
 function addVision(){
   flushTitleSave();
-  const a = nowYear(), has = new Set(childrenOf(null).map(r => perOf(r).y)), years = (from, n) => Array.from({length:n}, (_, i) => from + i);
-  $('gmYears').innerHTML = years(a, 9).map(y => `<button type="button" data-gm-year="${y}"${has.has(y) ? ' class="has"' : ''}>${y}</button>`).join('')
-    + `<label class="gm-more">Khác ${PER_CHEV}<select id="gmMore" aria-label="Năm khác"><option value="" selected disabled>Khác</option>${years(a + 9, 32).map(y => `<option>${y}</option>`).join('')}</select></label>`;
-  gmOpen = true;
+  let y = workYear();
+  while(boxAt(y) && y < nowYear() + 8) y++;                // đứng sẵn ở năm gần nhất chưa có box
+  gm = {y};
+  drawGoalForm();
   $('goalModal').classList.add('open');
-  setTimeout(() => $('gmYears').querySelector(`[data-gm-year="${workYear()}"]`)?.focus(), 30);
+  setTimeout(() => $('gmOk').focus(), 30);
 }
-function pickGoalYear(y){
-  const old = childrenOf(null).find(r => perOf(r).y === y);
+function pickYear(y, again){ gm.y = y; drawGoalForm(); $('gmYears').querySelector(again)?.focus(); }
+function confirmGoalYear(){
+  const y = gm.y, old = boxAt(y);
   closeGoalForm();
   if(old){ openMap(old.id); renderStrategy(true); window.scrollTo({top:0}); return; }
   const box = boxOf(y);
   save();
   renderPlan();
-  openRootBox(box.id, `[data-add="node"][data-t="${y}"]`);
+  openRootBox(box.id, '[data-add="node"]');
 }
 $('goalModal').addEventListener('click', e => {
   const y = e.target.closest('[data-gm-year]')?.dataset.gmYear;
-  if(y) pickGoalYear(Number(y));
+  if(y) pickYear(Number(y), `[data-gm-year="${y}"]`);
+  else if(e.target.closest('#gmOk')) confirmGoalYear();
   else if(e.target.closest('[data-gm-close]') || e.target === $('goalModal')) closeGoalForm();
 });
-$('goalModal').addEventListener('change', e => { if(e.target.id === 'gmMore') pickGoalYear(Number(e.target.value)); });
+$('goalModal').addEventListener('change', e => { if(e.target.id === 'gmMore') pickYear(Number(e.target.value), '#gmMore'); });
 // Esc trong tab Mục tiêu (khi không gõ trong ô): đóng box. Ra danh sách thì bấm nút ‹, để không lỡ tay bị thoát ra.
 function strategyEscape(){
   if(ui.st?.view !== 'map') return false;
@@ -5638,7 +5820,7 @@ $('stHome').addEventListener('click', e => {
   const id = card.dataset.stCard;
   const menu = e.target.closest('[data-st-menu]');
   if(menu){ openStrategyMenu(nodeById(id), menu); return; }
-  if(e.target.closest('[data-st-addgoal]')){ openRootBox(id, `[data-add="node"][data-t="${perOf(nodeById(id)).y}"]`); return; }
+  if(e.target.closest('[data-st-addgoal]')){ openRootBox(id, '[data-add="node"]'); return; }
   const goal = e.target.closest('[data-st-goal]')?.dataset.stGoal;
   openMap(id, goal ? {sel:goal, reveal:goal} : {tree:!!e.target.closest('[data-st-tree]')});
   renderStrategy(true);
@@ -5658,11 +5840,12 @@ function seedTask(n, title, more={}){
   return a;
 }
 // Nhánh của tuần đang chạy: năm → quý → tháng → tuần và việc của tuần đó. Trả về năm của tuần.
-function seedWeek(home){                      // không có home thì đặt vào box của đúng năm này
+function seedWeek(home){                      // không có home: dữ liệu đã có sẵn, chỉ thêm một mục tiêu ví dụ riêng
   const add = seedNode, task = seedTask, today = todayStr(), y = workYear();
   const wk = weekOf(today), thu = parseDate(addDays(wk.from, 3)), wy = thu.getFullYear(), wm = thu.getMonth() + 1;
   const wq = Math.ceil(wm / 3), wi = weeksOf(wy, wm).findIndex(w => w.from === wk.from) + 1, dow = (parseDate(today).getDay() + 6) % 7 + 1;
-  const nowY = add(home || boxOf(wy), wy, !home ? 'Ví dụ tuần này' : wy === y ? '15 tỷ new sales' : 'Chuẩn bị xong để vào năm mới');
+  const nowY = add(boxOf(wy), wy, !home ? 'Ví dụ tuần này' : wy === y ? '15 tỷ new sales' : 'Chuẩn bị xong để vào năm mới');
+  if(home) nowY.cat = 'tc';
   const nowQ = add(nowY, wq, wy === y ? '3 tỷ new sales' : 'Có đủ khách và tài liệu cho quý 1');
   const nowM = add(nowQ, (wm - 1) % 3 + 1, 'Pipeline 60 doanh nghiệp'), nowW = add(nowM, wi, 'Danh sách 60 DN và bộ slide pitching');
   task(nowW, 'Gọi 20 khách tiềm năng', {rep:{k:'W', d:[...new Set([1, 2, 3, 4, 5, dow])].sort()}, startTime:'09:00', daypart:'morning', durationMinutes:60});
@@ -5675,11 +5858,12 @@ function seedWeek(home){                      // không có home thì đặt và
 function seedExample(){
   const add = seedNode, task = seedTask, today = todayStr(), y = workYear();
   const home = boxOf(Math.max(y, nowYear() + 3));
-  add(home, home.t, 'Mua nhà').desc = 'Nhà sáu tầng cho cả gia đình. Tổng chi phí 8 tỷ, vốn tối thiểu 5 tỷ, vay 3 tỷ.';
+  Object.assign(add(home, home.t, 'Mua nhà'), {cat:'tc', desc:'Nhà sáu tầng cho cả gia đình. Tổng chi phí 8 tỷ, vốn tối thiểu 5 tỷ, vay 3 tỷ.'});
   const wy = seedWeek(home);
   // Năm sắp tới
   if(wy !== y){
-    const sale = add(home, y, '15 tỷ new sales'), cross = add(home, y, '5 tỷ cross sale'), q1 = add(sale, 1, '3 tỷ new sales, 96 meeting');
+    const sale = add(boxOf(y), y, '15 tỷ new sales'), cross = add(boxOf(y), y, '5 tỷ cross sale'), q1 = add(sale, 1, '3 tỷ new sales, 96 meeting');
+    sale.cat = cross.cat = 'tc';
     [2, 3, 4].forEach(t => add(sale, t, '4 tỷ new sales'));
     add(cross, 1, 'Có kế hoạch cross sale cho 100% khách hàng'); add(cross, 2, '2 tỷ cross sale'); add(cross, 4, '3 tỷ cross sale');
     const m1 = add(q1, 1, '32 meeting, 150 deal trên pipeline'), w1 = add(m1, 1, '8 meeting');
@@ -6301,7 +6485,8 @@ function renderKrPeek(){
   const box = $('krPeekBody'), top = box.querySelector('.peek-tasks')?.scrollTop || 0;
   beginProgressPass();
   const lvl = levelOf(n), p = progressOf(n);
-  const up = pathNodes(n.id).slice(1, -1).reverse();      // các mục tiêu mà mục tiêu này đang đẩy lên: tháng → quý → năm
+  const up = pathNodes(n.id).slice(1, -1).reverse();      // các mục tiêu mà mục tiêu này đang đẩy lên: tháng → quý → năm → mục tiêu năm xa đã nối
+  for(let g = upGoal(pathNodes(n.id)[1]); g; g = upGoal(g)) up.push(g);
   box.innerHTML = `<div class="peek-head">${lvlChip(n, lvl)}<button type="button" class="icon-btn" data-peek-open title="Mở trong tab Mục tiêu" aria-label="Mở trong tab Mục tiêu">🎯</button><button type="button" class="icon-btn" data-peek-close title="Đóng (Esc)" aria-label="Đóng">✕</button></div>
     <h2 class="peek-title" id="krPeekTitle">${esc(nodeName(n))}</h2>
     <div class="smp-prog">${barHtml(p.pct)}<b>${pctText(p.pct)}</b></div>
@@ -6682,7 +6867,8 @@ function celebrateDone(act, before){
 let winTimer = null, winEndsAt = 0, winLeft = 0;
 const WIN_MS = 7000;
 function showWin(ids, before, after){
-  const nodes = ids.map(nodeById).filter(Boolean).sort((a,b) => levelOf(a) - levelOf(b));
+  const above = n => upGoal(n) || nodeById(n.parentId);      // mục tiêu năm đã nối thì đẩy tiếp lên mục tiêu năm xa
+  const nodes = ids.map(nodeById).filter(Boolean).sort((a,b) => levelOf(a) - levelOf(b) || perOf(b).y - perOf(a).y);
   if(!nodes.length) return;
   const top = nodes[0], lvl = levelOf(top);
   $('winKicker').textContent = lvl <= 1 ? 'Chiến thắng lớn' : 'Quick win';
@@ -6692,8 +6878,8 @@ function showWin(ids, before, after){
   const rest = nodes.filter(n => n.parentId && n !== named).sort((a,b) => levelOf(b) - levelOf(a));
   $('winChain').hidden = !rest.length;
   $('winChain').textContent = rest.length ? `↳ Bắt đầu từ ${rest.map(n => `${nodeCodeShort(n)} · ${nodeName(n)}`).join(' → ')}` : '';
-  let p = top.parentId ? nodeById(top.parentId) : null;
-  while(p && (after.get(p.id) ?? 0) >= 100) p = p.parentId ? nodeById(p.parentId) : null;
+  let p = above(top) || nodes.map(upGoal).find(Boolean);      // xong trọn một năm thì khoe mục tiêu năm xa vừa được đẩy lên
+  while(p && (after.get(p.id) ?? 0) >= 100) p = above(p);
   const next = $('winNext');
   next.hidden = !p;
   if(p){
@@ -7458,7 +7644,7 @@ document.addEventListener('keydown', e => {
     if(closeRep()) return;
     if(drag){ endDrag(false); return; }
     if($('confirmModal').classList.contains('open')){ closeConfirm(false); return; }
-    if(gmOpen){ closeGoalForm(); return; }
+    if(gm){ closeGoalForm(); return; }
     if(!$('pop').hidden){ closePop(); return; }
     if(taskModal.classList.contains('open')){ requestCloseEditor('esc'); return; }
     if($('winCard').classList.contains('show')){ hideWin(); return; }
