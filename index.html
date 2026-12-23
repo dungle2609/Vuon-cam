@@ -1562,16 +1562,14 @@ html:root[data-theme="dark"]{
 .smp-tasks textarea.smp-in:hover,.smp-tasks textarea.smp-in:focus{background:var(--surface)}
 .peek-tasks .smp-tasks{margin:6px 8px 0;padding:2px 8px 8px}
 /* Mục tiêu mới */
-.gm .sheet-body{gap:14px}
+.gm .sheet-body{padding-bottom:18px}
 .gm-years{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .gm-years > *{display:flex;align-items:center;justify-content:center;gap:5px;height:40px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .gm-years > :hover{border-color:var(--blue)}
-.gm-years > [aria-pressed="true"],.gm-years > .on{background:var(--blue);border-color:var(--blue);color:#fff}
-[data-theme="dark"] .gm-years > :is([aria-pressed="true"],.on){color:#082016}
+.gm-years > .has{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
 .gm-more{position:relative;cursor:pointer}
 .gm-more select{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
 .gm-more:focus-within{outline:2px solid var(--cyan);outline-offset:1px}
-#gmName{height:46px;font-size:16px;font-weight:600}
 /* Nhãn mốc thời gian bấm được để đổi */
 .lvl.per{position:relative;gap:6px;cursor:pointer;height:26px;padding:0 9px}
 .lvl.per:hover{filter:brightness(.97)}
@@ -1833,16 +1831,12 @@ html:root[data-theme="dark"]{
   </div>
 </div>
 
-<!-- ============ MỤC TIÊU MỚI: chọn năm rồi gõ tên ============ -->
+<!-- ============ MỤC TIÊU MỚI: bấm một năm là có box của năm đó ============ -->
 <div class="modal-back confirm" id="goalModal">
-  <form class="sheet gm" id="goalForm" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle" autocomplete="off" novalidate>
+  <div class="sheet gm" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
     <div class="sheet-head"><h2 id="goalModalTitle">Mục tiêu mới</h2><button type="button" class="icon-btn" data-gm-close aria-label="Đóng">✕</button></div>
-    <div class="sheet-body">
-      <div class="gm-years" id="gmYears" role="group" aria-label="Năm đạt mục tiêu"></div>
-      <input id="gmName" maxlength="400" placeholder="Tên mục tiêu" aria-label="Tên mục tiêu" enterkeyhint="done">
-    </div>
-    <div class="sheet-foot"><span class="spacer"></span><button type="button" class="btn btn-ghost" data-gm-close>Huỷ</button><button type="submit" class="btn btn-primary">Tạo mục tiêu</button></div>
-  </form>
+    <div class="sheet-body"><div class="gm-years" id="gmYears" role="group" aria-label="Chọn năm"></div></div>
+  </div>
 </div>
 
 <!-- ============ HỘP XÁC NHẬN ============ -->
@@ -5598,44 +5592,33 @@ function openRootBox(id, focusSel){
   window.scrollTo({top:0});
   focusPanel(focusSel);
 }
-// Mục tiêu mới: chọn năm, gõ tên. Mục tiêu nằm trong box của năm đó, chưa có box thì tự dựng.
-let gm = null;                               // {y}
-function drawGoalForm(){
-  const a = workYear(), top = nowYear() + 40, far = gm.y < a || gm.y > a + 8;
-  const rest = Array.from({length:top - nowYear() + 1}, (_, i) => nowYear() + i).filter(y => y < a || y > a + 8);
-  $('gmYears').innerHTML = Array.from({length:9}, (_, i) => a + i).map(y => `<button type="button" data-gm-year="${y}" aria-pressed="${y === gm.y}">${y}</button>`).join('')
-    + `<label class="gm-more${far ? ' on' : ''}">${far ? gm.y : 'Khác'} ${PER_CHEV}<select id="gmMore" aria-label="Năm khác"><option value="" ${far ? '' : 'selected'} disabled>Khác</option>${rest.map(y => `<option ${y === gm.y ? 'selected' : ''}>${y}</option>`).join('')}</select></label>`;
-}
-function closeGoalForm(){ $('goalModal').classList.remove('open'); gm = null; }
+// Mục tiêu mới: gốc là một năm nên chỉ cần bấm năm. Chưa có box thì tạo rồi đặt sẵn con trỏ vào ô mục tiêu của năm đó; có rồi (ô nền xanh) thì mở ra.
+let gmOpen = false;
+function closeGoalForm(){ $('goalModal').classList.remove('open'); gmOpen = false; }
 function addVision(){
   flushTitleSave();
-  gm = {y:workYear()};
-  $('gmName').value = '';
-  $('gmName').classList.remove('invalid');
-  drawGoalForm();
+  const a = nowYear(), has = new Set(childrenOf(null).map(r => perOf(r).y)), years = (from, n) => Array.from({length:n}, (_, i) => from + i);
+  $('gmYears').innerHTML = years(a, 9).map(y => `<button type="button" data-gm-year="${y}"${has.has(y) ? ' class="has"' : ''}>${y}</button>`).join('')
+    + `<label class="gm-more">Khác ${PER_CHEV}<select id="gmMore" aria-label="Năm khác"><option value="" selected disabled>Khác</option>${years(a + 9, 32).map(y => `<option>${y}</option>`).join('')}</select></label>`;
+  gmOpen = true;
   $('goalModal').classList.add('open');
-  setTimeout(() => $('gmName').focus(), 30);
+  setTimeout(() => $('gmYears').querySelector(`[data-gm-year="${workYear()}"]`)?.focus(), 30);
+}
+function pickGoalYear(y){
+  const old = childrenOf(null).find(r => perOf(r).y === y);
+  closeGoalForm();
+  if(old){ openMap(old.id); renderStrategy(true); window.scrollTo({top:0}); return; }
+  const box = boxOf(y);
+  save();
+  renderPlan();
+  openRootBox(box.id, `[data-add="node"][data-t="${y}"]`);
 }
 $('goalModal').addEventListener('click', e => {
   const y = e.target.closest('[data-gm-year]')?.dataset.gmYear;
-  if(y) gm.y = Number(y);
-  else{ if(e.target.closest('[data-gm-close]') || (e.target === $('goalModal') && !$('gmName').value.trim())) closeGoalForm(); return; }
-  drawGoalForm();
-  if(!touchUI.matches) $('gmName').focus();
+  if(y) pickGoalYear(Number(y));
+  else if(e.target.closest('[data-gm-close]') || e.target === $('goalModal')) closeGoalForm();
 });
-$('goalModal').addEventListener('change', e => { if(e.target.id === 'gmMore'){ gm.y = Number(e.target.value); drawGoalForm(); if(!touchUI.matches) $('gmName').focus(); } });
-$('gmName').addEventListener('input', () => $('gmName').classList.remove('invalid'));
-$('goalForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const title = $('gmName').value.trim();
-  if(!title){ $('gmName').classList.add('invalid'); $('gmName').focus(); return; }
-  const y = gm.y, box = boxOf(y), n = newNode(box.id, title, Infinity, y);
-  closeGoalForm();
-  save();
-  renderPlan();
-  if(y > workYear()) openRootBox(box.id, '[data-add="node"]');            // năm còn xa: đứng ở năm trước mắt để chia xuống
-  else{ openMap(box.id, {sel:n.id, reveal:n.id}); renderStrategy(true); window.scrollTo({top:0}); focusPanel('[data-add="node"]'); }
-});
+$('goalModal').addEventListener('change', e => { if(e.target.id === 'gmMore') pickGoalYear(Number(e.target.value)); });
 // Esc trong tab Mục tiêu (khi không gõ trong ô): đóng box. Ra danh sách thì bấm nút ‹, để không lỡ tay bị thoát ra.
 function strategyEscape(){
   if(ui.st?.view !== 'map') return false;
@@ -5655,7 +5638,7 @@ $('stHome').addEventListener('click', e => {
   const id = card.dataset.stCard;
   const menu = e.target.closest('[data-st-menu]');
   if(menu){ openStrategyMenu(nodeById(id), menu); return; }
-  if(e.target.closest('[data-st-addgoal]')){ openRootBox(id, '[data-add="node"]'); return; }
+  if(e.target.closest('[data-st-addgoal]')){ openRootBox(id, `[data-add="node"][data-t="${perOf(nodeById(id)).y}"]`); return; }
   const goal = e.target.closest('[data-st-goal]')?.dataset.stGoal;
   openMap(id, goal ? {sel:goal, reveal:goal} : {tree:!!e.target.closest('[data-st-tree]')});
   renderStrategy(true);
@@ -7475,7 +7458,7 @@ document.addEventListener('keydown', e => {
     if(closeRep()) return;
     if(drag){ endDrag(false); return; }
     if($('confirmModal').classList.contains('open')){ closeConfirm(false); return; }
-    if(gm){ closeGoalForm(); return; }
+    if(gmOpen){ closeGoalForm(); return; }
     if(!$('pop').hidden){ closePop(); return; }
     if(taskModal.classList.contains('open')){ requestCloseEditor('esc'); return; }
     if($('winCard').classList.contains('show')){ hideWin(); return; }
