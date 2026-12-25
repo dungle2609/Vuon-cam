@@ -5166,7 +5166,7 @@ function nextHtml(p, lead, many){
 }
 function careHtml(root, all=[root]){
   const p = carePlan(root, all), n = p.late.length, low = s => s.charAt(0).toLowerCase() + s.slice(1), list = careMore ? p.late : p.late.slice(0, 3); let h = '';
-  if(n) h += `<section class="cw">${careTop(TX`${n} việc quá hạn`, n > 1 && n <= CARE_ALL ? `<button type="button" class="cw-go is-all" data-care-move="*">${TX`Dời cả ${n} sang hôm nay`}</button>` : '', cap(p.sick.map(low).join(', ')))}<ul${careMore ? ' class="is-long"' : ''}>${list.map(a => careRow(a, true)).join('')}</ul>${n > list.length ? `<button type="button" class="cw-more" data-care-more>${TX`Còn ${n - list.length} việc`}</button>` : ''}</section>`;
+  if(n) h += `<section class="cw">${careTop(TX`${n} việc quá hạn`, n > 1 && n <= CARE_ALL ? `<button type="button" class="cw-go is-all" data-care-move="*">${TX`Dời cả ${n} sang hôm nay`}</button>` : '', cap(p.sick.map(low).join(COMMA)))}<ul${careMore ? ' class="is-long"' : ''}>${list.map(a => careRow(a, true)).join('')}</ul>${n > list.length ? `<button type="button" class="cw-more" data-care-more>${TX`Còn ${n - list.length} việc`}</button>` : ''}</section>`;
   if(p.day.length) h += `<section class="cw">${careTop(cap(p.day.map(w => low(w[0])).join(COMMA)), p.todo.length ? '' : careAdd(''), `${cap(p.day[0][1])}${COMMA}${p.day[0][2]}`)}${p.todo.length ? `<ul>${p.todo.slice(0, 3).map(a => careRow(a, false)).join('')}</ul>` : ''}</section>`;
   p.next.forEach((x, i) => { h += nextHtml(x, !i, p.next.length > 1); });
   if(p.nice.length) h += `<section class="cw is-nice">${p.nice.map(([a, b]) => `<p><b>${a}</b><span>${b}</span></p>`).join('')}</section>`;
@@ -11603,7 +11603,7 @@ function showOneWin(a, ids, before, after, ok){
 //   Lời ghi nhận nói vừa khép lại kỳ nào và kỳ sau có gì. Làm liền mấy buổi thì ghi nhận một lần, theo buổi lớn nhất.
 function showRoundWin(list){
   const c = [...list].sort((a, b) => a.lvl - b.lvl)[0], n = nextCyc(c), lvl = CARE_BY_LVL[c.lvl], goals = goalsIn(n).length, one = onesOf(c.key).map(a => a.title).join(' · '), t = careTool(null, 2 * list.length), [no, all] = cycNo(c), done = roundsDone(c);
-  PLOT.honor(rootIdOf(roundGoals(c)[0]?.id), {lvl, gold:false, ring:{no, all, done}, n:0, ok:() => !!round(c).done, note:() => careNote(lvl, TX`Đã khép lại ${esc(list.map(cycName).join(', '))}`, `${cap(cycName(n))}: ${[goals ? TX`${goals} mục tiêu` : '', one ? TX`tốt hơn 1% bằng “${clip(one, 70)}”` : ''].filter(Boolean).join(', ')}`, all > 1 ? `<span>${c.lvl === 4 ? TX`Vòng gỗ năm ${c.y}: ${done.size}/${all} tuần` : c.lvl === 3 ? TX`Vòng gỗ năm ${c.y}: ${done.size}/${all} tháng` : TX`Vòng gỗ năm ${c.y}: ${done.size}/${all} quý`}</span>` : `<span>${TX`Trọn vòng gỗ năm ${c.y}`}</span>`, t.turn)});
+  PLOT.honor(rootIdOf(roundGoals(c)[0]?.id), {lvl, gold:false, ring:{no, all, done}, n:0, ok:() => !!round(c).done, note:() => careNote(lvl, TX`Đã khép lại ${esc(list.map(cycName).join(COMMA))}`, `${cap(cycName(n))}: ${[goals ? TX`${goals} mục tiêu` : '', one ? TX`tốt hơn 1% bằng “${clip(one, 70)}”` : ''].filter(Boolean).join(COMMA)}`, all > 1 ? `<span>${c.lvl === 4 ? TX`Vòng gỗ năm ${c.y}: ${done.size}/${all} tuần` : c.lvl === 3 ? TX`Vòng gỗ năm ${c.y}: ${done.size}/${all} tháng` : TX`Vòng gỗ năm ${c.y}: ${done.size}/${all} quý`}</span>` : `<span>${TX`Trọn vòng gỗ năm ${c.y}`}</span>`, t.turn)});
 }
 
 // =====================================================
