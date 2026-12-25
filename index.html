@@ -1122,7 +1122,7 @@ body.st-map-on .main{padding-bottom:16px}
 .gd-note{position:absolute;z-index:4;top:12px;right:12px;bottom:12px;width:360px;padding:14px 18px 20px;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 10px 34px rgba(10,30,20,.28);overflow-y:auto;overscroll-behavior:contain;animation:noteIn .28s cubic-bezier(.2,.8,.3,1)}
 @keyframes noteIn{from{opacity:0;transform:translateX(18px)}}
 .gd-tree.is-sheet .gd-note{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:52%}
-.gd-note header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.gd-note > header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .gd-note h2{font-family:var(--font-display);font-size:18px;font-weight:800}
 .gd-note h3{margin:20px 0 4px;font-size:13.5px;font-weight:750}
 .gd-x{width:34px;height:34px;margin-right:-6px;border:0;border-radius:10px;background:none;color:var(--muted);font-size:22px;line-height:1}
@@ -1162,12 +1162,6 @@ button.gs[aria-pressed="true"] canvas{box-shadow:0 0 0 2px var(--surface),0 0 0 
 .breed li{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}
 .breed a{color:var(--muted);font-size:12px;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
 .breed a:hover{color:var(--blue)}
-.gd-why{list-style:none;padding:0;margin:0}
-.gd-why li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.4}
-.gd-why li:last-child{border-bottom:0}
-.gd-why b{font-weight:700}
-.gd-why span{color:var(--muted);text-align:right}
-.gd-why i{grid-column:1 / -1;font-style:normal;color:var(--lv3)}
 .gd-calm{font-size:13.5px;color:var(--muted)}
 #stTree,#yardCv,.yard-shot{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline:0;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #stTree{cursor:default}
@@ -1232,12 +1226,47 @@ section > .plot .seed-glow{left:74%}
 .why-btn:hover,.why-btn[aria-expanded="true"]{background:rgba(14,24,34,.72)}
 .why-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .plot-pop.is-view:not(.no-why) .why-btn{display:grid}
-.tree-why{position:absolute;z-index:2;right:14px;top:62px;display:none;width:max-content;max-width:min(330px,calc(100% - 28px));padding:4px 16px;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 10px 30px rgba(10,30,20,.3);cursor:auto}
+.tree-why{position:absolute;z-index:2;right:14px;top:62px;display:none;width:min(340px,calc(100% - 28px));max-height:calc(100% - 78px);overflow-y:auto;overscroll-behavior:contain;padding:2px 16px;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 10px 30px rgba(10,30,20,.3);cursor:auto}
 .plot-pop.is-view.is-why .tree-why{display:block}
-.tree-why span{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.4}
-.tree-why span:last-child{border-bottom:0}
-.tree-why b{margin-right:8px;font-weight:700;color:var(--ink)}
-.tree-why i{display:block;font-style:normal;color:var(--lv3)}
+/* Gợi ý chăm cây: mỗi nguyên nhân một khối, việc nào cũng có nút xử lý ngay tại chỗ */
+.cw{padding:12px 0}
+.cw + .cw{border-top:1px solid var(--line)}
+.cw header{display:flex;flex-direction:column;gap:1px;line-height:1.4}
+.cw header b{font-size:14.5px;font-weight:750;color:var(--ink)}
+.cw header span{font-size:13px;color:var(--muted)}
+.cw ul{list-style:none;margin:6px 0 0;padding:0}
+.cw li{display:flex;align-items:center;gap:10px;min-height:44px}
+.cw-t{flex:1;min-width:0;display:flex;flex-direction:column;padding:4px 0;border:0;background:none;color:var(--ink);text-align:left;font-size:13.5px;font-weight:600;line-height:1.35}
+.cw-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cw-t small{font-size:12px;font-weight:500;color:var(--muted)}
+.cw-t:hover span{text-decoration:underline;text-underline-offset:2px}
+.cw-go{flex:0 0 auto;height:32px;padding:0 13px;border:0;border-radius:99px;background:var(--blue-soft);color:var(--blue);font-size:12.5px;font-weight:700;white-space:nowrap}
+.cw-go:hover{background:var(--blue);color:var(--surface)}
+.cw footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.cw-go.is-all{height:36px;margin-left:auto;padding:0 16px;background:var(--blue);color:var(--surface)}
+.cw-go.is-all:hover{filter:brightness(1.1)}
+.cw-more{padding:8px 0;border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700}
+.cw-more:hover{color:var(--ink)}
+.cw.is-nice p{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font-size:13.5px;line-height:1.4}
+.cw.is-nice b{flex:0 0 auto;font-weight:700;color:var(--ink)}
+.cw.is-nice span{color:var(--muted);text-align:right}
+@media (pointer:coarse){.cw-go{height:38px}.cw-go.is-all{height:42px}}
+/* Bóng đèn ở tab Kế hoạch, góc trên ô cây đầu tiên. Có việc cần chăm: đèn sáng vàng và toả từng nhịp */
+.plot{position:relative}
+.plot-why{position:absolute;z-index:3;grid-area:1/1/2/2;top:8px;right:8px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(14,24,34,.46);color:#fff}
+.plot-why::before{content:'';position:absolute;inset:-6px}
+.plot-why:hover,.plot-why[aria-expanded="true"]{background:rgba(14,24,34,.72)}
+.plot-why:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.plot-why.is-need,.why-btn.is-need,.why-btn.is-need:hover,.why-btn.is-need[aria-expanded="true"],.plot-why.is-need[aria-expanded="true"]{background:radial-gradient(circle at 50% 38%,#FFF3B8,#FFCB45 62%,#F5AE1E);color:#5A3400}
+.gd-note-btn.is-need{border-color:#F2B632;background:linear-gradient(#FFF3C4,#FFDD7C);color:#5A3400}
+.is-need:is(.plot-why,.why-btn,.gd-note-btn){animation:lampGlow 2.4s ease-in-out infinite}
+.is-need:is(.plot-why,.why-btn,.gd-note-btn) svg{animation:lampNod 4.8s ease-in-out infinite}
+@keyframes lampGlow{0%{box-shadow:0 0 0 0 rgba(255,196,54,.75),0 0 12px 2px rgba(255,206,84,.55)}60%{box-shadow:0 0 0 11px rgba(255,196,54,0),0 0 22px 6px rgba(255,206,84,.8)}100%{box-shadow:0 0 0 11px rgba(255,196,54,0),0 0 12px 2px rgba(255,206,84,.55)}}
+@keyframes lampNod{0%,78%,100%{transform:none}82%{transform:rotate(-13deg)}87%{transform:rotate(11deg)}92%{transform:rotate(-6deg)}}
+.hint-box{position:fixed;z-index:58;width:min(360px,calc(100vw - 24px));padding:4px 18px;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(10,30,20,.28);overflow-y:auto;overscroll-behavior:contain;animation:hintIn .24s cubic-bezier(.2,.85,.25,1)}
+.hint-box[hidden]{display:none}
+@keyframes hintIn{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.is-need:is(.plot-why,.why-btn,.gd-note-btn){animation:none;box-shadow:0 0 0 4px rgba(255,196,54,.4)}.is-need:is(.plot-why,.why-btn,.gd-note-btn) svg,.hint-box{animation:none}}
 /* Xong việc 1%: khung lớn, mở ra và lùi về thật êm; chữ hiện lần lượt */
 .plot-pop.is-one{--w:430px;--h:590px;transform:translateY(26px) scale(.9);transition:opacity .7s,transform .9s cubic-bezier(.4,0,.6,1),visibility 0s .9s}
 .plot-pop.is-one.o1,.plot-dim.is-one.o1{--i1:#3B2006;--i2:#A06A17}
@@ -4962,20 +4991,61 @@ function gardenWhy(root, all = [root]){
   if(!root || !h.goals) return out;
   const each = all.map(r => ({r, ...guestsOf(r)})), sum = (k, on = () => true) => each.reduce((n, q) => n + (on(q.r) ? q[k] : 0), 0), v = {flora:sum('flora'), late:sum('late')}, clear = Math.ceil((h.sky - .59) / LAW.skyDone), stop = Math.ceil((h.sky - 1.49) / LAW.skyDone);
   if(gardenOn()){
-    if(h.dry) out.push(['Nắng hạn', days(h.idle), 'xong 1 việc là có mưa']);
-    else if(h.sky >= 1.5) out.push([skyName(h), days(h.lapse), `xong ${stop} việc nữa là tạnh`]);
-    else if(h.owed) out.push(['Có mây', `${h.late} việc quá hạn`, `còn dưới ${LAW.lateFrom} việc là quang`]);
-    else if(h.sky >= .6) out.push(['Có mây', days(h.lapse), `xong ${clear} việc nữa là quang`]);
-    if(h.weeds) out.push([`${h.weeds} cụm cỏ dại`, days(h.lapse), `mỗi việc xong nhổ ${LAW.weedDone} cụm`]);
-    for(const [n, name, on] of [['bugs', 'con sâu', r => !oldTree(r)], ['bugs', 'cành khô', oldTree]]) if(sum(n, on)) out.push([`${sum(n, on)} ${name}`, `${sum('late', on)} việc quá hạn`, 'xong hoặc dời ngày là hết']);
-    if(h.wilt > .12) out.push(['Lá héo', days(h.lapse), 'mỗi việc xong lá tươi lại']);
+    if(h.dry) out.push(['Nắng hạn', days(h.idle), 'xong 1 việc là có mưa', 'day']);
+    else if(h.sky >= 1.5) out.push([skyName(h), days(h.lapse), `xong ${stop} việc nữa là tạnh`, 'day']);
+    else if(h.owed) out.push(['Có mây', `${h.late} việc quá hạn`, `còn dưới ${LAW.lateFrom} việc là quang`, 'late']);
+    else if(h.sky >= .6) out.push(['Có mây', days(h.lapse), `xong ${clear} việc nữa là quang`, 'day']);
+    if(h.weeds) out.push([`${h.weeds} cụm cỏ dại`, days(h.lapse), `mỗi việc xong nhổ ${LAW.weedDone} cụm`, 'day']);
+    for(const [n, name, on] of [['bugs', 'con sâu', r => !oldTree(r)], ['bugs', 'cành khô', oldTree]]) if(sum(n, on)) out.push([`${sum(n, on)} ${name}`, `${sum('late', on)} việc quá hạn`, 'xong hoặc dời ngày là hết', 'late']);
+    if(h.wilt > .12) out.push(['Lá héo', days(h.lapse), 'mỗi việc xong lá tươi lại', 'day']);
     if(GARDEN.mood.to.bow) out.push(['Cầu vồng', `trời vừa tạnh nhờ ${h.done} việc hôm nay`]);
   }
   if(v.flora) out.push([`${v.flora} khóm hoa`, `${v.flora} mục tiêu tuần xong tháng này`]);
   if(gardenOn() && GARDEN.mood.to.joy && (v.flora || all.some(r => treeSize(r) >= .36))) out.push([night ? 'Đom đóm' : 'Bướm', `${h.week}/7 ngày có việc xong`]);
   return out;
 }
-const whyHtml = root => gardenWhy(root).map(([a, b, c]) => `<span><b>${a}</b>${b}${c ? `<i>${c}</i>` : ''}</span>`).join('');
+// Gộp theo nguyên nhân để mỗi nguyên nhân có đúng một chỗ xử lý: việc quá hạn (xong luôn hoặc dời sang hôm nay), việc của hôm nay (làm ngay hoặc thêm việc). Tin vui đứng dưới cùng, không có nút.
+function carePlan(root, all=[root]){
+  const why = gardenWhy(root, all), today = todayStr(), first = PLOT.first()?.id, mine = new Set(all.map(r => r?.id)), age = a => a.date || perOf(nodeById(a.krId)).to;
+  let late = root ? lateTasks() : []; const own = late.filter(a => mine.has(rootIdOf(a.krId) || first)); if(own.length || !why.some(w => w[3] === 'late')) late = own;
+  const day = why.filter(w => w[3] === 'day'), todo = day.length ? dayItems(today).filter(a => !isCompleted(a)).sort(compareByTime) : [];
+  return {late:late.sort((a, b) => age(b).localeCompare(age(a))), sick:why.filter(w => w[3] === 'late').map(w => w[0]), day, todo, nice:why.filter(w => !w[3]), need:late.length + day.length > 0, any:late.length + why.length > 0};
+}
+let careMore = false;                                         // danh sách việc quá hạn đang mở hết hay chỉ ba việc đầu
+const careRow = (a, late) => { const id = esc(a.id), t = esc(a.title), when = late ? a.date ? a.date === addDays(todayStr(), -1) ? 'hôm qua' : fmtShort(a.date) : 'hàng chờ' : a.startTime || '';
+  return `<li>${a.rv ? '' : `<input type="checkbox" class="task-check" data-care-done="${id}" title="Đã xong" aria-label="Đã xong: ${t}">`}<button type="button" class="cw-t" data-care-open="${id}"><span>${t}</span>${when ? `<small>${when}</small>` : ''}</button><button type="button" class="cw-go" data-care-${late ? 'move' : 'start'}="${id}">${late ? 'Dời hôm nay' : a.rv ? 'Mở' : 'Làm ngay'}</button></li>`; };
+function careHtml(root, all=[root]){
+  const p = carePlan(root, all), n = p.late.length, low = s => s.charAt(0).toLowerCase() + s.slice(1), list = careMore ? p.late : p.late.slice(0, 3); let h = '';
+  if(n) h += `<section class="cw"><header><b>${n} việc quá hạn</b>${p.sick.length ? `<span>${cap(p.sick.map(low).join(', '))}</span>` : ''}</header><ul>${list.map(a => careRow(a, true)).join('')}</ul>${n > 1 ? `<footer>${n > list.length ? `<button type="button" class="cw-more" data-care-more>Còn ${n - list.length} việc</button>` : ''}<button type="button" class="cw-go is-all" data-care-move="*">Dời cả ${n} sang hôm nay</button></footer>` : ''}</section>`;
+  if(p.day.length) h += `<section class="cw"><header><b>${cap(p.day.map(w => low(w[0])).join(', '))}</b><span>${cap(p.day[0][1])}, ${p.day[0][2]}</span></header>${p.todo.length ? `<ul>${p.todo.slice(0, 3).map(a => careRow(a, false)).join('')}</ul>` : '<footer><button type="button" class="cw-go is-all" data-care-add>Thêm việc hôm nay</button></footer>'}</section>`;
+  if(p.nice.length) h += `<section class="cw is-nice">${p.nice.map(([a, b]) => `<p><b>${a}</b><span>${b}</span></p>`).join('')}</section>`;
+  return h;
+}
+// Dời việc quá hạn sang hôm nay: mỗi việc vào khoảng trống sớm nhất còn lại trong ngày; hết chỗ thì vào buổi này, chưa đặt giờ.
+function careMove(ids){
+  const today = todayStr(), list = ids.map(findAct).filter(a => a && !a.rep && !a.rv && !isCompleted(a)); if(!list.length) return;
+  list.forEach(a => {
+    const hit = suggestStart(today, taskDuration(a), a.id, currentDaypart()), old = a.startTime;
+    stampPlan(a, today); a.date = today; a.daypart = hit ? hit.part : currentDaypart(); a.startTime = hit ? minutesToClock(hit.start) : null; delete a.onHoldAt;
+    moveSubsWith(subList(a), old, a.startTime); a.order = dayItems(today).filter(x => x.id !== a.id && activityDaypart(x) === a.daypart).length;
+  });
+  viewDate = today; save(); renderAll();
+  toast(list.length > 1 ? `Đã dời ${list.length} việc sang hôm nay.` : `Đã dời “${clip(list[0].title, 36)}” sang hôm nay${list[0].startTime ? ' lúc ' + list[0].startTime : ''}.`, {action:'Hoàn tác', onAction:undoLastChange});
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-care-done],[data-care-open],[data-care-move],[data-care-start],[data-care-more],[data-care-add]'); if(!b) return;
+  const d = b.dataset, act = id => findAct(id);
+  if('careDone' in d){ const a = act(d.careDone); if(a) setTaskDone(a, true); }
+  else if('careMove' in d) careMove(d.careMove === '*' ? [...lateIn(b)] : [d.careMove]);
+  else if('careMore' in d){ careMore = true; PLOT.show(); renderGarden(); }
+  else{
+    PLOT.close();
+    if('careAdd' in d) openTaskEditor({date:todayStr()});
+    else if('careStart' in d){ const a = act(d.careStart); if(a?.rv) openRound(a.rv); else if(a) startTimer(a, null); }
+    else{ const a = act(d.careOpen); if(a?.rv) openRound(a.rv); else if(a) openTaskEditor({id:a.id}); }
+  }
+});
+const lateIn = b => { const box = b.closest('[data-care-of]'), id = box?.dataset.careOf, r = id && nodeById(id); return (r ? carePlan(r) : carePlan(PLOT.first(), plantedRoots())).late.map(a => a.id); };      // cả danh sách của đúng bảng đang bấm
 // Cách tính cũ, chỉ còn dùng một lần để chốt phần g cho việc đã xong trước ngày đổi:
 //   mỗi việc xong lấp g phần còn lại của cây, g = phần tiến độ việc đó vừa lấp, kẹp trong 2%..15%.
 const GROW_MIN = 0.02, GROW_MAX = 0.15, GROW_TOP = 0.98;
@@ -8617,7 +8687,7 @@ const TREEV = (() => {
     const grid = STAGES.map(([n], i) => i > (seed ? 0 : top) ? `<${isAdmin() ? `button type="button" data-stage="${i}"` : 'div'} class="gs is-lock" aria-label="Giai đoạn chưa tới"><i></i><b>???</b></${isAdmin() ? 'button' : 'div'}>`
       : `<button type="button" class="gs" data-stage="${i}" aria-pressed="${i === at0}"><canvas></canvas><b>${n}</b></button>`).join('');
     const cap = `<b>${STAGES[at0][0]}</b><span>${LOOKS[at0]}</span>` + (at0 === now && now < TOP && !seed ? `<span class="bar" title="Còn bao nhiêu tới giai đoạn sau"><i style="width:${Math.round(clamp((real - a) / (b - a)) * 100)}%"></i></span>` : '');
-    const why = gardenWhy(nodeById(rootId)), rows = why.length ? `<ul class="gd-why">${why.map(([x, y, z]) => `<li><b>${x}</b><span>${y}</span>${z ? `<i>${z}</i>` : ''}</li>`).join('')}</ul>` : '<p class="gd-calm">Vườn đang yên, chưa có gì cần lo.</p>';
+    const why = careHtml(nodeById(rootId)), rows = why ? `<div data-care-of="${rootId}">${why}</div>` : '<p class="gd-calm">Vườn đang yên, chưa có gì cần lo.</p>';
     const html = `<header><h2>Ghi chú</h2><button type="button" class="gd-x" data-note-x title="Đóng" aria-label="Đóng">×</button></header><div class="gs-grid">${grid}</div><p class="gs-cap">${cap}</p>${seed ? '' : `<h3>Giống cam</h3>${breedCard(nodeById(rootId), real)}`}<h3>Trong vườn lúc này</h3>${rows}`;
     const key = [rootId, GARDEN.air().key, html, st.seats.map(f => +(f.k.v >= 1)).join('')].join();
     if(key === noteKey) return;
@@ -9049,7 +9119,7 @@ const PLOT = (() => {
     host.hidden = !roots.length;
     if(pop && !pop.ok()) hidePop();                       // vừa bỏ tick hoặc hoàn tác: thôi ghi nhận
     if(pop?.view){ const r = nodeById(pop.id); if(r){ pop.t.load(r, false); tellWhy(r); } else hidePop(); }
-    if(host.hidden) return;
+    if(host.hidden){ hint(false); return; }
     if(none){ showSeed(); return; }
     tiles.get('')?.el.remove(); tiles.delete('');
     const room = arrange(roots.length);
@@ -9077,12 +9147,37 @@ const PLOT = (() => {
       if(pop && pop.id === r.id && !pop.view && !pop.t.idle()){ pop.t.load(r, false); return; }
       if(t.load(r, roots.length > 1)) t.wait(450);        // cây lớn thêm (đồng bộ từ máy khác, xong buổi review): tự nhận một nhịp chăm khi nằm trong tầm mắt
     });
-    if(tail && host.lastElementChild !== tail) host.appendChild(tail);
+    if(tail && (lamp.parentElement === host ? lamp.previousElementSibling : host.lastElementChild) !== tail) host.insertBefore(tail, lamp.parentElement === host ? lamp : null);
+    drawLamp(first());
     endProgressPass();
     blow(); wake();
   }
+  // ----- Bóng đèn: nằm ngay ở ô cây, mở bảng gợi ý của cả vườn mà không cần phóng to cây -----
+  const lamp = document.createElement('button'), hintEl = document.createElement('div'); let hinting = false;
+  lamp.type = 'button'; lamp.className = 'plot-why'; lamp.innerHTML = NOTE_ICON; lamp.setAttribute('aria-expanded', 'false'); lamp.setAttribute('aria-controls', 'plotHint');
+  hintEl.id = 'plotHint'; hintEl.className = 'hint-box'; hintEl.hidden = true; hintEl.setAttribute('role', 'dialog'); hintEl.setAttribute('aria-label', 'Gợi ý cho vườn'); document.body.appendChild(hintEl);
+  function drawLamp(root){
+    const all = plantedRoots(), p = root ? carePlan(root, all) : null; if(!p?.any){ lamp.remove(); hint(false); return; }
+    if(host.lastElementChild !== lamp) host.appendChild(lamp);
+    lamp.classList.toggle('is-need', p.need); lamp.title = lamp.ariaLabel = p.need ? 'Vườn đang cần chăm' : 'Gợi ý cho vườn';
+    if(hinting){ const h = careHtml(root, all); if(hintEl._h !== h){ hintEl._h = h; hintEl.innerHTML = h; } seat(); }
+  }
+  function seat(){                                        // máy tính: mở sang phải cột trái; điện thoại: ngay dưới bóng đèn
+    const a = lamp.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, low = strip && phone.matches ? 84 : 14; hintEl.style.maxHeight = '';
+    const w = hintEl.offsetWidth, right = a.right + 14 + w < W - 12 && !strip, room = right ? H - 28 : Math.max(180, H - low - a.bottom - 10); hintEl.style.maxHeight = room + 'px';
+    const h = Math.min(hintEl.scrollHeight, room);
+    hintEl.style.left = (right ? a.right + 14 : clamp(a.right - w, 12, W - w - 12)) + 'px'; hintEl.style.top = (right ? clamp(a.top - 6, 14, H - h - 14) : clamp(a.bottom + 10, 12, H - low - h)) + 'px';
+  }
+  function hint(on){
+    if(hinting === on) return; hinting = on; careMore = false; lamp.setAttribute('aria-expanded', String(on));
+    if(on){ hintEl._h = ''; hintEl.hidden = false; drawLamp(first()); hintEl.querySelector('button, input')?.focus({preventScroll:true}); }
+    else{ if(hintEl.contains(document.activeElement)) lamp.focus({preventScroll:true}); hintEl.hidden = true; }
+  }
+  lamp.addEventListener('click', e => { e.stopPropagation(); hint(!hinting); });
+  document.addEventListener('pointerdown', e => { if(hinting && !e.target.closest?.('.hint-box, .plot-why, .plot-pop, #toast')) hint(false); }, {capture:true, passive:true});
+  document.addEventListener('scroll', e => { if(hinting && !hintEl.contains(e.target)) lamp.getBoundingClientRect().bottom < 40 ? hint(false) : seat(); }, {capture:true, passive:true});
   function showSeed(){
-    arrange(1); [listEl, moreEl].forEach(el => el.remove());
+    lamp.remove(); hint(false); arrange(1); [listEl, moreEl].forEach(el => el.remove());
     tiles.forEach((t, id) => { if(id){ t.el.remove(); tiles.delete(id); } });
     let t = tiles.get('');
     if(!t){
@@ -9132,12 +9227,12 @@ const PLOT = (() => {
     return true;
   }
   // Gợi ý cho cây nằm sau nút ghi chú ở góc, bấm mới hiện, để hình cây luôn trống trải.
-  function tellWhy(r){ const h = whyHtml(r), el = popEl.querySelector('.tree-why'); if(el._h !== h){ el._h = h; el.innerHTML = h; } popEl.classList.toggle('no-why', !h); if(!h) openWhy(false); }
-  function openWhy(on){ popEl.classList.toggle('is-why', on); popEl.querySelector('.why-btn').setAttribute('aria-expanded', String(on)); }
+  function tellWhy(r){ const h = careHtml(r), el = popEl.querySelector('.tree-why'); el.dataset.careOf = r.id; if(el._h !== h){ el._h = h; el.innerHTML = h; } popEl.classList.toggle('no-why', !h); popEl.querySelector('.why-btn').classList.toggle('is-need', carePlan(r).need); if(!h) openWhy(false); }
+  function openWhy(on){ if(!on) careMore = false; popEl.classList.toggle('is-why', on); popEl.querySelector('.why-btn').setAttribute('aria-expanded', String(on)); }
   // Bấm vào ô cây: cây mở rộng từ đúng chỗ ô ra giữa màn hình, chỉ để ngắm, kéo ngang để xoay. Bấm ra ngoài hoặc Esc là đóng.
   function view(id, el){
     const r = nodeById(id); if(!r) return;
-    hidePop(); popNew(r, 'is-view');
+    hint(false); hidePop(); popNew(r, 'is-view');
     pop.view = true; pop.on = true; pop.back = document.activeElement;
     pop.t.load(r, false); pop.t.st.yaw = 0; if(!calm.matches) pop.t.st.turn = {from:-.8, to:0, t0:performance.now() + 120, ms:1700};
     tellWhy(r); openWhy(false);
@@ -9211,7 +9306,7 @@ const PLOT = (() => {
   [phone, calm].forEach(m => m.addEventListener?.('change', again));
   new MutationObserver(() => { if(live()) wake(); tiles.forEach(t => t.fit()); minis.forEach(m => m.t.fit()); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
   const first = () => { const all = childrenOf(null).filter(x => childrenOf(x.id).length); return byNeed(all.filter(onPlan))[0] || all[0] || null; };      // cây nhận những việc không gắn mục tiêu
-  return {show, honor, first, wake, tile, markup, hide(){ if(!pop) return false; if(popEl.classList.contains('is-why') && pop.view) openWhy(false); else hidePop(); return true; }, get dev(){ return {tiles:[...tiles.values()].map(t => t.dev), pop:pop && {...pop.t.dev, on:pop.on, lvl:pop.lvl, n:pop.n, view:!!pop.view}, seen:inView(), gust:gust - performance.now(), raf}; }};
+  return {show, honor, first, wake, tile, markup, close(){ hint(false); hidePop(); }, hide(){ if(hinting){ hint(false); return true; } if(!pop) return false; if(popEl.classList.contains('is-why') && pop.view) openWhy(false); else hidePop(); return true; }, get dev(){ return {tiles:[...tiles.values()].map(t => t.dev), pop:pop && {...pop.t.dev, on:pop.on, lvl:pop.lvl, n:pop.n, view:!!pop.view}, seen:inView(), gust:gust - performance.now(), raf}; }};
 })();
 
 // =====================================================
@@ -9297,9 +9392,9 @@ const YARD = (() => {
   // ----- Ghi chú của cả vườn: có những cây nào, và chuyện trong vườn lúc này -----
   function drawNote(){
     noteEl.hidden = !noteOpen; $('gdNoteBtn')?.setAttribute('aria-expanded', String(noteOpen)); if(!noteOpen) return;
-    const all = [...list].sort((a, b) => perOf(a.r).y - perOf(b.r).y), why = gardenWhy(list[0].r, list.map(o => o.r));
+    const all = [...list].sort((a, b) => perOf(a.r).y - perOf(b.r).y), why = careHtml(list[0].r, list.map(o => o.r));
     const html = `<header><h2>Ghi chú</h2><button type="button" class="gd-x" data-note-x title="Đóng" aria-label="Đóng">×</button></header><h3 style="margin-top:0">Cây trong vườn</h3><ul class="gd-trees">${all.map(({r}) => { const k = kindOf(r), t = GARDEN.KINDS[k].tier; return `<li><button type="button" data-gd-open="${r.id}"><canvas></canvas><span><b>${esc(nodeName(r))}</b>${BREEDS[k].name}</span><em><i data-tier="${t}">${TIERS[t]}</i>${TREEV.STAGES[TREEV.stageOf(treeSize(r))][0]}</em></button></li>`; }).join('')}</ul><p class="gd-calm">Mục tiêu đặt cho năm càng xa, giống cam càng quý.</p><h3>Trong vườn lúc này</h3>`
-      + (why.length ? `<ul class="gd-why">${why.map(([x, y, z]) => `<li><b>${x}</b><span>${y}</span>${z ? `<i>${z}</i>` : ''}</li>`).join('')}</ul>` : '<p class="gd-calm">Vườn đang yên, chưa có gì cần lo.</p>');
+      + (why || '<p class="gd-calm">Vườn đang yên, chưa có gì cần lo.</p>');
     const key = html + GARDEN.air().key + all.map(o => Math.round(treeSize(o.r) * 200)).join(); if(key === noteKey) return; noteKey = key; noteEl.innerHTML = html;
     noteEl.querySelectorAll('[data-gd-open]').forEach(b => {
       const c = b.querySelector('canvas'), r = nodeById(b.dataset.gdOpen), W = 64, H = 56, D = 3, L = treeSize(r), k = Math.min((H - 6) / 704, W * .95 / 612); c.width = W * D; c.height = H * D;
@@ -9363,6 +9458,7 @@ function renderGarden(){
   const root = any && ui.gd ? nodeById(ui.gd) : one ? all[0] : null, head = $('gdHead');
   const html = root ? `${one ? '' : '<button type="button" class="st-back" data-gd-home title="Về vườn" aria-label="Về vườn">‹</button>'}<div class="st-hd"><b title="${esc(nodeName(root))}">${esc(nodeName(root))}</b></div>${TT.button()}<button type="button" class="btn btn-ghost btn-sm gd-note-btn" id="gdNoteBtn" aria-controls="gdNote" aria-expanded="false">${NOTE_ICON}<span>Ghi chú</span></button>` : `<h1>Vườn</h1>${any ? `${TT.button()}<button type="button" class="btn btn-ghost btn-sm gd-note-btn" id="gdNoteBtn" aria-controls="yardNote" aria-expanded="false">${NOTE_ICON}<span>Ghi chú</span></button>` : ''}`;
   if(head._h !== html){ head._h = html; head.innerHTML = html; }
+  $('gdNoteBtn')?.classList.toggle('is-need', any && (root ? carePlan(root) : carePlan(all[0], all)).need);
   $('gdHome').hidden = !!root; $('gdTree').hidden = !root;
   beginProgressPass();
   if(root){ YARD.show(null); $('gdTree').style.height = roomBelow($('gdTree')) + 'px'; TREEV.show(root); }
@@ -11716,7 +11812,7 @@ const rvAhead = c => !round(c).done && todayStr() < (rvSlot(c)?.date || c.to);  
 let rvWon = [];                                  // các buổi vừa hoàn tất, chờ đóng màn review để ghi nhận
 function rvDraft(){ ui.rv = ui.rv && typeof ui.rv === 'object' ? ui.rv : {}; return (ui.rv[rv.c.key] ||= {}); }
 function openRound(c, {goal=null}={}){
-  PLOT.hide();
+  PLOT.close();
   if(!c) return;
   if(!round(c).done && c.from > todayStr()){ toast(`${cap(cycName(c))} bắt đầu ngày ${fmtShort(c.from)}.`); return; }
   if(!goalsIn(c).length && !roundGoals(c).length && !round(c).done){ toast(`Chưa có mục tiêu ${cycName(c)}.`); return; }
