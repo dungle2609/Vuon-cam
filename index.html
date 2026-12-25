@@ -2191,6 +2191,7 @@ textarea.ms-note{border-color:var(--line)}
 .dm.is-slim .dm-n{display:flex;align-items:center;gap:8px;padding:0 9px 0 12px;border-radius:9px}
 .dm.is-slim .dm-n::before{top:7px;bottom:7px}
 .dm.is-slim .dm-n strong{flex:1;min-width:0;font-size:13.5px}.dm.is-slim .dm-k{flex:none;order:0}.dm.is-slim .dm-n em{order:3}
+.dm.is-still .dm-l path:not(.dm-f){stroke-dashoffset:0}
 .dm.is-still *{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
 .onb-jobs{list-style:none;display:grid;gap:10px;margin:22px 0 8px}
 .onb-jobs li{display:grid;grid-template-columns:minmax(0,1fr) 118px 82px;gap:8px}
@@ -4529,7 +4530,7 @@ function goalNums(title, bare){
     for(const w of post.trim().split(/\s+/)){
       const c = w.replace(/[,;:.()]+$/, '');
       if(c.includes('/')){ rate = true; break; }
-      if(!c || UNIT_STOP.has(c.toLowerCase()) || /^[\d(–\-+&|]/.test(c)) break;
+      if(!c || (UNIT_STOP.has(c.toLowerCase()) && !(c === 'từ' && !unit.length && /^\s*từ(?:\s*$|\s+(?!tháng|quý|tuần|năm|ngày|thứ|nay|đầu|giữa|cuối|\d))/.test(post))) || /^[\d(–\-+&|]/.test(c)) break;
       unit.push(c);
       if(c !== w || c === '%' || unit.length > 2) break;
     }
@@ -9711,17 +9712,17 @@ document.querySelector('.nav-btn[data-nav="strategy"]')?.addEventListener('click
 // Bấm lại mục Vườn khi đang ngắm một cây: về cả vườn.
 document.querySelector('.nav-btn[data-nav="garden"]')?.addEventListener('click', () => { if(ui.tab === 'garden') ui.gd = null; });
 
-// Mục tiêu mẫu của một năm: số chia hết ở mọi tầng (480 → 120 → 40 → 10 = 3 + 3 + 4). Màn demo của phần hướng dẫn và nút "Dùng khung ví dụ" cùng lấy ở đây.
-const SAMPLE = {unit:'km', year:['Chạy bộ 480 km', 480], quarter:['Chạy 120 km', 120], habit:'Chạy thành thói quen', month:['Chạy 40 km', 40], week:['Chạy 10 km', 10], tasks:[['Chạy 3 km', 3, 2, 20], ['Chạy 3 km', 3, 4, 20], ['Chạy 4 km', 4, 6, 30]]};      // việc: tên, km, thứ (0 = chủ nhật), số phút
+// Mục tiêu mẫu của một năm: dễ làm, đo được, số chia hết ở mọi tầng (1.200 → 300 → 100 → 25 = 10 + 10 + 5). Màn demo của phần hướng dẫn và nút "Dùng khung ví dụ" cùng lấy ở đây.
+const SAMPLE = {unit:'trang', year:['Đọc 1.200 trang sách', 1200], quarter:['Đọc 300 trang', 300], habit:'Thói quen đọc sách', month:['Đọc 100 trang', 100], week:['Đọc 25 trang', 25], tasks:[['Đọc 10 trang', 10, 2, 20], ['Đọc 10 trang', 10, 4, 20], ['Đọc 5 trang', 5, 6, 10]]};      // việc: tên, số trang, thứ (0 = chủ nhật), số phút
 const seedNode = (p, t, title) => newNode(p?.id || null, title, Infinity, t);
 function seedExample(){
   const add = seedNode, X = SAMPLE, today = todayStr(), y = workYear(), c = cycOf(4, today), live = c.y === y, at = live ? c : {q:1, m:1, w:1, from:weeksOf(y, 1)[0].from};
-  const box = boxOf(y), top = add(box, y, X.year[0]); top.cat = 'sk';
+  const box = boxOf(y), top = add(box, y, X.year[0]); top.cat = 'ht';
   const [q] = [at.q, ...[1, 2, 3, 4].filter(n => n !== at.q)].map(n => add(top, n, X.quarter[0])), m0 = (at.m - 1) % 3 + 1; add(top, at.q, X.habit);
   const [m] = [m0, ...[1, 2, 3].filter(n => n !== m0)].map(n => add(q, n, X.month[0])), weeks = weeksOf(y, at.m).map((_, i) => i + 1), [w] = [at.w, ...weeks.filter(n => n !== at.w)].map(n => add(m, n, X.week[0]));
   X.tasks.forEach(([title, , dow, min], i) => {
     const a = addQueueTask(title, w.id), day = live ? addDays(today, i * 2) : addDays(at.from, dow - 1); if(live && day > c.to){ a.durationMinutes = min; return; }      // tuần sắp hết thì việc còn lại nằm ở Hàng chờ
-    delete a.onHoldAt; Object.assign(a, {date:day, startTime:'18:00', daypart:'evening', durationMinutes:min});
+    delete a.onHoldAt; Object.assign(a, {date:day, startTime:'21:00', daypart:'evening', durationMinutes:min});
   });
   state.strategy.forEach(n => { if(n.parentId && n.num === undefined) autoNum(n); });
   ui.st = {view:'home', id:null};
@@ -11745,10 +11746,10 @@ titleSoon = TT.soon;
 // =====================================================
 const ONB = (() => {
   const EX = [                                     // [mục tiêu, sau mấy năm (null = năm đang lập), việc đầu tiên]
-    ['Đọc 24 cuốn sách', null, [['Chọn cuốn sách đầu tiên', 10], ['Đọc 10 trang', 20]]],
-    ['Chạy bộ 480 km', null, [['Chạy 2 km', 20], ['Ghi lại quãng đường đã chạy', 5]]],
-    ['Tiết kiệm 120 triệu', null, [['Ghi lại chi tiêu hôm nay', 10], ['Chuyển tiền vào quỹ tiết kiệm', 5]]],
-    ['Học 1.200 từ tiếng Anh', null, [['Học 5 từ mới', 10], ['Ôn lại từ hôm qua', 5]]]
+    ['Đọc 1.200 trang sách', null, [['Chọn cuốn sách đầu tiên', 10], ['Đọc 10 trang', 20]]],
+    ['Chạy bộ 240 km', null, [['Chạy 2 km', 20], ['Ghi lại quãng đường đã chạy', 5]]],
+    ['Tiết kiệm 4.800.000 đồng', null, [['Ghi lại chi tiêu hôm nay', 10], ['Chuyển tiền vào quỹ tiết kiệm', 5]]],
+    ['Học 480 từ tiếng Anh', null, [['Học 5 từ mới', 10], ['Ôn lại từ hôm qua', 5]]]
   ];
   const DEMO = 3, CHAIN = 4, JOBS = 5;             // số thứ tự các màn trong STEPS
   const SEEDS = [['valencia', [0, 1]], ['canh', [2]], ['xadoai', [3, 4]], ['moro', [5, 6, 7, 8, 9]], ['dongdu', [10, 15, 20]]];      // khớp với BREED_BY
@@ -11796,9 +11797,9 @@ const ONB = (() => {
   }
   const STEPS = [
     () => `<h1 id="onbT">Mỗi mục tiêu là một cây cam</h1><p>Đặt mục tiêu là gieo hạt. Làm xong việc mỗi ngày thì cây lớn.</p><div class="onb-go"><button type="submit" class="btn btn-primary">Gieo hạt đầu tiên</button><button type="button" class="link" data-o-have>Đã có vườn trên máy khác</button></div>`,
-    () => `<h1 id="onbT">Bạn muốn đạt điều gì?</h1><p>Có con số thì app tự chia nhỏ giúp bạn.</p><input class="onb-in" data-o="goal" maxlength="160" value="${esc(d.goal)}" placeholder="Ví dụ: Đọc 24 cuốn sách" aria-label="Mục tiêu" enterkeyhint="next"><div class="onb-ex">${EX.map(([x], i) => `<button type="button" data-o-ex="${i}" aria-pressed="${x === d.goal}">${esc(x)}</button>`).join('')}</div>${foot('Tiếp')}`,
+    () => `<h1 id="onbT">Bạn muốn đạt điều gì?</h1><p>Có con số thì app tự chia nhỏ giúp bạn.</p><input class="onb-in" data-o="goal" maxlength="160" value="${esc(d.goal)}" placeholder="Ví dụ: Đọc 1.200 trang sách" aria-label="Mục tiêu" enterkeyhint="next"><div class="onb-ex">${EX.map(([x], i) => `<button type="button" data-o-ex="${i}" aria-pressed="${x === d.goal}">${esc(x)}</button>`).join('')}</div>${foot('Tiếp')}`,
     () => { const a = nowYear(), now = breedOf(d.y); return `<h1 id="onbT">Chọn hạt giống</h1><p>Mục tiêu càng xa thì giống cam càng quý.</p><div class="onb-seeds" role="radiogroup" aria-labelledby="onbT">${SEEDS.map(([k, l]) => { const on = k === now, tier = GARDEN.KINDS[k].tier; return `<div class="onb-seed${on ? ' on' : ''}" style="--g:${GARDEN.KINDS[k].seed}"><button type="button" role="radio" aria-checked="${on}" data-o-y="${on ? d.y : a + (l.includes(workYear() - a) ? workYear() - a : l[0])}"><i aria-hidden="true"></i><span><b>${BREEDS[k].name}</b><small>${esc(BREEDS[k].from)}</small></span><em data-tier="${tier}">${TIERS[tier]}</em><u>${l.length > 1 ? k === 'dongdu' ? `Từ ${a + l[0]}` : `${a + l[0]}–${a + l.at(-1)}` : a + l[0]}</u></button>${on && l.length > 1 ? `<div class="onb-ys" role="group" aria-label="Năm đạt mục tiêu">${l.map(n => `<button type="button" data-o-y="${a + n}" aria-pressed="${a + n === d.y}">${a + n}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>${foot('Tiếp')}`; },
-    () => `<h1 id="onbT">Từ mục tiêu đến công việc cụ thể</h1><p>Mục tiêu mẫu của năm ${d.y > workYear() ? workYear() : d.y}</p><div class="dm"></div><div class="onb-go"><button type="submit" class="btn btn-primary">Chia nhỏ mục tiêu của bạn</button><button type="button" class="link" data-o-again>Xem lại</button></div>`,
+    () => `<h1 id="onbT">Bắt đầu từ kết quả</h1><p>Mục tiêu mẫu của năm ${d.y > workYear() ? workYear() : d.y}</p><div class="dm"></div><div class="onb-go"><button type="submit" class="btn btn-primary">Chia nhỏ mục tiêu của bạn</button><button type="button" class="link" data-o-again>Xem lại</button></div>`,
     () => { const l = rungs(); return `<h1 id="onbT">Chia nhỏ mục tiêu của bạn</h1><p>Chỉ cần đặt cho kỳ gần nhất. Các kỳ sau đặt dần khi review.</p><ol class="onb-steps"><li class="l1"><span>${d.y}</span><b>${esc(d.goal)}</b></li>${l.map((r, i) => `<li class="l${r.lvl}" style="--i:${i + 1}"><span>${r.lab}</span><input data-o-r="${r.k}" maxlength="160" value="${esc(r.v)}" placeholder="${esc(r.ask)}" aria-label="${esc(r.ask)}" enterkeyhint="next"></li>`).join('')}</ol><p class="onb-hint"${l.every(r => r.v.trim()) ? ' hidden' : ''}>Ô để trống sẽ lấy theo dòng ngay trên.</p>${foot('Tiếp')}`; },
     () => { fillJobs(); return `<h1 id="onbT">${d.date === todayStr() ? 'Hôm nay' : 'Ngày mai'} bắt đầu bằng việc gì?</h1><p>Việc nhỏ thôi, làm xong được ngay trong ngày.</p><ul class="onb-jobs">${d.jobs.map((j, i) => `<li><input data-o-j="${i}" maxlength="240" value="${esc(j.t)}" placeholder="${i ? 'Thêm một việc nữa' : 'Ví dụ: Đọc 10 trang'}" aria-label="Việc ${i + 1}" enterkeyhint="done"><input type="time" data-o-s="${i}" value="${j.s}" aria-label="Giờ bắt đầu việc ${i + 1}"><select data-o-m="${i}" aria-label="Thời lượng việc ${i + 1}">${[...new Set([5, 10, 15, 20, 30, 45, 60, 90, j.m])].sort((a, b) => a - b).map(m => `<option value="${m}"${m === j.m ? ' selected' : ''}>${m}'</option>`).join('')}</select></li>`).join('')}</ul>${d.jobs.length < 3 ? '<button type="button" class="link" data-o-more>＋ Thêm việc</button>' : ''}${foot('Gieo hạt')}`; }
   ];
