@@ -4768,7 +4768,7 @@ const LAW = {
   // Sâu, hoa, bướm
   bugFrom:.15, bugMax:6,                            // NẾU có việc quá hạn THÌ hạt, mầm và cây con chưa có tán: không có gì · cây non đã có tán lá: mỗi việc một con sâu · cây đã tới tuổi ra hoa: mỗi việc một cành khô; xong, dời ngày hoặc bỏ việc đó thì hết
   // Tuổi cây: độ lớn từ 0 tới 1. Đất đã tưới, vườn sạch cỏ, không có việc quá hạn THÌ xong một việc sẽ là:
-  beeFrom:.36, pickFrom:.66,                        // cây non: vun gốc · từ lúc ra hoa: ong về thụ phấn · từ lúc sai quả: hái một quả cam vào giỏ
+  beeFrom:.36, pickFrom:.66,                        // cây non: vun gốc · từ lúc ra hoa: ong về thụ phấn · từ lúc sai quả: hái một quả cam
   flowerMax:6,                                      // NẾU xong một mục tiêu tuần THÌ thêm một khóm hoa quanh gốc, sang tháng mới trồng lại từ đầu
   flutter:5                                         // NẾU 5 trong 7 ngày gần nhất có việc xong, trời quang và có hoa THÌ có bướm (đêm là đom đóm)
 };
@@ -4833,15 +4833,10 @@ function feelGarden(){
 }
 // Khách của riêng một cây: sâu = việc quá hạn của cây đó (việc không gắn mục tiêu thì tính vào cây đứng đầu vườn), hoa = mục tiêu tuần đã xong trong tháng này.
 function guestsOf(root){
-  if(!root) return {bugs:0, late:0, flora:0, basket:0};
+  if(!root) return {bugs:0, late:0, flora:0};
   const today = todayStr(), first = PLOT.first()?.id, bugs = gardenOn() && treeSize(root) >= LAW.bugFrom ? lateTasks().filter(a => (rootIdOf(a.krId) || first) === root.id).length : 0;
   const now = [...treeIds(root.id)].map(nodeById).filter(n => n && levelOf(n) === 3 && perOf(n).from <= today && perOf(n).to >= today);
-  return {bugs:Math.min(LAW.bugMax, bugs), late:bugs, flora:Math.min(LAW.flowerMax, now.reduce((s, m) => s + childrenOf(m.id).filter(w => progressOf(w).pct >= 100).length, 0)), basket:treeSize(root) >= LAW.pickFrom ? pickedOf(root.id, first) : 0};
-}
-// Giỏ cam dưới gốc: số việc của cây này đã xong từ thứ Hai tới giờ. Chỉ đếm lại từ việc đã xong, không lưu thêm gì.
-function pickedOf(rootId, first){
-  const w = weekOf(todayStr()), on = d => d && d >= w.from && d <= w.to;
-  return state.activities.reduce((n, a) => (rootIdOf(a.krId) || first) !== rootId ? n : n + (a.rep ? (a.log || []).filter(on).length : isCompleted(a) && on(localDateFromTime(a.completedAt) || a.date) ? 1 : 0), 0);
+  return {bugs:Math.min(LAW.bugMax, bugs), late:bugs, flora:Math.min(LAW.flowerMax, now.reduce((s, m) => s + childrenOf(m.id).filter(w => progressOf(w).pct >= 100).length, 0))};
 }
 // Việc vừa xong thì vườn cần gì nhất: chính việc này quá hạn thì bắt sâu hoặc tỉa cành khô, còn cỏ thì nhổ cỏ, đất chưa có nước trong ngày thì tưới, còn lại tuỳ tuổi cây.
 const oldTree = root => !!root && treeSize(root) >= LAW.beeFrom;
@@ -4893,7 +4888,7 @@ function breedCard(root, size){
 function gardenWhy(root, all = [root]){
   const h = habitOf(), out = [], slip = h.slip, days = n => slip ? `${slip.d === addDays(todayStr(), -1) ? 'hôm qua' : fmtShort(slip.d)} còn ${slip.miss}/${slip.n} việc chưa xong` : `${n} ngày bỏ trống`, night = GARDEN.air().name === 'night';
   if(!root || !h.goals) return out;
-  const each = all.map(r => ({r, ...guestsOf(r)})), sum = (k, on = () => true) => each.reduce((n, q) => n + (on(q.r) ? q[k] : 0), 0), v = {basket:sum('basket'), flora:sum('flora'), late:sum('late')}, clear = Math.ceil((h.sky - .59) / LAW.skyDone), stop = Math.ceil((h.sky - 1.49) / LAW.skyDone);
+  const each = all.map(r => ({r, ...guestsOf(r)})), sum = (k, on = () => true) => each.reduce((n, q) => n + (on(q.r) ? q[k] : 0), 0), v = {flora:sum('flora'), late:sum('late')}, clear = Math.ceil((h.sky - .59) / LAW.skyDone), stop = Math.ceil((h.sky - 1.49) / LAW.skyDone);
   if(gardenOn()){
     if(h.dry) out.push(['Nắng hạn', days(h.idle), 'xong 1 việc là có mưa']);
     else if(h.sky >= 1.5) out.push([skyName(h), days(h.lapse), `xong ${stop} việc nữa là tạnh`]);
@@ -4904,7 +4899,6 @@ function gardenWhy(root, all = [root]){
     if(h.wilt > .12) out.push(['Lá héo', days(h.lapse), 'mỗi việc xong lá tươi lại']);
     if(GARDEN.mood.to.bow) out.push(['Cầu vồng', `trời vừa tạnh nhờ ${h.done} việc hôm nay`]);
   }
-  if(v.basket) out.push(['Giỏ cam', `${v.basket} việc xong từ thứ Hai`]);
   if(v.flora) out.push([`${v.flora} khóm hoa`, `${v.flora} mục tiêu tuần xong tháng này`]);
   if(gardenOn() && GARDEN.mood.to.joy && (v.flora || all.some(r => treeSize(r) >= .36))) out.push([night ? 'Đom đóm' : 'Bướm', `${h.week}/7 ngày có việc xong`]);
   return out;
@@ -6058,7 +6052,7 @@ function drawTree(g, tree, L, name, ox, oy, k, t, opt) {
     at3: o => { const c = pos(o); return [ox + c[0] * k, oy + c[1] * k, all ? pz(o) : 1]; } };      // chỗ (x, y, Z) trên tán nằm ở đâu trong khung, z > 0 là ở mặt trước
 }
 const SKY = {
-  day: { sky: ['#7CCBF3', '#BDE6F8', '#EAF8F2'], glow: '255,255,238', hills: ['#C6DCE8', '#AFCAD6'], ground: ['#D3A778', '#8A5A3A'], lit: '255,232,190' },
+  day: { sky: ['#7CCBF3', '#BDE6F8', '#EAF8F2'], glow: '255,255,238', hills: ['#C6DCE8', '#AFCAD6'], ground: ['#BC865A', '#74452C'], lit: '255,226,178' },
   night: { dark: 1, sky: ['#0A1430', '#152E58', '#33547F'], glow: '205,222,255', hills: ['#2A4468', '#203656'], ground: ['#3A3D55', '#191B2E'], lit: '150,172,226', cloud: '#8FA9CF' }
 };
 /* ---------- Trời theo giờ thật ----------
@@ -6203,9 +6197,12 @@ function moonArt(age) {
    Cây còn bé thì máy quay đứng gần, cây càng lớn máy quay càng lùi ra. Đồi và vườn xa ở xa nên không đổi cỡ.
    st cho sẵn: k (cỡ khi nhìn toàn cảnh), gy0, ox0 (gốc cây khi nhìn toàn cảnh), vw, sky, floor (khoảng trên và mép dưới được phép vẽ).
    st.seed: chưa có mục tiêu nào, chỉ có mảnh đất trống và một hạt giống. */
-const NEAR = [[0, .94], [.012, .88], [.03, .78], [.05, .68], [.08, .55], [.15, .42], [.25, .32], [.35, .23], [.5, .16], [.65, .1], [.8, .03], [1, 0]];
-const zoomAt = (z0, L) => Math.pow(z0, at(NEAR, L));           // NEAR đo từ độ cao thật của sáu dáng cây: máy quay lùi chậm hơn cây lớn, nên trên màn hình cây luôn cao dần
-const BED = [[0, 58], [.08, 66], [.25, 84], [.5, 112], [1, 150]];   // nửa bề ngang luống đất quanh gốc
+/* Máy quay: lúc còn là hạt thì cúi sát luống, thấy rõ từng hạt sạn, cỏ ở mép đất cao ngang mầm. Cây lớn tới đâu máy lùi ra và ngẩng lên tới đó; từ cây con trở đi cây lớn thật trong khung chứ không nhờ phóng to.
+   NEAR: 1 = sát đất, 0 = đứng xa. DAT: cỡ của cỏ, sạn, đường luống so với cây; cây càng lớn thì mấy thứ đó càng nhỏ nên nhìn ra ngay mình đang đứng xa. */
+const NEAR = [[0, 1], [.004, .84], [.012, .68], [.03, .44], [.05, .29], [.08, .17], [.15, .08], [.25, .035], [.4, 0], [.6, 0], [1, -.045]];
+const DAT = [[0, 1], [.03, .96], [.08, .86], [.25, .74], [.5, .64], [1, .55]];
+const zoomAt = (z0, L) => Math.pow(z0, at(NEAR, L));
+const BED = [[0, 58], [.08, 60], [.25, 70], [.5, 86], [1, 108]];   // nửa bề ngang luống đất quanh gốc
 /* Vườn nhiều cây: st.grove = các cây đứng quanh cây chính, trồng so le hình tam giác như vườn cam thật.
    SPOTS: [góc, cách cây chính mấy hàng]. Chỗ phía sau lấp trước, chỗ phía trước lấp sau cùng nên cây chính luôn được nhìn thấy. */
 const SPOTS = [[-60, 1], [-120, 1], [180, 1], [0, 1], [120, 1], [60, 1], [-90, 1.732], [-30, 1.732], [-150, 1.732], [-60, 2], [-120, 2], [0, 2], [180, 2], [30, 1.732], [150, 1.732], [60, 2], [120, 2], [90, 1.732]].map(([a, r]) => [a * Math.PI / 180, r]);
@@ -6213,25 +6210,26 @@ function aimGrove(st, L) {                                  // cả vườn lọ
   const { k, vw, sky, floor } = st, Lm = Math.max(.1, L, ...st.grove.map(q => q.L)), P = at(DIM.P, Lm), bed = at(BED, Lm), tall = at(DIM.H, Lm) + 1.5 * P, far = Math.max(1, ...st.grove.map(q => q.r));
   const R = Math.max(2.5 * P, 2.4 * bed), Z = R * far, D = Z * 3.4, lift = Z * .62, f = D / (D - Z), low = lift * (f - 1) + bed * .42 * f, top = Math.max(tall, tall * f - lift * (f - 1)), room = floor - sky;
   st.s = Math.min(room / (top + low), room * .62 / lift, vw / (2 * (Z * 1.04 + Math.max(P, bed)) * mix(.6, 1, smooth(320, 900, vw))), k * 3);
-  st.gy = floor - low * st.s - Math.max(0, room - (Math.max(top, lift * 1.5) + low) * st.s) * .36; st.ox = st.ox0; st.lift = lift * st.s; st.cam = { R: R * st.s, D: D * st.s };
+  st.gy = floor - low * st.s - Math.max(0, room - (Math.max(top, lift * 1.5) + low) * st.s) * .36; st.ox = st.ox0; st.e = st.s * at(DAT, Lm); st.lift = lift * st.s; st.cam = { R: R * st.s, D: D * st.s };
 }
 function aim(st, L) {
-  if (st.grove && !st.near) return aimGrove(st, L); st.lift = 0;
-  const { k, vw, sky, floor } = st, n = at(NEAR, L), tall = floor - sky, z0 = clamp(Math.min(tall * mix(.66, .5, smooth(200, 600, tall)) / 130, vw * .86 / 150) / k, 1, 4.8), s = st.seed ? Math.min(vw * .8 / 128, tall / 150) : k * zoomAt(z0, L);
-  st.s = s;
-  st.gy = st.seed ? floor - tall * .26 : Math.min(st.gy0, floor - 42 * s - Math.max(0, tall - 230 * s) * .28 * n);
-  st.ox = st.ox0;
+  if (st.seed) L = 0;
+  if (st.grove && !st.near) return aimGrove(st, L);
+  const { k, vw, sky, floor } = st, n = Math.max(0, at(NEAR, L)), tall = floor - sky, s = k * zoomAt(clamp(Math.min(vw * .8 / 128, tall / 150) / k, 1, 6), L);
+  st.s = s; st.e = s * at(DAT, L);
+  st.gy = Math.min(st.gy0, floor - 42 * s - Math.max(0, tall - 230 * s) * .28 * n - tall * .035 * smooth(.25, 1, L));
+  st.ox = st.ox0; st.lift = tall * .15 * smooth(0, .7, n);
   if (st.near) {                                            // lại gần một cây: cây khác lùi ra sau đúng luật xa gần, cây cao nhất cũng không quá nửa khung
     const room = st.gy - sky, high = Math.max(...st.grove.map(q => at(DIM.H, q.L) + 1.5 * at(DIM.P, q.L)), 40) * st.s, D = Math.max(vw * .9, 3 * at(DIM.P, L) * st.s), f = Math.min(.66, mix(.36, .6, smooth(.02, .6, L)) * room / high);
-    st.cam = { D, R: Math.max(D * (1 / f - 1) / .87, 1.6 * at(DIM.P, L) * st.s) }; st.cam.f = D / (D + .87 * st.cam.R); st.lift = mix(58, 84, smooth(.05, .5, L)) * k;
+    st.cam = { D, R: Math.max(D * (1 / f - 1) / .87, 1.6 * at(DIM.P, L) * st.s) }; st.cam.f = D / (D + .87 * st.cam.R); st.lift = Math.max(st.lift, mix(58, 84, smooth(.05, .5, L)) * k);
   }
 }
 /* Vẽ lại nền khi góc nhìn đã đổi hoặc trời đã sang mốc giờ khác. */
 function scene(st) {
   const p = st.shot, A = air(), key = A.key + mood.key + (st.yaw === undefined ? '' : '|' + st.yaw.toFixed(4)) + (st.grove ? st.near + st.grove.map(q => q.sig).join() : '');
-  if (p && p.air === key && Math.abs(p.gy - st.gy) < .4 && Math.abs(p.ox - st.ox) < .4 && Math.abs(p.s / st.s - 1) < .003) return;
+  if (p && p.air === key && Math.abs(p.gy - st.gy) < .4 && Math.abs(p.ox - st.ox) < .4 && Math.abs(p.s / st.s - 1) < .003 && Math.abs(p.e / st.e - 1) < .006) return;
   const b = st.back.getContext('2d'); b.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); b.clearRect(0, 0, st.W, st.H);
-  paintBackdrop(b, st, A); st.shot = { gy: st.gy, ox: st.ox, s: st.s, air: key };
+  paintBackdrop(b, st, A); st.shot = { gy: st.gy, ox: st.ox, s: st.s, e: st.e, air: key };
 }
 /* Phông nền tĩnh, chỉ gồm những thứ lúc nào cũng có: trời, mặt trời hoặc mặt trăng, mảnh đất đã cày. */
 function paintBackdrop(g, st, A) {
@@ -6239,41 +6237,43 @@ function paintBackdrop(g, st, A) {
   let gr = g.createLinearGradient(0, 0, 0, gy); S.sky.forEach((c, i) => gr.addColorStop([0, .55, 1][i], c)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   const far = (sun.day ? mix(400, 620, sun.low) : 330) * k, ga = sun.day ? .95 : .16 + .34 * A.moon;
   gr = g.createRadialGradient(sx, sy, 0, sx, sy, far); gr.addColorStop(0, `rgba(${S.glow},${ga})`); gr.addColorStop(.16, `rgba(${S.glow},${ga * .56})`); gr.addColorStop(1, `rgba(${S.glow},0)`); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  if (sun.day) {                                            // mặt trời: lõi trắng, vành toả dần, sát chân trời thì to và đỏ hơn
-    const r = mix(34, 52, sun.low) * k, warm = smooth(.5, 1, sun.low) * (A.u > .5 ? 1 : .6), rim = mixc(hex('#FFE9A0'), hex('#FF9A3C'), warm), core = mixc(hex('#FFFFFF'), hex('#FFE0A0'), warm);
-    gr = g.createRadialGradient(sx, sy, r * .5, sx, sy, r * 3.4); gr.addColorStop(0, rgb(rim, .75)); gr.addColorStop(.3, rgb(rim, .3)); gr.addColorStop(1, rgb(rim, 0)); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, r * 3.4, 0, TAU); g.fill();
-    gr = g.createRadialGradient(sx, sy - r * .1, 0, sx, sy, r); gr.addColorStop(0, rgb(core)); gr.addColorStop(.72, rgb(mixc(core, rim, .35))); gr.addColorStop(.95, rgb(rim)); gr.addColorStop(1, rgb(rim, .0)); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, r, 0, TAU); g.fill();
+  if (sun.day) {                                            // mặt trời: đĩa tròn gọn, sáng từ trong ra, quanh nó là ba lớp quầng loãng dần; sát chân trời thì to và đỏ hơn
+    const r = mix(34, 52, sun.low) * k, warm = smooth(.5, 1, sun.low) * (A.u > .5 ? 1 : .6), rim = mixc(hex('#FFE58F'), hex('#FF8F45'), warm), body = mixc(hex('#FFF4C2'), hex('#FFC06A'), warm), core = mixc(hex('#FFFFFF'), hex('#FFF1CC'), warm);
+    for (const [q, a, b] of [[5.6, .26, .07], [2.9, .42, .13], [1.7, .55, .2]]) { gr = g.createRadialGradient(sx, sy, r * .9, sx, sy, r * q); gr.addColorStop(0, rgb(mixc(rim, core, .35), a)); gr.addColorStop(.45, rgb(rim, b)); gr.addColorStop(1, rgb(rim, 0)); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, r * q, 0, TAU); g.fill(); }
+    g.save(); g.translate(sx, sy);                          // tia nắng ngắn, đầu tan vào quầng, một dài một ngắn
+    for (let i = 0; i < 14; i++) { const l = r * (i % 2 ? 2.1 : 2.9), w = r * (i % 2 ? .1 : .15), a = i / 14 * TAU + .1; g.save(); g.rotate(a); gr = g.createLinearGradient(r * 1.16, 0, l, 0); gr.addColorStop(0, rgb(core, 0)); gr.addColorStop(.12, rgb(core, .3 * (1 - .75 * warm))); gr.addColorStop(1, rgb(core, 0)); g.fillStyle = gr; g.beginPath(); g.moveTo(r * 1.1, -w * .6); g.lineTo(r * 1.1, w * .6); g.lineTo(l, w * 1.5); g.lineTo(l, -w * 1.5); g.closePath(); g.fill(); g.restore(); }
+    g.restore();
+    gr = g.createRadialGradient(sx - r * .22, sy - r * .28, 0, sx, sy, r); gr.addColorStop(0, rgb(core)); gr.addColorStop(.5, rgb(mixc(core, body, .55))); gr.addColorStop(1, rgb(mixc(body, rim, .5))); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, r, 0, TAU); g.fill();
   } else {                                                  // mặt trăng: quầng sáng hai lớp rồi tới khối cầu
     const r = 42 * k; if (A.moon > .03) for (const [q, a] of [[5.2, .16], [2.1, .3]]) { gr = g.createRadialGradient(sx, sy, r * .8, sx, sy, r * q); gr.addColorStop(0, `rgba(214,228,255,${a * A.moon})`); gr.addColorStop(1, 'rgba(190,210,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, r * q, 0, TAU); g.fill(); }
     g.imageSmoothingQuality = 'high'; g.drawImage(moonArt(A.age), sx - r * 1.06, sy - r * 1.06, r * 2.12, r * 2.12);
   }
   if (A.mist > .02) { gr = g.createLinearGradient(0, gy - 190 * k, 0, gy - 10 * k); gr.addColorStop(0, 'rgba(255,250,244,0)'); gr.addColorStop(.62, `rgba(255,250,244,${.62 * A.mist})`); gr.addColorStop(1, 'rgba(255,250,244,0)'); g.fillStyle = gr; g.fillRect(0, gy - 190 * k, W, 180 * k); }      // sương sớm là là trên mặt đất
   // mặt đất: màu đất ấm, sáng nhất quanh cây rồi sẫm dần ra rìa; mưa thì sẫm lại, hạn thì bạc màu
-  const soak = c => rgb(mixc(mixc(hex(c), hex(S.dark ? '#141626' : '#5E4A42'), .5 * wet), hex(S.dark ? '#5A5148' : '#EBD3A2'), .5 * d));
+  const wetted = c => mixc(mixc(hex(c), hex(S.dark ? '#141626' : '#4E3A32'), .5 * wet), hex(S.dark ? '#5A5148' : '#E2C592'), .5 * d), soak = c => rgb(wetted(c));
   g.beginPath(); g.moveTo(0, H); g.lineTo(0, gy + 22 * k); g.quadraticCurveTo(ox, gy - 44 * k, W, gy + 22 * k); g.lineTo(W, H); g.closePath();
   gr = g.createLinearGradient(0, gy - 20 * k, 0, H); gr.addColorStop(0, soak(S.ground[0])); gr.addColorStop(1, soak(S.ground[1])); g.fillStyle = gr; g.fill();
   g.save(); g.clip();
   g.save(); g.translate(ox, base + 16 * k); g.scale(1, .3); gr = g.createRadialGradient(0, 0, 0, 0, 0, 380 * k); gr.addColorStop(0, `rgba(${S.lit},${S.dark ? .26 : .5 * (1 - .8 * wet)})`); gr.addColorStop(.5, `rgba(${S.lit},${S.dark ? .1 : .2 * (1 - .8 * wet)})`); gr.addColorStop(1, `rgba(${S.lit},0)`); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 380 * k, 0, TAU); g.fill(); g.restore();
   furrows(g, st, A, gy);
-  { const q = Math.max(.42, Math.min(1.15, k * 1.1)); g.save(); g.globalAlpha = S.dark ? .22 : .5; g.translate(0, gy - 20 * k); g.scale(q, q); g.fillStyle = g.createPattern(grainArt(), 'repeat'); g.fillRect(0, 0, W / q, (H - gy + 20 * k) / q); g.restore(); }
+  { const q = clamp(st.e * 1.1, .42, 1.3); g.save(); g.globalAlpha = (S.dark ? .22 : .5) * mix(1, .45, smooth(.7, 2, st.e)); g.translate(0, gy - 20 * k); g.scale(q, q); g.fillStyle = g.createPattern(grainArt(), 'repeat'); g.fillRect(0, 0, W / q, (H - gy + 20 * k) / q); g.restore(); }
   const R = rng(42), bed = at(BED, st.L || 0) * s;
-  const wideR = st.grove ? st.cam.D * .7 : Math.max(W * .62, (H - gy) / .27);
-  for (let i = 0; i < 220; i++) { const r = Math.sqrt(R()) * wideR, a = R() * TAU - yaw, [x, y, f] = onGround(st, a, r, 9 * s), v = clamp((y - gy) / (H - gy)), q = mix(.6, 2.6, R() * R()) * Math.max(s, .5) * mix(.6, 1.4, v) * f; if (y < gy - 12 * k || y > H + 4 || x < -4 || x > W + 4) continue; g.beginPath(); g.ellipse(x, y, q * 1.5, q * .8, 0, 0, TAU); g.fillStyle = i % 3 ? 'rgba(74,46,34,.13)' : 'rgba(255,246,224,.2)'; g.fill(); }      // sạn đất lấm tấm
+  clods(g, st, A, gy, [wetted(S.ground[0]), wetted(S.ground[1])], bed);
   if (d > .05) cracks(g, st, d, S.dark);
   g.restore();
   verge(g, st, A, gy);
   if (A.beam > .02) {                                       // nắng xiên lúc sớm và lúc chiều
     g.save(); g.globalCompositeOperation = 'screen';
     for (let i = 0; i < 7; i++) {
-      const a = Math.atan2(gy + 60 * k - sy, ox - sx) + (i - 3) * .17 + (i % 2) * .05, w = mix(.018, .05, (i * 37 % 10) / 10), l = Math.max(W, H) * 1.3, b = g.createRadialGradient(sx, sy, 20 * k, sx, sy, l);
-      b.addColorStop(0, `rgba(${S.glow},${.26 * A.beam})`); b.addColorStop(1, `rgba(${S.glow},0)`); g.fillStyle = b;
-      g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a - w) * l, sy + Math.sin(a - w) * l); g.lineTo(sx + Math.cos(a + w) * l, sy + Math.sin(a + w) * l); g.closePath(); g.fill();
+      const a = Math.atan2(gy + 60 * k - sy, ox - sx) + (i - 3) * .17 + (i % 2) * .05, w0 = mix(.024, .06, (i * 37 % 10) / 10), l = Math.max(W, H) * 1.3, b = g.createRadialGradient(sx, sy, 60 * k, sx, sy, l);
+      b.addColorStop(0, `rgba(${S.glow},0)`); b.addColorStop(.08, `rgba(${S.glow},${.075 * A.beam})`); b.addColorStop(1, `rgba(${S.glow},0)`); g.fillStyle = b;
+      for (const w of [w0, w0 * .72, w0 * .44, w0 * .2]) { g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a - w) * l, sy + Math.sin(a - w) * l); g.lineTo(sx + Math.cos(a + w) * l, sy + Math.sin(a + w) * l); g.closePath(); g.fill(); }
     }
     g.restore();
   }
-  if (st.grove) { spread(st); st.grove.forEach(q => { if (q.z < 0 && q.vis > .5) soil(g, q.x, q.y + 7 * s * q.f, at(BED, q.L) * s * q.f, s * q.f, A, yaw + q.turn); }); }
-  soil(g, ox, base + 7 * s, bed, s, A, yaw);
-  if (st.grove) st.grove.forEach(q => { if (q.z >= 0 && q.vis > .5) soil(g, q.x, q.y + 7 * s * q.f, at(BED, q.L) * s * q.f, s * q.f, A, yaw + q.turn); });
+  if (st.grove) { spread(st); st.grove.forEach(q => { if (q.z < 0 && q.vis > .5) soil(g, q.x, q.y + 7 * s * q.f, at(BED, q.L) * s * q.f, s * q.f * at(DAT, q.L), A, yaw + q.turn); }); }
+  soil(g, ox, base + 7 * s, bed, st.e, A, yaw);
+  if (st.grove) st.grove.forEach(q => { if (q.z >= 0 && q.vis > .5) soil(g, q.x, q.y + 7 * s * q.f, at(BED, q.L) * s * q.f, s * q.f * at(DAT, q.L), A, yaw + q.turn); });
   for (const q of pools(st)) puddle(g, q, A);
 }
 /* Một điểm trên mặt đất, cách gốc cây chính r (px) về hướng a, nằm ở đâu trong khung và to nhỏ ra sao. Vườn nhiều cây thì có gần có xa. */
@@ -6322,7 +6322,7 @@ function mudPath(list, to, span, size, ok, far) {
   return path;
 }
 function cracks(g, st, d, dark) {                           // đất ngoài luống nứt nẻ khi hạn: khe tối, mép khe phía trước bắt nắng, mảng đậm mảng nhạt
-  const { ox, s, k, W, H } = st, gy = st.gy - (st.lift || 0), yaw = st.yaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw), D = st.grove ? st.cam.D : 0, size = st.grove ? st.cam.R * .17 : clamp(56 * s, 14, Math.max(44, W * .068)), span = st.grove ? D * .95 : Math.max(W * .56, (H - gy) / .27);
+  const { ox, s, k, W, H } = st, gy = st.gy - (st.lift || 0), yaw = st.yaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw), D = st.grove ? st.cam.D : 0, size = st.grove ? st.cam.R * .17 : clamp(56 * st.e, 14, Math.max(44, W * .068)), span = st.grove ? D * .95 : Math.max(W * .56, (H - gy) / .27);
   const to = (u, v, any) => { const X = u * cs + v * sn, z = v * cs - u * sn; if (D && z > D * .72) return any ? [ox + X * 3.4, H * 2] : null; const f = D ? D / (D - z) : 1, x = ox + X * f, y = D ? st.gy + 9 * s + st.lift * (f - 1) : st.gy + 9 * s + z * .27; return any || x > -size * f && x < W + size * f && y > gy + 14 * k && y < H + size * f * .4 ? [x, y, f] : null; }, far = D && ((u, v, r) => { const X = u * cs + v * sn, z = v * cs - u * sn; return z - r < D * .72 && z + r > -D * .9 && Math.abs(X) - r < (Math.max(ox, W - ox) + 40) * (D - z + r) / D; });
   const { cuts, slabs } = mudNet(), ink = (c, a) => { const q = g.createLinearGradient(0, gy - 4 * k, 0, H); q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(.1, `rgba(${c},${a * .3})`); q.addColorStop(.4, `rgba(${c},${a * .85})`); q.addColorStop(1, `rgba(${c},${a})`); return q; };
   g.fillStyle = ink(dark ? '4,4,12' : '92,58,30', .13 * d); g.fill(mudPath(slabs, to, span, size, (c, f) => c.tone < .3 && f > .72, far)); g.fillStyle = ink(dark ? '150,160,196' : '255,240,206', (dark ? .05 : .2) * d); g.fill(mudPath(slabs, to, span, size, (c, f) => c.tone > .66 && f > .72, far));
@@ -6333,33 +6333,57 @@ function cracks(g, st, d, dark) {                           // đất ngoài lu�
 function furrows(g, st, A, gy) {
   const { W, H, ox, k, s } = st, S = A.S, base = st.gy, grove = !!st.grove, { wet, d } = mood, flood = mood.flood, yaw = st.yaw || 0;
   const fade = (c, a) => { const q = g.createLinearGradient(0, gy - 12 * k, 0, H); q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(.1, `rgba(${c},${a * .16})`); q.addColorStop(.28, `rgba(${c},${a * .62})`); q.addColorStop(.6, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},${a})`); return q; };
-  const pit = fade(S.dark ? '6,6,16' : '58,30,16', S.dark ? .1 : .056 * (1 - .7 * d) + .026 * wet), top = fade(S.lit, (S.dark ? .026 : .04) * (1 - .6 * wet) * (1 - .8 * d)), pool = flood > .05 && fade(S.dark ? '120,146,190' : '196,208,214', .085 * flood);
-  const gap = grove ? st.cam.R * .19 : clamp(46 * s, 40 * k, 110 * k), D = grove ? st.cam.D : 0, sin = Math.sin(yaw), cos = Math.cos(yaw), far = grove ? st.cam.R * 60 : 0;
+  const pit = fade(S.dark ? '6,6,16' : '52,24,12', S.dark ? .15 : .115 * (1 - .7 * d) + .04 * wet), top = fade(S.lit, (S.dark ? .035 : .075) * (1 - .6 * wet) * (1 - .8 * d)), pool = flood > .05 && fade(S.dark ? '120,146,190' : '196,208,214', .085 * flood);
+  const gap = grove ? st.cam.R * .19 : clamp(46 * st.e, 26 * k, 130 * k), D = grove ? st.cam.D : 0, sin = Math.sin(yaw), cos = Math.cos(yaw), far = grove ? st.cam.R * 60 : 0;
   const seg = u => {                                        // một đường luống → hai đầu trên màn hình
-    if (!grove) { const f = y => 1 + (y - base) / (84 * k), a = gy - 14 * k; return [ox + u * f(a), a, ox + u * f(H), H]; }
+    if (!grove) { const f = y => 1 + (y - base) / V, a = y0; return [ox + u * f(a), a, ox + u * f(H), H]; }
     const P = v => { const X = u * cos + v * sin, z = u * sin - v * cos, f = D / (D - z); return [ox + X * f, base + 9 * s + st.lift * (f - 1)]; };
     let a = -far, b = far; const lim = D * .72, z0 = u * sin; if (Math.abs(cos) > 1e-4) { const v = (z0 - lim) / cos; if (cos > 0) a = Math.max(a, v); else b = Math.min(b, v); } else if (z0 > lim) return null; if (a >= b) return null; return [...P(a), ...P(b)];
   };
-  const band = (u, w) => { const p = seg(u - w / 2), q = seg(u + w / 2); if (!p || !q) return; g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.lineTo(q[2], q[3]); g.lineTo(q[0], q[1]); g.closePath(); };
+  const y0 = gy - 14 * k, V = 84 * k + (st.lift || 0) * 1.12, ys = grove ? null : Array.from({ length: 15 }, (_, j) => y0 + (H - y0) * Math.pow(j / 14, 1.6)), wob = (i, j) => { const q = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return (q - Math.floor(q) - .5) * gap * .17; };
+  const band = (u, w, i) => { if (!grove) { ys.forEach((y, j) => { const x = ox + (u - w / 2 + wob(i * 2, j)) * (1 + (y - base) / V); j ? g.lineTo(x, y) : g.moveTo(x, y); }); for (let j = 14; j >= 0; j--) g.lineTo(ox + (u + w / 2 + wob(i * 2 + 1, j)) * (1 + (ys[j] - base) / V), ys[j]); g.closePath(); return; }
+    const p = seg(u - w / 2), q = seg(u + w / 2); if (!p || !q) return; g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.lineTo(q[2], q[3]); g.lineTo(q[0], q[1]); g.closePath(); };
   const n = grove ? 34 : Math.min(26, Math.ceil(W * .62 / gap)), side = light(st, A).x < ox ? -1 : 1;
-  for (const [ink, l, off] of [[pit, [.62, .52, .42, .32, .22, .12], 0], [top, [.44, .34, .25, .16, .08], side * .36], [pool, [.26, .19, .12, .06], 0]]) if (ink) for (const w of l) { g.beginPath(); for (let i = -n; i <= n; i++) band((i + .5 + off) * gap, w * gap); g.fillStyle = ink; g.fill(); }
+  for (const [ink, l, off] of [[pit, [.62, .44, .24], 0], [top, [.46, .28, .12], side * .4], [pool, [.26, .19, .12, .06], 0]]) if (ink) for (const w of l) { g.beginPath(); for (let i = -n; i <= n; i++) band((i + .5 + off) * gap, w * gap, i + (off ? 99 : 0)); g.fillStyle = ink; g.fill(); }
 }
 /* Hạt đất: lốm đốm sáng tối thật mịn phủ lên mặt luống, để đất nhám chứ không bóng. */
+/* Cục đất cày: bóng đổ, thân, mặt trên bắt nắng. c = [tối, vừa, sáng]; bé quá thì chỉ còn một chấm hai màu. */
+function clod(g, x, y, r, c, side, R) {
+  if (r < 1.5) { g.fillStyle = c[0]; g.beginPath(); g.ellipse(x, y + r * .3, r * 1.3, r * .8, 0, 0, TAU); g.fill(); g.fillStyle = c[2]; g.beginPath(); g.ellipse(x + side * r * .2, y - r * .2, r * .9, r * .5, 0, 0, TAU); g.fill(); return; }
+  const n = 7, a0 = R() * TAU, p = Array.from({ length: n }, (_, i) => { const a = a0 + i / n * TAU, q = r * mix(.76, 1.14, R()); return [Math.cos(a) * q * 1.28, Math.sin(a) * q * .74]; });
+  const part = (dx, dy, f, ink) => { g.beginPath(); for (let i = 0; i <= n; i++) { const [a, b] = p[i % n], [u, v] = p[(i + 1) % n], X = x + dx + (a + u) / 2 * f, Y = y + dy + (b + v) / 2 * f; i ? g.quadraticCurveTo(x + dx + a * f, y + dy + b * f, X, Y) : g.moveTo(X, Y); } g.closePath(); g.fillStyle = ink; g.fill(); };
+  g.fillStyle = 'rgba(38,20,12,.3)'; g.beginPath(); g.ellipse(x - side * r * .3, y + r * .46, r * 1.42, r * .5, 0, 0, TAU); g.fill();
+  part(0, 0, 1, c[0]); part(side * r * .09, -r * .13, .84, c[1]); part(side * r * .24, -r * .3, .46, c[2]);
+}
+const sunSide = A => (A.alt > -5 ? A.u : A.night) < .5 ? -1 : 1;
+/* Đất cục rải trên sống luống: gần thì to, xa thì nhỏ dần rồi mất. */
+function clods(g, st, A, gy, [far, nigh], bed) {
+  const { W, H, k, ox, s } = st, S = A.S, R = rng(42), side = sunSide(A), grove = !!st.grove, base = st.gy, yaw = st.yaw || 0, V = 84 * k + (st.lift || 0) * 1.12, gap = clamp(46 * st.e, 26 * k, 130 * k), wideR = grove ? st.cam.D * .7 : 0, inks = [0, 1, 2, 3].map(i => { const c = mixc(far, nigh, i / 3); return [mixc(c, hex(S.dark ? '#0C0D18' : '#2E170E'), .4), mixc(c, S.lit.split(',').map(Number), S.dark ? .06 : .1), mixc(c, S.lit.split(',').map(Number), S.dark ? .16 : .42)].map(q => rgb(q)); }), out = [];
+  for (let i = 0; i < 150; i++) {
+    const a = R(), b = R(), q = mix(1.1, 5.6, Math.pow(R(), 2.6)); let x, y, f;
+    if (grove) { [x, y, f] = onGround(st, a * TAU - yaw, Math.sqrt(b) * wideR, 9 * s); }
+    else { y = gy + (H - gy) * Math.pow(b, .8); f = 1 + (y - base) / V; const n = Math.ceil(W / 2 / (gap * Math.max(f, .3))) + 1, u = Math.round((a * 2 - 1) * n) + (R() - .5) * .62; x = ox + u * gap * f; }
+    const v = clamp((y - gy) / (H - gy)), r = q * st.e * mix(.55, 1.3, v) * (grove ? f * 1.8 : 1); if (r < .55 || y < gy + 6 * k || y > H + 6 || x < -6 || x > W + 6 || Math.hypot((x - ox) / bed, (y - base - 7 * s) / (bed * .27)) < 1.16) continue;
+    out.push([x, y, r, inks[Math.min(3, v * 4 | 0)]]);
+  }
+  out.sort((p, q) => p[1] - q[1]).forEach(([x, y, r, c]) => clod(g, x, y, r, c, side, R));
+}
 function grainArt() {
   if (art.grain) return art.grain; const w = 256, h = 256, N = noise(17, 86), M = noise(29, 32);
   return art.grain = pixels(w, h, d => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = (y * w + x) * 4, v = N(x / 2.977, y / 1.6, 2) - .5 + (M(x / 8, y / 4.2, 2) - .5) * .7, a = Math.max(0, Math.abs(v) - .05) * 1.5, c = v > 0; d[j] = c ? 255 : 38; d[j + 1] = c ? 226 : 18; d[j + 2] = c ? 184 : 8; d[j + 3] = 255 * Math.min(.55, a * (c ? .55 : 1)); } });
 }
 /* Mép đất phía xa: một viền cỏ ngắn, mịn, cho mảnh đất có đường biên. Cỏ dại thì cao, vàng xanh và mọc quanh gốc nên không lẫn. */
 function verge(g, st, A, gy) {
-  const { W, ox, k } = st, S = A.S, { wet, d } = mood, R = rng(77), amb = hex(S.ground[0]), z = k * (st.grove && !st.near ? .8 : 1), edge = x => { const u = x / W; return (1 - u) * (1 - u) * (gy + 22 * k) + 2 * u * (1 - u) * (gy - 44 * k) + u * u * (gy + 22 * k); };
+  const { W, ox, k } = st, S = A.S, { wet, d } = mood, R = rng(77), amb = hex(S.ground[0]), z = st.grove && !st.near ? k * .8 : Math.max(st.e, k * .62), edge = x => { const u = x / W; return (1 - u) * (1 - u) * (gy + 22 * k) + 2 * u * (1 - u) * (gy - 44 * k) + u * u * (gy + 22 * k); };
   const col = (c, q = .16) => mixc(mixc(mixc(hex(c), amb, q), hex('#D8BC74'), .8 * d), hex(S.dark ? '#141C2C' : '#3E5546'), S.dark ? .66 : .34 * wet);
   g.save(); g.lineCap = 'round';
+  for (const [o, a] of [[9, .1], [5, .16]]) { g.beginPath(); g.moveTo(-4, edge(0)); for (let x = -4; x <= W + 8; x += 8) g.lineTo(x, edge(x)); for (let x = W + 8; x >= -8; x -= 10) g.lineTo(x, edge(x) + (7 + o * .9 + 3 * Math.sin((x - ox) / (31 * z) + 2) + 1.6 * Math.sin((x - ox) / (11 * z))) * z); g.closePath(); g.fillStyle = `rgba(48,26,14,${a})`; g.fill(); }      // bóng cỏ ngả xuống đất
   g.beginPath(); g.moveTo(-4, edge(0) + 9 * z); for (let x = -4; x <= W + 8; x += 8) g.lineTo(x, edge(x) - (2.4 + 1.6 * Math.sin((x - ox) / (23 * z)) + Math.sin((x - ox) / (9 * z))) * z); for (let x = W + 8; x >= -8; x -= 10) g.lineTo(x, edge(x) + (7 + 3 * Math.sin((x - ox) / (31 * z) + 2) + 1.6 * Math.sin((x - ox) / (11 * z))) * z); g.closePath();
-  const gr = g.createLinearGradient(0, gy - 14 * k, 0, gy + 30 * k); gr.addColorStop(0, rgb(col('#9CC463'))); gr.addColorStop(1, rgb(col('#6D9A48'))); g.fillStyle = gr; g.fill();
+  const gr = g.createLinearGradient(0, gy - 14 * z, 0, gy + 30 * z); gr.addColorStop(0, rgb(col('#9CC463'))); gr.addColorStop(1, rgb(col('#6D9A48'))); g.fillStyle = gr; g.fill();
   for (let q = 0; q < 3; q++) {
-    g.beginPath(); g.lineWidth = Math.max(.7, 1.5 * z); g.strokeStyle = rgb(col(['#5F8E40', '#86B552', '#B4D67A'][q], .1));
-    for (let x = R() * 5 * z; x < W; x += mix(3.4, 7.6, R()) * z) { const y = edge(x) + mix(q ? -1 : 6, q ? 7 : 10, R()) * z, h = mix(5, 10.5, R()) * z, lean = (R() - .5) * 5 * z; g.moveTo(x, y); g.quadraticCurveTo(x + lean * .2, y - h * .6, x + lean, y - h); }
-    g.stroke();
+    const tint = rgb(col(['#5F8E40', '#86B552', '#B4D67A'][q], .1)), big = z > 1.1, w = 1.15 * z; g.beginPath(); g.lineWidth = Math.max(.7, 1.5 * z); g.strokeStyle = g.fillStyle = tint;      // big: soi gần thì mỗi ngọn cỏ là một lá thon
+    for (let x = R() * 5 * z; x < W; x += mix(3.4, 7.6, R()) * z) { const y = edge(x) + mix(q ? -1 : 6, q ? 7 : 10, R()) * z, h = mix(5, big ? 14 : 10.5, R()) * z, lean = (R() - .5) * (big ? 9 : 5) * z; if (big) { g.moveTo(x - w, y); g.quadraticCurveTo(x - w + lean * .2, y - h * .6, x + lean, y - h); g.quadraticCurveTo(x + w + lean * .3, y - h * .5, x + w, y); } else { g.moveTo(x, y); g.quadraticCurveTo(x + lean * .2, y - h * .6, x + lean, y - h); } }
+    big ? g.fill() : g.stroke();
   }
   g.restore();
 }
@@ -6379,7 +6403,7 @@ function pools(st) {
   }
   const bed = at(BED, st.L || 0) * s, y0 = st.gy + 12 * k, low = H - y0, wide = Math.min(W * .5, Math.max(bed * 1.9, 250 * k));
   POOLS.forEach(([a, b, q], i) => {
-    const y = y0 + low * .86 * b * mix(.8, 1, f), r = Math.min(W * .15, 74 * k * q * (1 + .55 * b)) * mix(.45, 1, f); let x = ox + a * wide;
+    const y = y0 + low * .86 * b * mix(.8, 1, f), r = Math.min(W * .17, 74 * clamp(st.e * 1.2, k * .72, k * 1.6) * q * (1 + .55 * b)) * mix(.45, 1, f); let x = ox + a * wide;
     const rx = bed * 1.14 + r, ry = bed * .29 + r * .27, v = (y - st.gy - 7 * s) / ry; if (Math.abs(v) < 1) { const m = rx * Math.sqrt(1 - v * v); if (Math.abs(x - ox) < m) x = ox + Math.sign(a) * m; }
     if (y + r * .3 < H - 2 && x > -r * .5 && x < W + r * .5 && out.every(p => Math.hypot(p.x - x, (p.y - y) / .3) > (p.r + r) * 1.3)) out.push({ x, y, r, a: f, i });
   });
@@ -6401,12 +6425,15 @@ function puddle(g, q, A) {
 /* Luống đất quanh gốc: đất nâu tơi, bìa lẫn vào cỏ. */
 const SOIL = ['#4A2E22', '#6E4631', '#8F6243', '#B58659'];
 function soil(g, x, y, w, s, A, yaw = 0) {
-  const R = rng(19), wetIn = Math.max(mood.wet, mood.moist * .75), dim = A.S.dark ? .5 : 0, amb = hex(A.S.ground[1]), c = i => rgb(mixc(mixc(hex(SOIL[i]), amb, dim + .04), hex(A.S.dark ? '#100D18' : '#2C1A14'), .42 * wetIn));      // có nước thì đất sẫm lại
+  const R = rng(19), wetIn = Math.max(mood.wet, mood.moist * .75), dim = A.S.dark ? .5 : 0, amb = hex(A.S.ground[1]), K = [0, 1, 2, 3].map(i => rgb(mixc(mixc(hex(SOIL[i]), amb, dim + .04), hex(A.S.dark ? '#100D18' : '#2C1A14'), .42 * wetIn))), side = sunSide(A);      // có nước thì đất sẫm lại
+  const rim = (f, dy = 0) => { g.beginPath(); for (let i = 0; i <= 56; i++) { const a = i / 56 * TAU, b = a + yaw, q = w * f * (1 + .055 * Math.sin(b * 3 + 1.1) + .04 * Math.sin(b * 5 + .4) + .03 * Math.sin(b * 11 + 2)); g.lineTo(Math.cos(a) * q, Math.sin(a) * q * .27 + dy); } g.closePath(); };
   g.save(); g.translate(x, y);
-  for (let i = 0; i < 26; i++) { const a = i / 26 * TAU - yaw, r = mix(.86, 1.08, R()); g.beginPath(); g.ellipse(Math.cos(a) * w * r, Math.sin(a) * w * .25 * r, w * .13, w * .05, 0, 0, TAU); g.fillStyle = c(1); g.fill(); }
-  const gr = g.createRadialGradient(-w * .1, -w * .06, 0, 0, 0, w); gr.addColorStop(0, c(2)); gr.addColorStop(.7, c(1)); gr.addColorStop(1, c(0));
-  g.save(); g.scale(1, .27); g.beginPath(); g.arc(0, 0, w, 0, TAU); g.restore(); g.fillStyle = gr; g.fill();
-  for (let i = 0; i < 46; i++) { const a = R() * TAU - yaw, r = Math.sqrt(R()) * .95, q = mix(1.4, 4.2, R() * R()) * s * Math.min(1, w / (90 * s)); g.beginPath(); g.ellipse(Math.cos(a) * w * r, Math.sin(a) * w * .25 * r, q, q * .62, 0, 0, TAU); g.fillStyle = c(i % 5 ? i % 3 ? 0 : 3 : 2); g.globalAlpha = .75; g.fill(); }
+  rim(1.14, w * .035); g.fillStyle = 'rgba(44,22,12,.16)'; g.fill(); rim(1.07, w * .03); g.fillStyle = 'rgba(44,22,12,.24)'; g.fill();
+  let gr = g.createLinearGradient(side * w, -w * .1, -side * w, w * .14); gr.addColorStop(0, K[2]); gr.addColorStop(.55, K[1]); gr.addColorStop(1, K[1]); rim(1); g.fillStyle = gr; g.fill();      // bờ đất đắp quanh gốc
+  gr = g.createRadialGradient(0, w * .02, 0, 0, 0, w * .86); gr.addColorStop(0, K[1]); gr.addColorStop(.62, K[0]); gr.addColorStop(1, K[0]); rim(.84, -w * .006); g.fillStyle = gr; g.fill(); rim(.7, w * .03); g.fillStyle = K[1]; g.globalAlpha = .5; g.fill(); g.globalAlpha = 1;      // lòng bồn trũng xuống, sẫm hơn
+  const crumbs = [], put = (n, r0, r1, lo, hi) => { for (let i = 0; i < n; i++) { const a = R() * TAU - yaw, r = w * mix(r0, r1, R()), q = mix(lo, hi, Math.pow(R(), 2.2)), t = R() < .5 ? 1 : 0; crumbs.push([Math.cos(a) * r, Math.sin(a) * r * .27, q, [K[t], K[t + 1], K[t + 2]]]); } };
+  put(30, .86, 1.04, w * .022, w * .098); put(24, .1, .8, 1.1 * s, 3.4 * s); put(14, 1.1, 1.5, 1 * s, 3 * s);
+  crumbs.sort((p, q) => p[1] - q[1]).forEach(([X, Y, q, c]) => q > .5 && clod(g, X, Y, q, c, side, R));
   g.globalAlpha = 1;
   const { dry, w: wilt } = mood, Q = rng(31);
   if (dry > .05) {                                          // đất khô: bạc màu rồi nứt nẻ
@@ -6429,7 +6456,7 @@ function seedling(g, x, y, s, t, A, u = -1, sow = 0, kind = 'valencia') {
   const dark = A.S.dark, sown = u >= 0, crack = smooth(.06, .62, u), tip = smooth(.6, 1, u), gone = smooth(1, 4.5, u);
   g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = 1 - gone;
   const glow = sown ? .25 + .5 * crack : .55 + .45 * Math.sin(t * 1.7), Q = KINDS[kind], far = 46 + (sown ? 9 * Q.tier : 0), h = g.createRadialGradient(0, -4, 0, 0, -4, far); h.addColorStop(0, `rgba(${Q.seed},${(.5 + (sown ? .1 * Q.tier : 0)) * glow + .1})`); h.addColorStop(1, `rgba(${Q.seed},0)`); if (!gone) { g.fillStyle = h; g.fillRect(-far, -4 - far, far * 2, far * 2); }
-  g.beginPath(); g.ellipse(0, 6, 19, 6.4, 0, 0, TAU); g.fillStyle = dark ? 'rgba(10,8,14,.7)' : 'rgba(48,26,16,.72)'; g.fill();
+  g.beginPath(); g.ellipse(0, 6.4, 17, 5.4, 0, 0, TAU); g.fillStyle = dark ? 'rgba(10,8,14,.6)' : 'rgba(48,26,16,.55)'; g.fill();
   if (crack > .3) {                                         // rễ trắng cắm xuống
     const l = smooth(.3, .8, u) * 9; g.lineCap = 'round'; g.lineWidth = 2.1; g.strokeStyle = dark ? '#CFC8B0' : '#FBF6E2'; g.beginPath(); g.moveTo(9, 0); g.quadraticCurveTo(13 + l * .4, 1 + l * .2, 12 + l * .3, 2 + l * .8); g.stroke();
   }
@@ -6450,7 +6477,7 @@ function seedling(g, x, y, s, t, A, u = -1, sow = 0, kind = 'valencia') {
     const h = 11.5 * cover, q = g.createLinearGradient(0, 9 - h, 0, 13); q.addColorStop(0, rgb(mixc(hex(SOIL[2]), hex(A.S.ground[1]), dark ? .55 : .06))); q.addColorStop(1, rgb(mixc(hex(SOIL[1]), hex(A.S.ground[1]), dark ? .6 : .04)));
     g.beginPath(); g.moveTo(-21, 9); g.bezierCurveTo(-14, 8.4 - h * .7, -9, 9 - h * 1.1, -2, 9.4 - h); g.bezierCurveTo(6, 9 - h * .82, 13, 8.8 - h * .72, 20, 9); g.quadraticCurveTo(0, 17, -21, 9); g.closePath(); g.fillStyle = q; g.fill();
   }
-  if (sown || cover > .5) for (const [a, b, q, c] of [[-13, 6, 5.4, 1], [12, 6.4, 5, 1], [-5.5, 7.4, 5.8, 2], [4, 7.8, 5.2, 1], [-9, 3.4, 3, 2], [15, 3.8, 2.6, 2]]) { g.beginPath(); g.ellipse(a + Math.sign(a) * 2.6 * crack, b, q, q * .62, 0, 0, TAU); g.fillStyle = rgb(mixc(hex(SOIL[c]), hex(A.S.ground[1]), dark ? .55 : .06)); g.fill(); }      // đất vụn vun quanh hạt
+  if (sown || cover > .5) { const side = sunSide(A), Z = rng(61), o = i => rgb(mixc(hex(SOIL[i]), hex(A.S.ground[1]), dark ? .55 : .06)); for (const [a, b, q, c] of [[-10, 3.6, 2.4, 1], [15, 4, 2.2, 1], [-15.5, 6.6, 3.2, 0], [13.5, 6.8, 3.6, 0], [-6, 8, 3.4, 1], [4.5, 8.6, 3, 0], [-11, 10.4, 2.2, 1], [10, 11, 1.8, 1], [-1, 11.6, 1.6, 1], [19.5, 9.4, 1.5, 0]]) clod(g, a + Math.sign(a) * 2.6 * crack, b, q, [o(c), o(c + 1), o(c + 2)], side, Z); }      // đất vụn vun quanh hạt
   g.restore();
 }
 /* Sao lấp lánh và thỉnh thoảng một vệt sao băng. st.live = đang chuyển động (không phải hình tĩnh, không giảm chuyển động). */
@@ -6568,10 +6595,10 @@ function sketch(st, own) {
   for (const q of st.grove) { if (q.vis <= .01) continue; q.want = st.near ? st.s * Math.min(1, q.f) * 1.15 : st.s * 1.15; const d = Math.abs(yaw - q.at), big = !q.cv || Math.abs(q.S / q.want - 1) > (st.near ? .3 : .12) || q.D !== st.dpr; q.need = big ? 99 : (q.sig !== q.was || look !== q.look ? 1 : 0) + (d > .07 || d > 1e-3 && !st.spin && !st.turn ? d : 0); if (q.need) due.push(q); }
   due.sort((p, q) => q.need - p.need); const n = still ? due.length : Math.min(due.length, Math.max(2, due.filter(q => !q.cv).length));
   for (const q of due.slice(0, n)) {
-    const { L, want: S } = q, P = at(DIM.P, L), bed = at(BED, L), D = st.dpr, rong = KINDS[q.tree.kind]?.tier > 3 ? 46 : 0, hw = Math.max(P * 1.22 * Math.max(1, q.tree.wide || 1) + rong, bed * (q.haul ? 1.85 : 1.62)) + 14 + (q.haul ? 34 : 0), young = L < .03, up = Math.max(at(DIM.H, L) + P * 1.66 * Math.max(1, q.tree.tall || 1) + 34 + rong, young ? 118 : 0), W = Math.ceil(2 * hw * S), H = Math.ceil((up + (young ? 96 : bed * .5 + 26)) * S), w = Math.ceil(W * D), h = Math.ceil(H * D);
+    const { L, want: S } = q, P = at(DIM.P, L), bed = at(BED, L), D = st.dpr, rong = KINDS[q.tree.kind]?.tier > 3 ? 46 : 0, hw = Math.max(P * 1.22 * Math.max(1, q.tree.wide || 1) + rong, bed * 1.62) + 14, young = L < .03, up = Math.max(at(DIM.H, L) + P * 1.66 * Math.max(1, q.tree.tall || 1) + 34 + rong, young ? 118 : 0), W = Math.ceil(2 * hw * S), H = Math.ceil((up + (young ? 96 : bed * .5 + 26)) * S), w = Math.ceil(W * D), h = Math.ceil(H * D);
     q.cv ||= canvas(1, 1); if (q.cv.width !== w || q.cv.height !== h) { q.cv.width = w; q.cv.height = h; } if (!sheet || sheet.width < w || sheet.height < h) sheet = canvas(Math.max(w, sheet?.width || 0), Math.max(h, sheet?.height || 0));
     const g = q.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(D, 0, 0, D, 0, 0);
-    q.sub = { W, H, dpr: D, ox: W / 2, gy: up * S, k: S, s: S, L, t: q.turn, wind: 0, touch: null, squash: 1, yaw: yaw + q.turn, tree: q.tree, seats: q.seats, bugs: q.bugs, flora: q.flora, haul: q.haul, still: true, layer: sheet, far: st.near ? clamp((1 - q.f) * .62, .1, .42) : clamp((1 - q.f) * 1.1, 0, .3) };
+    q.sub = { W, H, dpr: D, ox: W / 2, gy: up * S, k: S, s: S, e: S * at(DAT, L), L, t: q.turn, wind: 0, touch: null, squash: 1, yaw: yaw + q.turn, tree: q.tree, seats: q.seats, bugs: q.bugs, flora: q.flora, still: true, layer: sheet, far: st.near ? clamp((1 - q.f) * .62, .1, .42) : clamp((1 - q.f) * 1.1, 0, .3) };
     const b = stand(g, q.sub, own, true); q.lush = b.lush; q.creep = b.creep; q.T = b.T; q.at = yaw; q.S = S; q.D = D; q.was = q.sig; q.look = look;
   }
   return due.length - n;
@@ -6596,13 +6623,13 @@ function sign(g, st, q, x, y, f, lit, A) {
   g.fillStyle = dark ? '#2A1B12' : '#4A2E1C'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.tag, 0, -h / 2 - 12.4 * z); g.restore();
 }
 const SIGN_FONT = getComputedStyle(document.documentElement).getPropertyValue('--font-body') || 'system-ui, sans-serif';
-/* Trồng các cây quanh cây chính. list: [{id, no: dáng cây, kind: giống, krs, L, bugs, flora, haul, tag: chữ trên biển, at: [góc, cách mấy hàng]}]. near: đang lại gần cây chính. */
+/* Trồng các cây quanh cây chính. list: [{id, no: dáng cây, kind: giống, krs, L, bugs, flora, tag: chữ trên biển, at: [góc, cách mấy hàng]}]. near: đang lại gần cây chính. */
 function plant(st, list, near) {
   st.near = near ? 1 : 0; if (!list || !list.length) { st.grove = null; st.near = 0; return; }
   const old = new Map((st.grove || []).map(q => [q.id, q]));
   st.grove = list.slice(0, SPOTS.length).map((o, i) => {
-    const sig = [o.no, o.kind, o.L, o.bugs, o.flora, o.haul, ...o.krs.map(f => f.id + f.v)].join(), q = old.get(o.id) || { id: o.id, lit: 0, shake: 0, at: 0 }; [q.a, q.r] = o.at || SPOTS[i]; q.turn = o.turn ?? i * 2.4 + 1; q.tag = o.tag;
-    if (q.sig !== sig) { Object.assign(q, { sig, L: o.L, bugs: o.bugs, flora: o.flora, haul: o.haul, tree: growTree(o.no, o.kind) }); q.seats = seat(q.tree, o.krs).map(f => ({ ...f, v: f.k.v, lit: 0, pop: 0, s: 1 })); }
+    const sig = [o.no, o.kind, o.L, o.bugs, o.flora, ...o.krs.map(f => f.id + f.v)].join(), q = old.get(o.id) || { id: o.id, lit: 0, shake: 0, at: 0 }; [q.a, q.r] = o.at || SPOTS[i]; q.turn = o.turn ?? i * 2.4 + 1; q.tag = o.tag;
+    if (q.sig !== sig) { Object.assign(q, { sig, L: o.L, bugs: o.bugs, flora: o.flora, tree: growTree(o.no, o.kind) }); q.seats = seat(q.tree, o.krs).map(f => ({ ...f, v: f.k.v, lit: 0, pop: 0, s: 1 })); }
     return q;
   });
 }
@@ -6622,8 +6649,8 @@ function stand(g, st, { A, sun, gloom, dust }, side) {
   if (seedU < 1) { seedling(g, ox, gy + 4 * s, s * 1.25, .9, A, seedU, st.sow, st.tree?.kind); ring(false); return rest(); }
   if (seedU < 4.5) seedling(g, ox, gy + 4 * s, s * 1.25, .9, A, seedU, 0, st.tree.kind);
   if (!side) { // khoảng sáng sau lưng tán: cây luôn tách khỏi nền, kể cả ban đêm và khi mưa
-    const K = s * at(DIM.P, L), y = gy - (at(DIM.H, L) + at(DIM.P, L) * .6) * s, r = Math.max(K * 1.42, 46 * s), h = g.createRadialGradient(ox, y, r * .25, ox, y, r), c = S.dark ? '150,186,240' : dust > .5 ? '255,240,206' : '255,255,248', a = (S.dark ? .34 : mix(.62, .5, gloom)) * mix(.3, 1, smooth(0, .12, L));
-    h.addColorStop(0, `rgba(${c},${a})`); h.addColorStop(.5, `rgba(${c},${a * .6})`); h.addColorStop(1, `rgba(${c},0)`); g.fillStyle = h; g.fillRect(ox - r, y - r, r * 2, r * 2);
+    const K = s * at(DIM.P, L), y = gy - (at(DIM.H, L) + at(DIM.P, L) * .6) * s, r = Math.max(K * 1.42, 46 * s), h = g.createRadialGradient(ox, y, r * .25, ox, y, r), c = S.dark ? '150,186,240' : dust > .5 ? '255,240,206' : sun.low > .7 ? S.glow : '255,255,248', a = (S.dark ? .34 : mix(.62, .5, gloom) * mix(1, .7, smooth(.6, 1, sun.low))) * mix(.12, 1, smooth(.08, .55, L));
+    for (const [q, v] of [[0, 1], [.35, .8], [.55, .5], [.75, .2], [.9, .05], [1, 0]]) h.addColorStop(q, `rgba(${c},${a * v})`); g.fillStyle = h; g.fillRect(ox - r, y - r, r * 2, r * 2);
   }
   const big = s * (st.squash || 1); if (!side) shade(g, st, { A, sun, gloom });
   const lx = Math.max(0, Math.floor((ox - 350 * k) * dpr)); let b = st.rest ? st.held : null;
@@ -6640,13 +6667,12 @@ function stand(g, st, { A, sun, gloom, dust }, side) {
   if (!K.than) quyNhuom(K, lg, b, gioQuy(st), wash, vigor, S.dark); if (K.nhuom) K.nhuom({ lg, b, t, wash, vigor, side, dark: S.dark });
   if (st.far > .01) { lg.fillStyle = rgb(mixc(hex(S.sky[2]), hex(S.hills[0]), .4), st.far); lg.fillRect(0, 0, W, H); }      // cây ở xa nhạt dần vào nền trời
   st.held = b; }                                            // st.rest: cây đang đứng yên, dùng lại hình đã vẽ
-  crateIn(g, st, s, bed, S, true);
   vienSang(g, st, lx, gioQuy(st)); st.lx = lx / dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(st.layer, lx, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (st.mound > .01) {                                     // đất vừa vun lên quanh gốc
     const w = bed * .5 * s * mix(.7, 1, st.mound), h = 15 * s * st.mound * mix(.12, 1.2, smooth(0, .25, L)), o = i => rgb(mixc(hex(SOIL[i]), hex(S.ground[1]), S.dark ? .55 : .06)), gr = g.createLinearGradient(0, gy - h, 0, gy + 12 * s); gr.addColorStop(0, o(3)); gr.addColorStop(.5, o(2)); gr.addColorStop(1, o(1));
     g.beginPath(); g.moveTo(ox - w, gy + 9 * s); g.quadraticCurveTo(ox - w * .45, gy - h, ox, gy - h); g.quadraticCurveTo(ox + w * .45, gy - h, ox + w, gy + 9 * s); g.quadraticCurveTo(ox, gy + 9 * s + w * .2, ox - w, gy + 9 * s); g.fillStyle = gr; g.fill();
   }
-  ring(false); crateIn(g, st, s, bed, S, false);
+  ring(false);
   return b;
 }
 /* Làn gió: phần lớn thời gian chỉ hiu hiu, thỉnh thoảng nổi lên rồi lắng dần; trời xấu thì gió mạnh hơn. */
@@ -6656,33 +6682,46 @@ const spot = (st, s, bed, i, near, far, seed) => { const R = rng(seed + i), a = 
 /* Cỏ dại: đúng mood.weed cụm. Lúc nhổ, những cụm thừa so với số mới bật rễ lên rồi văng đi (st.pull chạy 0 → 1). */
 function weedsIn(g, st, s, bed, S, back) {
   const n = Math.ceil(mood.weed - .01), left = mood.to.weed, u = st.pull || 0; if (n <= 0) return;
-  const z = Math.max(s * mix(.75, 1.15, smooth(0, .4, st.L)), .52), T = S.dark ? ['#4E6B3E', '#66824A', '#7E9A55', '#3C5638'] : ['#7F8F2E', '#A2AC3C', '#5F7F2C', '#C2BC52'];
+  const z = Math.max(st.e * mix(.7, 1.15, smooth(0, .25, st.L)), .42), T = S.dark ? ['#4E6B3E', '#66824A', '#7E9A55', '#3C5638'] : ['#62802B', '#869A34', '#A9B54A', '#48662A'];
   for (let i = 0; i < n; i++) {
-    const q = spot(st, s, bed, i, .62, 1.5, 63); if (q.back !== back) continue;
+    const q = spot(st, s, bed, i, .62, 1.5, 63); if (q.back !== back) continue; if (!back && st.L < .05) { const u = (q.x - st.ox) / (bed * s); if (Math.abs(u) < .62) q.x = st.ox + (u < 0 ? -1 : 1) * (.62 + Math.abs(u) * .5) * bed * s; }
     const lag = (i - left) / Math.max(1, n - left) * .45, e = i >= left && u > 0 ? smooth(lag, lag + .5, u) : 0, grow = clamp(mood.weed - i), R = q.R, h = z * mix(.9, 1.3, R()) * grow, dir = q.x < st.ox ? -1 : 1; if (e >= 1) continue;
     g.save(); g.translate(q.x + dir * e * e * 60 * z, q.y - Math.sin(e * 2.4) * 46 * z); g.rotate(dir * e * 2.1); g.globalAlpha = 1 - smooth(.7, 1, e); g.lineCap = 'round';
     if (e > 0) { g.strokeStyle = '#8A5F3E'; g.lineWidth = 1.5 * z; g.beginPath(); for (const a of [-.5, 0, .5]) { g.moveTo(0, 0); g.quadraticCurveTo(a * 6 * z, 5 * z, a * 13 * z, 10 * z); } g.stroke(); }
-    else { g.fillStyle = 'rgba(40,24,18,.2)'; g.beginPath(); g.ellipse(0, 1.5 * z, 12 * h, 3 * h, 0, 0, TAU); g.fill(); }
-    const lean = (st.wind || 0) * .12 * (1 + Math.sin(st.t * 2 + i));
-    if (i % 3 !== 1) {                                      // cỏ mần trầu: lá dài toả ra từ gốc, có bông
-      for (let j = 0; j < 8; j++) { const a = (j / 7 - .5) * 2.3 + (R() - .5) * .2 + lean, l = mix(17, 30, R()) * h, X = Math.sin(a) * l, Y = -Math.cos(a) * l * .92; g.strokeStyle = T[j % 4]; g.lineWidth = mix(1.7, 2.6, R()) * h; g.beginPath(); g.moveTo((j - 3.5) * .7 * h, 0); g.quadraticCurveTo(X * .25, Y * .75, X, Y); g.stroke(); }
-      const X = 6 * h + lean * 20 * h, Y = -35 * h; g.strokeStyle = T[1]; g.lineWidth = 1.3 * h; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(1 * h, -20 * h, X, Y); g.stroke(); g.strokeStyle = S.dark ? '#8C8458' : '#B99C58'; g.lineWidth = 2.1 * h; g.beginPath(); for (const a of [-.7, 0, .7]) { g.moveTo(X, Y); g.lineTo(X + Math.sin(a) * 10 * h, Y - Math.cos(a) * 10 * h); } g.stroke();
-    } else for (let j = 0; j < 11; j++) {                   // cỏ lá rộng: lá xoè sát đất, ba lá non dựng ở giữa
-      const up = j > 7, a = up ? -1.57 + (j - 9) * .5 + lean : -Math.PI * (.02 + .96 * j / 7) + lean * .4, l = (up ? mix(13, 17, R()) : mix(14, 20, R()) * (1 - .3 * Math.abs(Math.sin(a)))) * h; g.save(); g.scale(1, up ? 1 : .62); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(l * .34, -l * .1, l * .5, -l * .36, l, 0); g.bezierCurveTo(l * .5, l * .36, l * .34, l * .1, 0, 0); g.fillStyle = T[(j + 1) % 4]; g.fill(); g.strokeStyle = T[3 - (j + 1) % 4]; g.lineWidth = .8 * h; g.globalAlpha *= .6; g.beginPath(); g.moveTo(l * .2, 0); g.lineTo(l * .86, 0); g.stroke(); g.restore();
+    else { g.fillStyle = 'rgba(40,20,12,.32)'; g.beginPath(); g.ellipse(0, 1.4 * h, 14 * h, 3.6 * h, 0, 0, TAU); g.fill(); }
+    const lean = (st.wind || 0) * .12 * (1 + Math.sin(st.t * 2 + i)), husk = S.dark ? ['#6E5F42', '#8C7C54'] : ['#8A5E30', '#C08F48'];
+    const blade = (x, a, l, w, sag, c, rib) => {            // lá thon: bụng nở, ngọn nhọn, võng xuống vì nặng; rib = gân sáng
+      const X = x + Math.sin(a) * l, Y = -Math.cos(a) * l + Math.abs(Math.sin(a)) * sag * l, mx = x + Math.sin(a) * l * .42, my = -Math.cos(a) * l * .62 - sag * l * .3; g.beginPath(); g.moveTo(x - w * .5, 0); g.quadraticCurveTo(mx - w * Math.cos(a) * .9, my - w * Math.sin(a) * .9, X, Y); g.quadraticCurveTo(mx + w * Math.cos(a) * .9, my + w * Math.sin(a) * .9, x + w * .5, 0); g.closePath(); g.fillStyle = c; g.fill();
+      if (rib && w > 1.6) { g.beginPath(); g.moveTo(x, -l * .08); g.quadraticCurveTo(mx, my, x + (X - x) * .9, Y + (0 - Y) * .06); g.strokeStyle = rib; g.lineWidth = w * .16; g.stroke(); }
+    };
+    const stalk = (X, Y, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(X * .15, Y * .6, X, Y); g.stroke(); };
+    if (i % 3 === 0) {                                      // cỏ mần trầu: lá dài toả ra từ gốc, bông xoè như bàn tay
+      for (let j = 0; j < 7; j++) blade((j - 3) * .5 * h, (j / 6 - .5) * 2.7 + (R() - .5) * .25 + lean, mix(20, 31, R()) * h, mix(2.6, 3.6, R()) * h, .3, T[j % 2 ? 0 : 3]);
+      for (let j = 0; j < 5; j++) blade((j - 2) * .6 * h, (j / 4 - .5) * 1.7 + (R() - .5) * .25 + lean, mix(17, 26, R()) * h, mix(2.6, 3.4, R()) * h, .22, T[j % 2 ? 1 : 2], T[3]);
+      for (const [a, l] of [[-.16, 34], [.3, 29]]) { const X = Math.sin(a + lean) * l * h, Y = -Math.cos(a + lean) * l * h; stalk(X, Y, 1.2 * h, T[1]); g.lineCap = 'round'; for (const b of [-1, -.42, .12, .7]) { const u = X + Math.sin(a + b) * 8.5 * h, v = Y - Math.cos(a + b) * 8.5 * h; g.strokeStyle = husk[0]; g.lineWidth = 2.1 * h; g.beginPath(); g.moveTo(X, Y); g.lineTo(u, v); g.stroke(); g.strokeStyle = husk[1]; g.lineWidth = .9 * h; g.beginPath(); g.moveTo(X, Y); g.lineTo(u, v); g.stroke(); } }
+    } else if (i % 3 === 1) {                               // mã đề: lá bầu xoè sát đất, gân dọc, hai bông thẳng
+      for (const [a0, len, from] of [[-1.5, 25, 0], [1.46, 25, 0], [-1.12, 25, 0], [1.08, 26, 0], [-.66, 21, 1], [.7, 21, 1], [-.2, 17, 2], [.28, 16, 2]]) {
+        const a = a0 + lean * .5 + (R() - .5) * .16, l = len * mix(.9, 1.1, R()) * h, b = l * .2; g.save(); g.rotate(a); g.beginPath(); g.moveTo(-.8 * h, 0); g.bezierCurveTo(-.8 * h, -l * .3, -b * 1.05, -l * .3, -b, -l * .6); g.bezierCurveTo(-b * .9, -l * .82, -b * .3, -l * .92, 0, -l); g.bezierCurveTo(b * .3, -l * .92, b * .9, -l * .82, b, -l * .6); g.bezierCurveTo(b * 1.05, -l * .3, .8 * h, -l * .3, .8 * h, 0); g.closePath(); g.fillStyle = [a0 < 0 ? T[3] : T[0], T[0], T[1]][from]; g.fill();
+        g.strokeStyle = [a0 < 0 ? T[0] : T[1], T[1], T[2]][from]; g.lineCap = 'round'; for (const [q, w] of [[-.5, .55], [0, 1], [.5, .55]]) { g.lineWidth = w * h; g.beginPath(); g.moveTo(q * b * .3, -l * .3); g.quadraticCurveTo(q * b * 1.35, -l * .6, q * b * .5, -l * .87); g.stroke(); } g.restore();
+      }
+      for (const [a, l] of [[-.1, 33], [.2, 27]]) { const X = Math.sin(a + lean) * l * h, Y = -Math.cos(a + lean) * l * h; stalk(X, Y, 1.1 * h, T[1]); g.save(); g.translate(X, Y); g.rotate(a + lean); g.fillStyle = husk[0]; g.beginPath(); g.ellipse(0, 0, 1.7 * h, 7 * h, 0, 0, TAU); g.fill(); g.fillStyle = husk[1]; g.beginPath(); g.ellipse(-.4 * h, -.6 * h, .7 * h, 5.6 * h, 0, 0, TAU); g.fill(); g.restore(); }
+    } else {                                                // cỏ gấu: thân thẳng, ba lá bắc xoè trên ngọn, bông nâu
+      for (let j = 0; j < 6; j++) blade((j - 2.5) * .5 * h, (j / 5 - .5) * 2.1 + (R() - .5) * .2 + lean, mix(17, 25, R()) * h, mix(2.1, 2.9, R()) * h, .26, T[j % 3 ? (j % 2 ? 0 : 1) : 3], j % 2 ? T[2] : '');
+      for (const [a, l] of [[.05, 36], [-.34, 28]]) { const X = Math.sin(a + lean) * l * h, Y = -Math.cos(a + lean) * l * h; stalk(X, Y, 1.5 * h, T[0]); g.save(); g.translate(X, Y); for (const b of [-1.35, -.5, .95]) blade(0, b, 12 * h, 1.7 * h, .3, T[1]); for (const b of [-.95, -.32, .3, .9]) { g.save(); g.rotate(b); g.fillStyle = husk[0]; g.beginPath(); g.ellipse(0, -6.6 * h, 1.5 * h, 3.7 * h, 0, 0, TAU); g.fill(); g.fillStyle = husk[1]; g.beginPath(); g.ellipse(-.35 * h, -7.2 * h, .55 * h, 2.4 * h, 0, 0, TAU); g.fill(); g.restore(); } g.restore(); }
     }
     g.restore();
   }
 }
 /* Khóm hoa: st.flora khóm, mỗi khóm là một mục tiêu tuần đã xong trong tháng. */
 function floraIn(g, st, s, bed, S, back) {
-  const z = Math.max(s * mix(.7, 1.05, smooth(0, .4, st.L)), .42);
+  const z = Math.max(st.e * mix(.7, 1.15, smooth(0, .25, st.L)), .38);
   for (let i = 0; i < (st.flora || 0); i++) {
     const a = [2.55, .6, 1.95, 1.2, 3.35, -.2][i] - (st.yaw || 0), x = st.ox + Math.cos(a) * bed * 1.12 * s, y = st.gy + (9 + Math.sin(a) * bed * .31) * s; if (Math.sin(a) < -.08 !== back) continue;
     const c = [['#FFFFFF', '#FFC93A'], ['#FFD3E2', '#F2A33C'], ['#E2D8FF', '#FFC93A']][i % 3], R = rng(211 + i), sway = (st.wind || 0) * .1 * Math.sin(st.t * 1.8 + i);
     g.save(); g.translate(x, y); g.lineCap = 'round';
     for (let j = 0; j < 7; j++) { const q = -Math.PI * (j + .5) / 7, l = 9 * z; g.save(); g.rotate(q); g.beginPath(); g.ellipse(l * .8, 0, l * .8, l * .3, 0, 0, TAU); g.fillStyle = S.dark ? '#2C6149' : ['#3F8F4E', '#5BAA5A'][j % 2]; g.fill(); g.restore(); }
     for (let j = 0; j < 4; j++) {
-      const X = (j - 1.5) * 8.5 * z + sway * 14 * z, Y = -mix(12, 23, R()) * z, r = mix(4.2, 5.6, R()) * z; if (j === 2) (st.khomHoa ||= [])[i] = [i, x + X, y + Y, r, back]; g.strokeStyle = S.dark ? '#2C6149' : '#3F8F4E'; g.lineWidth = 1.3 * z; g.beginPath(); g.moveTo((j - 1.5) * 3 * z, 0); g.quadraticCurveTo((j - 1.5) * 4 * z, Y * .6, X, Y); g.stroke();
+      const X = (j - 1.5) * 8.5 * z + sway * 14 * z, Y = -([13, 21, 17, 11][(j + i) % 4] + R() * 3.5) * z, r = mix(4, 5.6, R()) * z; if (j === 2) (st.khomHoa ||= [])[i] = [i, x + X, y + Y, r, back]; g.strokeStyle = S.dark ? '#2C6149' : '#3F8F4E'; g.lineWidth = 1.3 * z; g.beginPath(); g.moveTo((j - 1.5) * 3 * z, 0); g.quadraticCurveTo((j - 1.5) * 4 * z, Y * .6, X, Y); g.stroke();
       for (let q = 0; q < 6; q++) { const t = q * TAU / 6 + j; g.beginPath(); g.ellipse(X + Math.cos(t) * r * .68, Y + Math.sin(t) * r * .58, r * .56, r * .4, t, 0, TAU); g.fillStyle = S.dark ? toHex(mixc(hex(c[0]), hex('#7C8FC4'), .38)) : c[0]; g.fill(); } g.beginPath(); g.arc(X, Y, r * .42, 0, TAU); g.fillStyle = c[1]; g.fill();
     }
     g.restore();
@@ -6745,28 +6784,6 @@ function caterpillar(g, way, from, l, px, t, i, T, fear = 0) {
   g.globalAlpha = .5 * dim; line(q => [q.x - q.r * .16, q.y - q.r * .46], R * .3, 'rgb(255,255,236)', 1, N - 1); g.globalAlpha = 1;      // vệt nắng trên lưng
   if (fine) for (const k of [-1, 1]) { const x = neck.x + neck.nx * k * neck.r * .5, y = neck.y + neck.ny * k * neck.r * .5; g.fillStyle = 'rgba(255,240,178,.95)'; g.beginPath(); g.arc(x, y, neck.r * .27, 0, TAU); g.fill(); g.fillStyle = 'rgba(48,34,12,.9)'; g.beginPath(); g.arc(x, y, neck.r * .15, 0, TAU); g.fill(); }      // đốm mắt giả sau gáy
   g.restore(); return seg[N >> 1];
-}
-/* Giỏ cam dưới gốc: st.haul quả, mỗi quả là một việc đã xong trong tuần. Đứng ở một chỗ quanh gốc nên xoay cây thì giỏ cũng đi vòng theo. */
-const PILE = [[-1.05, 0], [0, 0], [1.05, 0], [-2.1, .06], [2.1, .06], [-.52, -.9], [.52, -.9], [-1.58, -.82], [1.58, -.82], [0, -1.74], [-1.04, -1.66], [1.04, -1.66], [-.5, -2.44], [.5, -2.44]];
-function crateAt(st) {
-  const a = .5 - (st.yaw || 0), bed = at(BED, st.L), z = Math.max(st.s, .3) * .98, y = Math.sin(a) * bed * .34 + 12; return { x: st.ox + Math.cos(a) * bed * 1.5 * st.s, y: Math.min(st.gy + y * st.s, st.H - 9 * z), z, back: Math.sin(a) < -.08, mouth: 30 * z };
-}
-function crateIn(g, st, s, bed, S, back) {
-  const n = st.haul || 0; if (!n && !st.drop) return; const c = crateAt(st); if (c.back !== back) return;
-  const { z } = c, hue = q => S.dark ? toHex(mixc(hex(q), hex('#1E2B4E'), .46)) : q, w = 45 * z, h = 33 * z, T = THEMES[themeOf(st.tree, air().name)], r = 13.4 * z, hop = st.hop || 0;
-  g.save(); g.translate(c.x, c.y);
-  g.beginPath(); g.ellipse(-3 * z, 1 * z, w * 1.02, 8.5 * z, 0, 0, TAU); g.fillStyle = S.dark ? 'rgba(6,8,18,.5)' : 'rgba(62,34,20,.36)'; g.fill();
-  g.beginPath(); g.ellipse(0, -h, w, 10 * z, 0, 0, TAU); g.fillStyle = hue('#5A3A20'); g.fill();
-  PILE.slice(0, Math.min(PILE.length, n)).map(([x, y], i) => [x, y, i]).sort((p, q) => q[1] - p[1] ? p[1] - q[1] : 0).reverse().forEach(([x, y, i]) => orange(g, x * r * .82, -h - r * .46 + y * r * .96 - Math.abs(Math.sin(hop * 6.3 + i)) * hop * 9 * z, r, 1, T));
-  const x1 = w * .78, wall = () => { g.beginPath(); g.moveTo(-w, -h); g.quadraticCurveTo(0, -h + 20 * z, w, -h); g.lineTo(x1, -3 * z); g.quadraticCurveTo(0, 8 * z, -x1, -3 * z); g.closePath(); };
-  wall(); g.fillStyle = hue('#8A5A30'); g.fill(); g.save(); g.clip();                 // thành giỏ đan nan
-  for (let row = 0; row < 4; row++) for (let j = -6; j <= 6; j++) {
-    const f = row / 4, X = j * w * .165 * mix(1, .8, f) + (row % 2 ? w * .08 : 0), Y = -h * (1 - f) * .92 + 11 * z * (1 - Math.pow(X / w, 2)) - 1 * z, e = w * .092; g.beginPath(); g.ellipse(X, Y + 3 * z, e, 4.3 * z, X / w * -.24, 0, TAU);
-    const q = g.createLinearGradient(0, Y - z, 0, Y + 7 * z); q.addColorStop(0, hue('#EBC48A')); q.addColorStop(.55, hue('#C48C50')); q.addColorStop(1, hue('#8E5C30')); g.fillStyle = q; g.fill();
-  }
-  const side = g.createLinearGradient(-w, 0, w, 0); side.addColorStop(0, 'rgba(255,238,200,.2)'); side.addColorStop(.4, 'rgba(60,30,10,0)'); side.addColorStop(1, 'rgba(48,24,10,.42)'); g.fillStyle = side; g.fillRect(-w, -h * 1.4, w * 2, h * 2); g.restore();
-  g.lineCap = 'round'; for (const [dy, lw, col] of [[1.4, 7.2, '#6E4524'], [0, 5.4, '#D9A867'], [-1.2, 1.6, '#F6DCAE']]) { g.beginPath(); g.moveTo(-w, -h + dy * z); g.quadraticCurveTo(0, -h + (20 + dy) * z, w, -h + dy * z); g.lineWidth = lw * z; g.strokeStyle = hue(col); g.stroke(); }
-  g.restore();
 }
 /* Ong mật: thân vàng nâu có lông tơ, cánh trong rung nhanh. way: bay sang phải (1) hay trái (-1). */
 function bee(g, x, y, r, t, way, a = 1) {
@@ -6893,7 +6910,7 @@ function rain(g, st, T, area) {
   if (n > .25) { const q = g.createLinearGradient(0, gy - 26 * k, 0, gy + 30 * k); q.addColorStop(0, 'rgba(230,240,248,0)'); q.addColorStop(.6, ink(.2 * n)); q.addColorStop(1, 'rgba(230,240,248,0)'); g.fillStyle = q; g.fillRect(0, gy - 26 * k, W, 56 * k); }      // hơi nước bốc lên từ mặt đất
   g.restore();
 }
-return {DAU, clamp, mix, smooth, at, rng, canvas, DIM, THEMES, KINDS, themeOf, SPOTS, openest, BED, SOIL, clock, air, mood, breeze, weather, restless, bee, crateAt, lens, growTree, seat, plant, drawTree, blossom, orange, zoomAt, aim, scene, frame, leafSprites, lac, drum(g, size){ g.save(); g.translate(size / 2, size / 2); const k = size / 720; g.scale(k, k); for (const i of [0, 1, 2, 3]) g.drawImage(drumArt(i, true), -360, -360); g.restore(); }};
+return {DAU, clamp, mix, smooth, at, rng, canvas, DIM, THEMES, KINDS, themeOf, SPOTS, openest, BED, SOIL, clock, air, mood, breeze, weather, restless, bee, lens, growTree, seat, plant, drawTree, blossom, orange, zoomAt, aim, scene, frame, leafSprites, lac, drum(g, size){ g.save(); g.translate(size / 2, size / 2); const k = size / 720; g.scale(k, k); for (const i of [0, 1, 2, 3]) g.drawImage(drumArt(i, true), -360, -360); g.restore(); }};
 })();
 
 // =====================================================
@@ -8118,7 +8135,7 @@ const CARE = [
   {name:'Đậu quả',  go:2200, glow:4400, stay:2300, pow:1.3, leaf:8,  petal:36}
 ];
 const SOWING = {name:'Gieo hạt', go:2100, glow:1700, stay:2100, pow:.8, leaf:0, petal:0};          // mục tiêu đầu tiên của một cây
-// Xong một việc: động tác theo thứ vườn đang cần và theo tuổi cây, mỗi động tác dài ngắn khác nhau. bug = bắt sâu (cây non) hoặc tỉa cành khô (cây lớn) · bee = ong thụ phấn · pick = hái cam vào giỏ
+// Xong một việc: động tác theo thứ vườn đang cần và theo tuổi cây, mỗi động tác dài ngắn khác nhau. bug = bắt sâu (cây non) hoặc tỉa cành khô (cây lớn) · bee = ong thụ phấn · pick = hái một quả cam
 const TENDING = Object.fromEntries([['bug', 1150], ['bee', 2000], ['pick', 1500]].map(([k, go]) => [k, {...CARE[0], go}]));
 const careOfCheer = cheer => cheer?.sow ? SOWING : !cheer?.lvl && TENDING[cheer?.tool] || CARE[cheer?.lvl || 0];
 const glowMs = cheer => Math.max(cheer?.gold ? 2900 : cheer?.ring ? 5200 : 0, careOfCheer(cheer).glow);
@@ -8132,17 +8149,16 @@ function careEnd(st, cheer){
   const {mood} = GARDEN;
   if(st.pull) mood.weed = Math.min(mood.weed, mood.to.weed);
   if(cheer?.tool === 'bug' && st.catch) st.bugs = Math.max(0, st.bugs - 1);
-  if(st.basket > st.haul){ st.haul = st.basket; if(st.drop) st.hop = 1; }
-  st.pull = st.catch = st.sow = st.drop = 0;
+  st.pull = st.catch = st.sow = 0;
 }
-// Đưa số liệu mới vào khung cây. held: động tác của việc vừa xong chưa diễn, nên con sâu, cành khô và quả cam của việc đó còn ở nguyên chỗ cũ.
+// Đưa số liệu mới vào khung cây. held: động tác của việc vừa xong chưa diễn, nên con sâu, cành khô của việc đó còn ở nguyên chỗ cũ.
 function hostGuests(st, v, held, cheer){
-  const o = {flora:v.flora, bugs:v.bugs + (held && cheer?.tool === 'bug' ? 1 : 0), basket:v.basket, haul:Math.max(0, v.basket - (held && cheer?.task ? 1 : 0))}, moved = Object.keys(o).some(k => st[k] !== o[k]);
+  const o = {flora:v.flora, bugs:v.bugs + (held && cheer?.tool === 'bug' ? 1 : 0)}, moved = Object.keys(o).some(k => st[k] !== o[k]);
   Object.assign(st, o);
   return moved;
 }
 // Giảm chuyển động: không diễn, chỉ chuyển thẳng tới kết quả.
-function careSkip(st, cheer){ st.catch = 1; st.drop = 1; careEnd(st, cheer); st.hop = 0; GARDEN.mood.weed = Math.min(GARDEN.mood.weed, GARDEN.mood.to.weed); }
+function careSkip(st, cheer){ st.catch = 1; careEnd(st, cheer); GARDEN.mood.weed = Math.min(GARDEN.mood.weed, GARDEN.mood.to.weed); }
 // Xoay quanh cây: kéo ngang bằng chuột hoặc ngón tay, vuốt ngang trên bàn di, phím ← →. Buông tay thì cây xoay thêm một chút rồi dừng.
 //   get: st của khung đang mở (null = đang không xoay được) · used: gọi ở lần xoay đầu tiên · rê chuột và chạm vẫn đi qua các sự kiện pointermove, click của khung
 const SPIN = false;                                 // tạm tắt xoay 360° ở box cây (ô cây mở to và một cây ở tab Vườn); đi vòng quanh cả khu vườn vẫn giữ. Đổi thành true là bật lại
@@ -8178,7 +8194,7 @@ function burstBits(bits, st, x, y, n, kind){
 // Chỗ hoa nở: trên mặt tán; cây còn bé thì trên thảm cỏ quanh luống.
 function bloomSpots(st, area, n){
   const {mix, at, BED, rng} = GARDEN, R = rng(177), bed = at(BED, st.L) * st.s, low = st.seed || st.L < .36;
-  return Array.from({length:n}, (_, i) => { const a = i * 2.39996 + R() * .5, q = Math.sqrt((i + .6) / n), f = mix(1.12, 1.9, R()); return low ? [st.ox + Math.cos(a) * bed * f, st.gy + 9 * st.s + Math.sin(a) * bed * f * .27, 0] : [area.x + Math.cos(a) * area.r * .86 * q, area.y + Math.sin(a) * area.r * .76 * q, i]; });
+  return Array.from({length:n}, (_, i) => { const a = i * 2.39996 + R() * .5, q = Math.sqrt((i + .6) / n), f = Math.min(mix(1.12, 1.9, R()), Math.max(.7, st.W * .46 / bed)); return low ? [st.ox + Math.cos(a) * bed * f, st.gy + 9 * st.s + Math.sin(a) * bed * f * .27, 0] : [area.x + Math.cos(a) * area.r * .86 * q, area.y + Math.sin(a) * area.r * .76 * q, i]; });
 }
 // Động tác: u chạy 0 → 1.
 function careGesture(g, st, area, u, cheer, bits, dt){
@@ -8191,7 +8207,6 @@ function careGesture(g, st, area, u, cheer, bits, dt){
   }
   if(mood.weed > mood.to.weed + .01) st.pull = u;        // có cỏ phải bớt thì mức chăm nào cũng nhổ cỏ cùng lúc
   if(cheer?.tool === 'bug') st.catch = u;
-  if(st.basket > st.haul) st.drop = Math.max(1e-4, u);
   if(lvl === 0 && cheer?.tool === 'bee') drawBees(g, st, area, u, bits, dt);
   if(lvl === 0 && cheer?.tool === 'water'){              // nước rơi quanh gốc, chạm đất thì toé vòng rồi ngấm, đất sẫm lại
     if(u < .78) pour(120, () => { const a = rnd(0, 6.283), r = bed * Math.sqrt(Math.random()) * .95; return {kind:'drop', x:gx + Math.cos(a) * r, y:gy - rnd(80, 190) * K, vx:0, vy:rnd(150, 240) * K, life:0, max:2.4, floor:gy + Math.sin(a) * r * .27, s:rnd(.7, 1.3)}; });
@@ -8220,15 +8235,18 @@ function careGesture(g, st, area, u, cheer, bits, dt){
     });
   }
   if(lvl >= 3) drawBlooms(g, st, area, u * .62, lvl === 3 ? 30 : 22, 1);
-  if(st.drop && area.at3) drawPick(g, st, area, u, cheer?.tool === 'pick', bits);
+  if(lvl === 0 && cheer?.tool === 'pick' && area.at3) drawPick(g, st, area, u, bits);
 }
-// Hái cam: quả chín khuất trong lá lộ ra, rung cuống, rời cành rồi rơi theo đường cong vào giỏ. Quả của mục tiêu trên cây vẫn còn nguyên.
-function drawPick(g, st, area, u, main, bits){
-  const {mix, smooth, THEMES, themeOf, orange, crateAt} = GARDEN, T = THEMES[themeOf(st.tree, st.name)], c = crateAt(st), p = [...st.tree.puffs].sort((a, b) => Math.hypot(a.x - .42, a.y - .16) - Math.hypot(b.x - .42, b.y - .16))[0], [x, y] = area.at3({x:p.x, y:p.y + p.r * .3, Z:p.Z + p.r * .5, ph:p.ph});
-  const v = main ? u : smooth(.25, 1, u), out = smooth(0, .2, v), f = Math.max(0, Math.min(1, (v - .4) / .5)), r = 13.4 * mix(1.15, 1, f) * c.z * out, shake = v < .4 ? Math.sin(v * 90) * 2.6 * st.s * out : 0;
-  if(main && v > .36 && !st.cutAt){ st.cutAt = 1; burstBits(bits, st, x, y, 4, 'leaf'); }
-  if(v >= 1){ st.cutAt = 0; return; }
-  if(v < .9) orange(g, mix(x, c.x, f) + shake, mix(y, c.y - c.mouth - r * .5, f * f) - Math.sin(f * Math.PI) * 30 * st.s, r, 1, T);
+// Hái cam: quả chín khuất trong lá lộ ra, rung cuống, rời cành rồi đi về phía người xem, sáng lên một nhịp và tan thành phấn vàng. Quả của mục tiêu trên cây vẫn còn nguyên.
+function drawPick(g, st, area, u, bits){
+  const {mix, smooth, THEMES, themeOf, orange} = GARDEN, T = THEMES[themeOf(st.tree, st.name)], p = [...st.tree.puffs].sort((a, b) => Math.hypot(a.x - .42, a.y - .16) - Math.hypot(b.x - .42, b.y - .16))[0], [x, y] = area.at3({x:p.x, y:p.y + p.r * .3, Z:p.Z + p.r * .5, ph:p.ph});
+  if(u >= 1){ st.cutAt = 0; return; }
+  const out = smooth(0, .2, u), f = smooth(.36, .8, u), gone = smooth(.82, .97, u), shake = u < .4 ? Math.sin(u * 90) * 2.6 * st.s * out : 0, X = mix(x, st.ox, f * .55) + shake, Y = y + Math.sin(f * Math.PI) * 26 * st.s + f * 34 * st.s, r = 14 * st.s * mix(1, 1.75, f) * out;
+  if(u > .36 && !st.cutAt){ st.cutAt = 1; burstBits(bits, st, x, y, 4, 'leaf'); }
+  if(u > .84 && st.cutAt === 1){ st.cutAt = 2; for(let i = 0; i < 18; i++){ const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * r, v = mix(14, 58, Math.random()) * st.s; bits.push({kind:'pollen', x:X + Math.cos(a) * d, y:Y + Math.sin(a) * d, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 16 * st.s, a:0, life:0, max:1 + Math.random() * .7, s:.8 + Math.random() * .7}); } }
+  if(gone >= 1) return;
+  if(f > .3){ const h = g.createRadialGradient(X, Y, r * .6, X, Y, r * 2.4), o = smooth(.3, 1, f) * (1 - gone); h.addColorStop(0, `rgba(255,222,140,${.6 * o})`); h.addColorStop(1, 'rgba(255,222,140,0)'); g.fillStyle = h; g.beginPath(); g.arc(X, Y, r * 2.4, 0, 6.283); g.fill(); }
+  g.save(); g.globalAlpha = 1 - gone; orange(g, X, Y, r, 1, T); g.restore();
 }
 // Ong về thụ phấn: mỗi con ghé một bông, lượn quanh cho phấn vàng rơi rồi bay đi.
 function drawBees(g, st, area, u, bits, dt){
@@ -8337,7 +8355,6 @@ function careBurst(bits, st, area, cheer){
 // Vẽ phần chăm cây của một khung hình. o = {care, sip, bloom: mốc bắt đầu từng đoạn, 0 hoặc -1 là không có}
 function careFrame(g, st, area, now, dt, o, cheer, bits){
   const lvl = cheer?.lvl || 0;
-  if(st.hop) st.hop = Math.max(0, st.hop - dt / .8);
   if(o.care >= 0) careGesture(g, st, area, Math.min(1, (now - o.care) / careOfCheer(cheer).go), cheer, bits, dt);
   const q = o.sip ? (now - o.sip) / 1000 : -1; if(q >= 0 && q < 1.5 && st.L > .008) drawSap(g, st, st.L, q / (lvl ? 1.3 : .9), cheer?.gold);
   if(!o.bloom) return;
@@ -8426,7 +8443,7 @@ const TREEV = (() => {
   const LOOKS = ['Nằm trong đất, vỏ hạt nứt dần sau mỗi việc xong.', 'Nhú khỏi mặt đất, mở hai lá mầm.', 'Thân còn xanh, ra những lá thật đầu tiên.', 'Thân hoá gỗ, tán dày lên, chưa ra hoa.', 'Nụ và hoa trắng mở khắp tán.', 'Hoa rụng cánh, quả non xanh hiện ra.', 'Quả lớn dần rồi chín vàng.', 'Tán tròn đầy, quả chín đều.'];
   const box = $('gdTree'), cv = $('stTree'), g = cv.getContext('2d'), pill = $('stTreePill'), tip = $('stTreeTip'), noteEl = $('gdNote'), hint = $('gdHint');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const st = {W:0, H:0, L:0, t:0, wind:1, name:'day', tree:null, seats:[], touch:{x:0, y:0, p:0}, mound:0, pull:0, catch:0, bugs:0, flora:0, haul:0, basket:0, yaw:0, squash:1, fade:0, live:true, whole:true};
+  const st = {W:0, H:0, L:0, t:0, wind:1, name:'day', tree:null, seats:[], touch:{x:0, y:0, p:0}, mound:0, pull:0, catch:0, bugs:0, flora:0, yaw:0, squash:1, fade:0, live:true, whole:true};
   let came = null;                                        // đi từ cả vườn vào: giữ nguyên hướng đang nhìn
   let reach = 0;                                          // chặng cao nhất đã lớn tới, người dùng chỉ thấy các chặng tới đây
   let rootId = null, seatKey = '', real = 0, L = 0, from = 0, to = 0, t0 = 0, dur = 0, care = -1, due = 0, peek = -1, bits = [], cheer = null, bloom = 0;
@@ -8547,7 +8564,7 @@ const TREEV = (() => {
   const remember = () => rememberTree(rootId, real, st.seats);
   function tend(){ if(calm.matches){ settle(); careSkip(st, cheer); cheer?.say(); return; } if(care < 0){ care = performance.now(); cheer?.say(); wake(); } }
   // Xong việc khi đang xem đúng cây này: cây lớn tự nhận động tác chăm và lời ghi nhận, không mở thêm gì.
-  const guests = () => { const v = guestsOf(nodeById(rootId)); hostGuests(st, peek < 0 ? v : {...v, bugs:0, flora:0, basket:0}, !!cheer && (due > 0 || care >= 0), cheer); };      // xem lại giai đoạn cũ thì chỉ có cây
+  const guests = () => { const v = guestsOf(nodeById(rootId)); hostGuests(st, peek < 0 ? v : {...v, bugs:0, flora:0}, !!cheer && (due > 0 || care >= 0), cheer); };      // xem lại giai đoạn cũ thì chỉ có cây
   let note = null, noteEnd = 0, noteOk = null, tipEnd = 0;
   function hush(){ clearTimeout(noteEnd); if(care >= 0 || due) careEnd(st, cheer); note?.classList.remove('on'); cheer = null; bloom = 0; st.sow = 0; noteOk = null; }
   function honor(id, o){
@@ -8680,17 +8697,16 @@ const TREEV = (() => {
     const q = id && area.trees.find(t => t.id === id), n = q && nodeById(id); if(st.grove) st.grove.forEach(t => { t.lit = t.id === id ? 1 : 0; });
     cv.classList.toggle('hit', !!q || !!hover); if(q){ tip.hidden = false; tip.innerHTML = `<span>Sang cây <b>${esc(nodeName(n))}</b></span>`; tip.style.left = clamp(q.x, 110, st.vw - 110) + 'px'; tip.style.top = Math.max(44, q.top - 6) + 'px'; } else if(!hover) tip.hidden = true;
   }
-  const inBasket = (x, y) => { if(!st.haul) return false; const c = GARDEN.crateAt(st); return Math.abs(x - c.x) < 48 * c.z && y < c.y + 8 * c.z && y > c.y - 74 * c.z; };
   cv.addEventListener('pointerdown', e => { const [x, y] = local(e); if(!fruitAt(x, y, 14)) poke(x, y, true); stir(); wake(); });
   cv.addEventListener('pointermove', e => { if(e.pointerType !== 'mouse') return; const [x, y] = local(e), h = fruitAt(x, y, 14); setHover(h && h.id); greet(besideAt(x, y)?.id); if(!h) poke(x, y, false); stir(); wake(); });
   orbit(cv, {get:() => SPIN && active() ? st : null, wake(){ stir(); wake(); }, used(){ if(!hint.hidden) sayHint(false); }});
   cv.addEventListener('pointerleave', () => { setHover(null); greet(null); });
-  // Đây là chỗ để ngắm: chạm tán thì lá rung và rơi, chạm quả thì quả nảy, chạm giỏ thì cam nhún, chạm đất thì đất tơi ra. Triển khai mục tiêu nằm ở tab Mục tiêu.
+  // Đây là chỗ để ngắm: chạm tán thì lá rung và rơi, chạm quả thì quả nảy, chạm đất thì đất tơi ra. Triển khai mục tiêu nằm ở tab Mục tiêu.
   cv.addEventListener('click', e => {
-    const [x, y] = local(e), h = fruitAt(x, y, touchUI.matches ? 24 : 14), kin = !h && !inBasket(x, y) && besideAt(x, y);
+    const [x, y] = local(e), h = fruitAt(x, y, touchUI.matches ? 24 : 14), kin = !h && besideAt(x, y);
     if(kin){ greet(null); YARD.walk(kin.id); return; }
     if(h){ setHover(h.id, h.ripe); const f = st.seats.find(q => q.id === h.id); if(f && !f.pop && !calm.matches) f.s = .72; burst(h.x, h.y, 3, 'leaf'); clearTimeout(tipEnd); tipEnd = setTimeout(() => setHover(null), 3200); }
-    else{ setHover(null); if(inBasket(x, y)){ if(!calm.matches) st.hop = 1; } else if(!onTree(x, y) && !calm.matches) dig(bits, st, x, y); }
+    else{ setHover(null); if(!onTree(x, y) && !calm.matches) dig(bits, st, x, y); }
     stir(); wake();
   });
   pill.addEventListener('click', () => { if(peek >= 0) setPeek(-1); });
@@ -8705,7 +8721,7 @@ const TREEV = (() => {
       const D = Math.min(2, window.devicePixelRatio || 1), size = root ? treeSize(root) : 0, T = treeOf(root), k = Math.min(H * .84 / 600, W * .9 / 620), gy = H * .92, x = c.getContext('2d');
       c.width = Math.round(W * D); c.height = Math.round(H * D);
       const lay = canvas(c.width, c.height), back = canvas(c.width, c.height);
-      const view = {W, H, dpr:D, gy0:gy, ox0:W / 2, vw:W, sky:8, floor:H - 4, k, tree:T, seed:!root || !childrenOf(root.id).length, seats:root ? GARDEN.seat(T, krsOf(root)).map(f => ({...f, v:f.k.v, lit:0, pop:0, s:1})) : [], ...guestsOf(root), haul:guestsOf(root).basket, L:size, t:0, wind:0, touch:null, back, layer:lay, squash:1};
+      const view = {W, H, dpr:D, gy0:gy, ox0:W / 2, vw:W, sky:8, floor:H - 4, k, tree:T, seed:!root || !childrenOf(root.id).length, seats:root ? GARDEN.seat(T, krsOf(root)).map(f => ({...f, v:f.k.v, lit:0, pop:0, s:1})) : [], ...guestsOf(root), L:size, t:0, wind:0, touch:null, back, layer:lay, squash:1};
       GARDEN.weather(x, view, 0, GARDEN.frame(x, view));
     });
   }
@@ -8770,7 +8786,7 @@ const PLOT = (() => {
   function tile(el, kind=''){
     const still = !!kind, mini = kind === 'mini';
     const [cv, wx] = el.querySelectorAll('canvas'), g = cv.getContext('2d'), wg = wx.getContext('2d'), name = el.querySelector('.plot-n');
-    const st = {W:0, H:0, L:0, t:Math.random() * 40, wind:0, touch:{x:0, y:0, p:0}, mound:0, pull:0, catch:0, bugs:0, flora:0, haul:0, basket:0, squash:1, fade:0, seats:[], live:!mini && !calm.matches};
+    const st = {W:0, H:0, L:0, t:Math.random() * 40, wind:0, touch:{x:0, y:0, p:0}, mound:0, pull:0, catch:0, bugs:0, flora:0, squash:1, fade:0, seats:[], live:!mini && !calm.matches};
     let root = null, seatKey = '', real = 0, L = 0, from = 0, to = 0, t0 = 0, dur = 0, care = -1, due = 0, sip = 0, reach = 0, bits = [], area = null, dirty = true, cheer = null, open = false, bloom = 0, look = '', inked = 0;
     const idle = () => care < 0 && !dur && !due && !bloom;
     function label(){ const t = root ? `Cây “${nodeName(root)}”: ${st.seed ? STAGES[0][0] : STAGES[stageOf(L)][0]}. Bấm để ngắm cây` : ''; if(t && !still) el.setAttribute('aria-label', t); }
@@ -8791,7 +8807,7 @@ const PLOT = (() => {
       if(!r){ root = null; st.tree = GARDEN.growTree(23); st.seats = []; real = L = from = to = 0; name.hidden = true; dirty = true; return false; }
       const v = guestsOf(r); if(hostGuests(st, v, open, cheer)) dirty = true;
       if(still){
-        const size = treeSize(r), krs = TREEV.krsOf(r), key = [r.id, size, v.bugs, v.flora, v.basket].join() + krs.map(k => k.id + k.v).join();
+        const size = treeSize(r), krs = TREEV.krsOf(r), key = [r.id, size, v.bugs, v.flora].join() + krs.map(k => k.id + k.v).join();
         if(key === seatKey) return false;
         seatKey = key; root = r; st.tree = plant(r); real = L = from = to = size; reach = stageOf(L);
         st.seats = GARDEN.seat(st.tree, krs).map(f => Object.assign(f, {v:f.k.v, goal:f.k.v, lit:0, pop:0, s:1}));
@@ -8851,7 +8867,7 @@ const PLOT = (() => {
       }
       for(const f of st.seats){ if(f.s < 1) f.s = Math.min(1, f.s + dt * 1.6); if(f.pop > 0){ f.pop += dt / 1.1; if(f.pop >= 1) f.pop = 0; } }
       const sky = GARDEN.air().key + mood.key; if(sky !== look){ look = sky; dirty = true; }      // sang giờ khác hoặc trời đổi
-      const busy = care >= 0 || dur > 0 || bloom > 0 || bits.length > 0 || st.mound > 0 || st.hop > 0 || st.touch.p > .02 || mood.moving || st.seats.some(f => f.pop > 0 || f.s < 1);
+      const busy = care >= 0 || dur > 0 || bloom > 0 || bits.length > 0 || st.mound > 0 || st.touch.p > .02 || mood.moving || st.seats.some(f => f.pop > 0 || f.s < 1);
       if(busy || wind > 0 || dirty){
         dirty = false; st.L = L; st.t += wind > 0 || busy ? dt : 0; st.wind = wind + st.touch.p * .5; st.touch.p *= Math.pow(.06, dt);
         st.air = now / 1000; area = GARDEN.frame(g, st);
@@ -8879,7 +8895,6 @@ const PLOT = (() => {
       // rê hoặc chạm vào cây đang mở to: lá rung, chạm mạnh thì rơi vài lá; chạm đất thì đất tơi ra
       poke(x, y, hard){
         const on = area?.r && Math.hypot(x - area.x, y - area.y) < area.r * 1.2;
-        if(hard && st.haul){ const c = GARDEN.crateAt(st); if(Math.abs(x - c.x) < 48 * c.z && y < c.y + 8 * c.z && y > c.y - 74 * c.z){ st.hop = 1; return; } }
         if(on) st.touch = {x:(x - st.ox) / st.s, y:(y - st.gy) / st.s, p:hard ? 1 : Math.max(st.touch.p, .55)};
         if(hard){ if(on && L > .03){ burstBits(bits, st, x, y, 5, 'leaf'); if(L >= .36) burstBits(bits, st, x, y, 3, 'petal'); } else dig(bits, st, x, y); }
       },
@@ -9092,7 +9107,7 @@ const PLOT = (() => {
 // =====================================================
 const YARD = (() => {
   const {clamp, mix, mood, canvas, SPOTS} = GARDEN, host = $('gdHome'), box = $('gdYard'), cv = $('yardCv'), g = cv.getContext('2d'), tip = $('yardTip'), keys = $('yardKeys'), noteEl = $('yardNote');
-  const st = {W:0, H:0, L:0, t:0, wind:0, name:'day', tree:null, seats:[], touch:null, bugs:0, flora:0, haul:0, basket:0, yaw:0, squash:1, fade:0, live:true, whole:true, lit:0, k:1};
+  const st = {W:0, H:0, L:0, t:0, wind:0, name:'day', tree:null, seats:[], touch:null, bugs:0, flora:0, yaw:0, squash:1, fade:0, live:true, whole:true, lit:0, k:1};
   let list = [], area = null, hot = null, lively = 0, raf = 0, last = 0, drawn = 0, gust = 0, rest = 0, dpr = 1, noteOpen = false, noteKey = '', bed = null, faced = '';
   const on = () => !document.hidden && ui.tab === 'garden' && !host.hidden && (bed || !box.hidden);
   const wake = () => { if(!raf) raf = requestAnimationFrame(tick); };
@@ -9105,7 +9120,7 @@ const YARD = (() => {
     return [mid, ...roots.filter(r => r !== mid).sort(old)].slice(0, SPOTS.length + 1).map((r, i) => { const [a, d] = i ? SPOTS[i - 1] : [0, 0]; return {r, x:Math.cos(a) * d, z:Math.sin(a) * d, turn:i ? i * 2.4 + 1 : 0}; });
   }
   const tagOf = r => { const y = String(perOf(r).y), n = nodeName(r); return n.includes(y) ? y : n.length > 12 ? n.slice(0, 11) + '…' : n; };
-  const item = (o, c) => { const v = guestsOf(o.r), dx = o.x - c.x, dz = o.z - c.z; return {id:o.r.id, no:TREEV.seedOf(o.r), kind:kindOf(o.r), krs:TREEV.krsOf(o.r), L:seenOf(o.r), bugs:v.bugs, flora:v.flora, haul:v.basket, tag:tagOf(o.r), at:[Math.atan2(dz, dx), Math.hypot(dx, dz)], turn:o.turn}; };
+  const item = (o, c) => { const v = guestsOf(o.r), dx = o.x - c.x, dz = o.z - c.z; return {id:o.r.id, no:TREEV.seedOf(o.r), kind:kindOf(o.r), krs:TREEV.krsOf(o.r), L:seenOf(o.r), bugs:v.bugs, flora:v.flora, tag:tagOf(o.r), at:[Math.atan2(dz, dx), Math.hypot(dx, dz)], turn:o.turn}; };
   // Các cây đứng quanh một cây, đúng chỗ của chúng trong vườn.
   function around(root){ const all = order(childrenOf(null).filter(r => r.id === root.id || childrenOf(r.id).length)), c = all.find(o => o.r.id === root.id); return c ? all.filter(o => o !== c).map(o => item(o, c)) : []; }
   function pick(trees, x, y){                             // cây ở phía trước được chạm trước
@@ -9158,7 +9173,7 @@ const YARD = (() => {
     if(bed){ bed.el.remove(); bed = null; }
     box.style.height = room + 'px'; dpr = Math.min(2, window.devicePixelRatio || 1);
     list = order(roots); const c = list[0], v = guestsOf(c.r);
-    Object.assign(st, {tree:TREEV.treeOf(c.r), seats:ripe(c.r), L:seenOf(c.r), seed:!childrenOf(c.r.id).length, bugs:v.bugs, flora:v.flora, haul:v.basket, basket:v.basket, tag:tagOf(c.r)}); if(st.seed) st.L = 0;
+    Object.assign(st, {tree:TREEV.treeOf(c.r), seats:ripe(c.r), L:seenOf(c.r), seed:!childrenOf(c.r.id).length, bugs:v.bugs, flora:v.flora, tag:tagOf(c.r)}); if(st.seed) st.L = 0;
     GARDEN.plant(st, list.slice(1).map(o => item(o, c)));
     const html = list.map(({r}) => `<button type="button" tabindex="0" data-gd-open="${r.id}" aria-label="Lại gần cây “${esc(nodeName(r))}”"></button>`).join(''); if(keys._h !== html){ keys._h = html; keys.innerHTML = html; }
     cv.setAttribute('aria-label', `Khu vườn có ${list.length} cây`);
@@ -10453,9 +10468,9 @@ function showTask(a, before, after, ok){
     : c.tool === 'bug' ? `Vừa ${oldTree(root) ? 'tỉa một cành khô' : 'bắt một con sâu'}${late ? `, còn ${late} việc quá hạn` : ''}`
     : c.tool === 'weed' ? `Vừa nhổ ${c.pulled} cụm cỏ${c.left ? `, còn ${c.left}` : ', gốc đã sạch'}`
     : c.tool === 'water' ? `Vừa tưới nước cho ${who}`
-    : c.tool === 'pick' ? `Giỏ cam tuần này: ${v.basket} quả`
+    : c.tool === 'pick' ? 'Vừa hái một quả cam'
     : c.tool === 'bee' ? 'Ong vừa về thụ phấn' : `Vừa vun gốc cho ${who}`;
-  PLOT.honor(root?.id, {lvl:0, gold:false, n:0, tool:bare ? 'mound' : c.tool, task:true, ok, note:n => careNote(0, head, n > 1 ? `Xong ${n} việc liền, gần nhất: ${a.title}` : a.title, careBar(goal, before, after), c.turn)});
+  PLOT.honor(root?.id, {lvl:0, gold:false, n:0, tool:bare ? 'mound' : c.tool, ok, note:n => careNote(0, head, n > 1 ? `Xong ${n} việc liền, gần nhất: ${a.title}` : a.title, careBar(goal, before, after), c.turn)});
 }
 // Mục tiêu vừa xong: tên, cấp cao nhất, quả được khoe trên cây và thanh tiến độ của mục tiêu bên trên.
 function winOf(ids, before, after){
@@ -11144,7 +11159,7 @@ document.documentElement.addEventListener('pointerleave', oneUnlit);
 let oneFresh = null;                             // thẻ vừa tạo: vệt sáng quét một lần khi nó hiện ở bảng ngày
 function showOneWin(a, ids, before, after, ok){
   const o = oneLvl(a), left = onesOf(a.one.src).filter(x => !isCompleted(x)).length, all = state.activities.filter(x => x.one && isCompleted(x)).length, w = ids.includes(a.krId) ? winOf(ids, before, after) : null, lvl = w ? w.lvl : CARE_BY_LVL[o] ?? 1;
-  PLOT.honor(rootIdOf(a.krId), {lvl, gold:true, n:ONE_BITS[o], ids:w?.ids, task:true, ok, note:() => careNote(lvl, `${oneMark(o)}Đã tốt hơn 1%`, w ? `${a.title}. Xong ${codeName(w.top)}: ${nodeName(w.named)}` : a.title, w?.bar || `<span>${all} lần tốt hơn 1%${left ? ` · còn ${left} thẻ của buổi này` : ''}</span>`)});
+  PLOT.honor(rootIdOf(a.krId), {lvl, gold:true, n:ONE_BITS[o], ids:w?.ids, ok, note:() => careNote(lvl, `${oneMark(o)}Đã tốt hơn 1%`, w ? `${a.title}. Xong ${codeName(w.top)}: ${nodeName(w.named)}` : a.title, w?.bar || `<span>${all} lần tốt hơn 1%${left ? ` · còn ${left} thẻ của buổi này` : ''}</span>`)});
 }
 // Buổi check-in & review vừa xong: cây thêm một nấc trên vòng gỗ của năm. Vòng có đủ số kỳ trong năm (53 tuần, 12 tháng, 4 quý), nấc nào đã review thì sáng.
 //   Lời ghi nhận nói vừa khép lại kỳ nào và kỳ sau có gì. Làm liền mấy buổi thì ghi nhận một lần, theo buổi lớn nhất.
