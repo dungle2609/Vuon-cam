@@ -1283,7 +1283,9 @@ section > .plot .seed-glow{left:74%}
 .plot-pop{--w:288px;--h:376px;display:flex;flex-direction:column;position:fixed;left:50%;top:50%;z-index:62;width:min(var(--w),calc(100vw - 28px));height:min(var(--h),calc(100dvh - 120px));margin:calc(min(var(--h),100dvh - 120px)/-2) 0 0 calc(min(var(--w),100vw - 28px)/-2);opacity:0;visibility:hidden;transform:translateY(14px) scale(.8);transition:opacity .22s,transform .42s cubic-bezier(.2,.9,.3,1.18),visibility 0s .3s;pointer-events:none;outline:0}
 .plot-pop.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .2s,transform .42s cubic-bezier(.2,.9,.3,1.18)}
 .plot-pop.lv0.show:not(.is-one){pointer-events:none}
-.plot-pop.lv1{--w:312px;--h:444px}
+.plot-pop.sz1:not(.is-one){--w:264px;--h:350px}
+.plot-pop.sz3:not(.is-one){--w:320px;--h:424px}
+.plot-pop.lv1{--w:328px;--h:452px}
 .plot-pop.lv2{--w:336px;--h:468px}
 .plot-pop.lv3{--w:366px;--h:508px}
 .plot-pop.lv4{--w:410px;--h:560px}
@@ -5313,9 +5315,9 @@ const LAW = {
   skyDone:.8,                                       // NẾU xong một việc THÌ trời dịu 0,8 bậc
   // Cỏ dại
   weedFrom:2, weedDay:2, weedMax:12,                // NẾU bỏ trống THÌ từ ngày thứ hai, mỗi ngày mọc thêm 2 cụm
-  weedDone:2,                                       // NẾU xong một việc THÌ bớt 2 cụm
+  weedDone:1,                                       // NẾU xong một việc THÌ nhổ đúng một cụm
   // Ngày làm dở và việc trễ hạn: luôn nhẹ hơn bỏ trống hẳn, không bao giờ tới mưa, không làm héo lá
-  partFrom:.2, partWeed:5,                          // NẾU hết ngày còn hơn 20% số việc đã xếp chưa xong THÌ sáng hôm sau mọc cỏ theo phần còn thiếu: thiếu 30% là 2 cụm, thiếu một nửa là 3 cụm, thiếu hết là 5 cụm
+  partFrom:.2, partWeed:5,                          // NẾU hết ngày còn hơn 20% số việc đã xếp chưa xong THÌ sáng hôm sau mọc cỏ theo phần còn thiếu: thiếu 30% là 2 cụm, thiếu một nửa là 3 cụm, thiếu hết là 5 cụm, và không bao giờ nhiều hơn số việc còn sót
   partHalf:.5, partSky:[.7, 1, 1.25, 1.45],         // NẾU thiếu từ một nửa trở lên THÌ trời có mây, nhiều ngày liền thì mây dày dần rồi dừng ở đó
   lateFrom:3, lateSky:.7,                           // NẾU đang có từ 3 việc quá hạn THÌ trời có mây cho tới khi còn dưới 3
   // Lá héo, lá rụng
@@ -5372,7 +5374,7 @@ function seasonOf(today){
   };
   for(let d = from; d < today; d = addDays(d, 1)){
     const o = days.get(d);
-    const p = due(d), part = p.n ? p.miss / p.n : 0, grow = () => { if(part > LAW.partFrom) g.weeds = Math.min(LAW.weedMax, g.weeds + Math.max(1, Math.round(LAW.partWeed * part))); };
+    const p = due(d), part = p.n ? p.miss / p.n : 0, grow = () => { if(part > LAW.partFrom) g.weeds = Math.min(LAW.weedMax, g.weeds + Math.min(p.miss, Math.max(1, Math.round(LAW.partWeed * part)))); };
     if(o){
       idle = 0; nurse(g, o.made, o.done); note(d, o.done, 0); grow(); if(part > LAW.partFrom) slip = {d, ...p};
       slack = part >= LAW.partHalf ? slack + 1 : 0; if(slack && !g.dry) g.sky = Math.max(g.sky, LAW.partSky[Math.min(slack, LAW.partSky.length) - 1]);
@@ -5857,6 +5859,137 @@ function veChumRoi(g, q, T, leafL, t) {                     // chùm vừa bị 
   g.restore();
 }
 
+/* chung/co-dai.js */
+/* CỎ DẠI: ba loài hay mọc trong vườn cam, và cảnh một cây bị nhổ bật cả rễ.
+   0 mần trầu: lá dài gập đôi, bẹ trắng, bông xoè như bàn tay, rễ chùm dày ôm chặt đất · 1 mã đề: lá bầu gân cung, bông thẳng như đuôi chuột, rễ mập từ một cổ ngắn · 2 cỏ gấu: lá bóng ba góc, bông nâu đỏ trên tán lá bắc, thân ngầm nối các củ đen.
+   Mỗi cây vẽ thật kỹ một lần ra giấy riêng rồi giữ lại, lúc chạy chỉ đặt hình nên nhẹ hơn vẽ từng lá. Gốc cây ở (0, 0), mặt đất là y = 0, rễ ở phía dưới. Cây cao 30 tới 38 đơn vị, rễ dài 18 tới 30: ngoài đời là cây cỏ một gang tay, thấp hơn cái xẻng, bằng nửa bình tưới. */
+const PX_CO = 7, coKho = new Map();                         // một đơn vị vẽ sẵn bằng mấy điểm ảnh
+function giayCo(id, x0, y0, x1, y1, ve) {                   // tờ giấy riêng cho một hình: [hình, x0, y0, rộng, cao]
+  if (coKho.has(id)) return coKho.get(id); if (coKho.size > 90) coKho.clear();
+  const c = canvas((x1 - x0) * PX_CO, (y1 - y0) * PX_CO), g = c.getContext('2d'); g.scale(PX_CO, PX_CO); g.translate(-x0, -y0); g.lineCap = g.lineJoin = 'round'; ve(g); const o = [c, x0, y0, x1 - x0, y1 - y0]; coKho.set(id, o); return o;
+}
+const datCo = (g, [c, x, y, w, h]) => g.drawImage(c, x, y, w, h);
+const DEM_CO = c => mixc(c, hex('#22355E'), .5);
+/* Một chiếc lá dài: p là sống lá từ gốc tới ngọn, w: chỗ rộng nhất. Hai nửa lá sáng tối khác nhau như lá gập đôi, có gân giữa và gân dọc. m: [gốc, giữa, ngọn]. */
+function laCo(g, p, w, m, gan = 1, no = .34) {
+  const n = p.length - 1, ria = [[], []], nua = p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(n, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = i / n, r = w / 2 * (t < no ? mix(.5, 1, smooth(0, no, t)) : Math.pow(1 - (t - no) / (1 - no), .72)); return [-(b[1] - a[1]) / d * r, (b[0] - a[0]) / d * r]; });
+  p.forEach((q, i) => { ria[0].push([q[0] + nua[i][0], q[1] + nua[i][1]]); ria[1].push([q[0] - nua[i][0], q[1] - nua[i][1]]); });
+  const to = k => { const q = g.createLinearGradient(...p[0], ...p[n]); m.forEach((c, i) => q.addColorStop([0, .45, 1][i], rgb(mixc(c, [255, 255, 226], k)))); return q; };
+  const phai = nua[n >> 1][0] * -.55 + nua[n >> 1][1] * -.84 > 0 ? 0 : 1;      // nửa nào ngửa lên phía nắng
+  for (const s of [0, 1]) { g.beginPath(); g.moveTo(...p[0]); ria[s].forEach(q => g.lineTo(...q)); for (let i = n; i >= 0; i--) g.lineTo(...p[i]); g.closePath(); g.fillStyle = to(s === phai ? .2 : -.02); g.fill(); }
+  if (gan) { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.strokeStyle = rgb(mixc(m[2], [255, 255, 232], .5), .75); g.lineWidth = w * .085; g.stroke(); for (const s of [0, 1]) { g.beginPath(); p.slice(1, n - 1).forEach((q, i) => { const z = [q[0] + (s ? -1 : 1) * nua[i + 1][0] * .5, q[1] + (s ? -1 : 1) * nua[i + 1][1] * .5]; i ? g.lineTo(...z) : g.moveTo(...z); }); g.strokeStyle = rgb(mixc(m[0], [10, 40, 10], .3), .3); g.lineWidth = w * .05; g.stroke(); } }
+}
+const songLa = (x, a, l, ru) => quad([x, 0], [x + Math.sin(a) * l * .45, -Math.cos(a) * l * .7 - l * .08], [x + Math.sin(a) * l * (1 + ru * .1), -Math.cos(a) * l + Math.abs(Math.sin(a)) * ru * l], 14);      // sống lá võng xuống vì nặng
+/* Phần trên mặt đất. i: cây thứ mấy (loài là i % 3) · heo 0 → 1: vừa bị nhổ thì lá rũ và ngả vàng. */
+function coHinh(i, dem, heo = 0) {
+  return giayCo(`co.${i}.${dem}.${heo}`, -46, -56, 46, 9, g => {
+    const R = rng(1201 + i * 31), k = i % 3, v = c => { let q = hex(c); if (heo) q = mixc(q, hex('#B59A4E'), heo * .62); return dem ? DEM_CO(q) : q; }, m = (...l) => l.map(v), ru = .26 + heo * .42, xoe = 1 + heo * .22, r1 = (a, b) => mix(a, b, R());
+    if (k === 0) {
+      const X = m('#4E6E22', '#6F922E', '#9DB748'), S = m('#5D7F27', '#86A83A', '#BACB62');
+      for (let j = 0; j < 9; j++) laCo(g, songLa((j - 4) * .5, ((j / 8 - .5) * 3 + r1(-.12, .12)) * xoe, r1(23, 33), ru), r1(2.3, 3), X);
+      for (const [a, l] of [[-.3, 32], [.16, 37], [.62, 29]]) {      // cọng và bông xoè năm nhánh, hạt xếp hai hàng như cái lược
+        const p = quad([0, 0], [Math.sin(a) * l * .2, -l * .6], [Math.sin(a * xoe) * l, -Math.cos(a) * l * (1 - heo * .16)], 10), [x, y] = p[10]; taper(g, p, 1.7, .9); g.fillStyle = rgb(v('#7C9A3A')); g.fill(); taper(g, p.map(q => [q[0] - .25, q[1]]), .5, .3); g.fillStyle = rgb(v('#C9D98A')); g.fill();
+        for (let b = 0; b < 5; b++) { const t = a + (b / 4 - .5) * 2.1 + r1(-.1, .1), d = r1(8, 10.5), e = quad([x, y], [x + Math.sin(t) * d * .5, y - Math.cos(t) * d * .62], [x + Math.sin(t) * d, y - Math.cos(t) * d + d * .1], 9); g.strokeStyle = rgb(v('#7A7A34')); g.lineWidth = .7; g.beginPath(); e.forEach((q, n) => n ? g.lineTo(...q) : g.moveTo(...q)); g.stroke();
+          e.slice(1).forEach(([u, w], n) => { for (const s of [-1, 1]) { g.save(); g.translate(u, w); g.rotate(t + s * .62); g.beginPath(); g.ellipse(0, -.95, .58, 1.35, 0, 0, TAU); g.fillStyle = rgb(v(['#8E9A44', '#A9A650', '#7F8A3C'][(n + b) % 3])); g.fill(); g.beginPath(); g.ellipse(-.16, -1.2, .2, .7, 0, 0, TAU); g.fillStyle = rgb(v('#DDD69A'), .85); g.fill(); g.restore(); } }); }
+      }
+      for (let j = 0; j < 7; j++) laCo(g, songLa((j - 3) * .7, ((j / 6 - .5) * 2.1 + r1(-.14, .14)) * xoe, r1(17, 28), ru * .9), r1(2.5, 3.3), S);
+      for (const a of [-.9, -.45, .05, .5, .95]) { const p = quad([a * 1.6, 1.4], [a * 3, -2], [Math.sin(a) * 9, -8 + Math.abs(a) * 2], 6); taper(g, p, 2.5, 1.3); const q = g.createLinearGradient(0, 1, 0, -8); q.addColorStop(0, rgb(v('#EDE9CF'))); q.addColorStop(.5, rgb(v('#C6D08E'))); q.addColorStop(1, rgb(v('#86A83A'), 0)); g.fillStyle = q; g.fill(); }      // bẹ lá trắng dẹt ở gốc
+    } else if (k === 1) {
+      const la = (a, l, sau) => {                           // lá bầu, năm gân cung chạy từ cuống tới ngọn, mép hơi gợn
+        const c = l * .34, b = l * .23, M = sau ? m('#3F6426', '#56802E', '#7C9E3C') : m('#547F2C', '#7DA63A', '#AECB5C'); g.save(); g.rotate(a * xoe); if (heo) g.transform(1, 0, 0, 1 - heo * .16, 0, 0);
+        taper(g, [[0, 0], [0, -c * .5], [0, -c]], 2, 1.5); g.fillStyle = rgb(v('#A9BD72')); g.fill(); taper(g, [[-.3, 0], [-.3, -c]], .6, .5); g.fillStyle = rgb(v('#E4DEBE')); g.fill();
+        const nua = s => { g.beginPath(); g.moveTo(0, -c + .8); g.bezierCurveTo(s * b * .7, -c - l * .02, s * b * 1.12, -c - l * .16, s * b, -c - l * .3); g.quadraticCurveTo(s * b * 1.06, -c - l * .36, s * b * .86, -c - l * .43); g.bezierCurveTo(s * b * .62, -c - l * .56, s * b * .2, -l * .97, 0, -l); g.closePath(); }, sang = Math.cos(a) * -.5 - Math.sin(a) * .8 < 0 ? -1 : 1;
+        for (const s of [-1, 1]) { nua(s); const q = g.createLinearGradient(0, -c, 0, -l); M.forEach((x, n) => q.addColorStop([0, .5, 1][n], rgb(mixc(x, [255, 255, 226], s === sang ? .13 : 0)))); g.fillStyle = q; g.fill(); }
+        for (const s of [-1, 1]) for (const f of [.4, .78]) { g.beginPath(); g.moveTo(0, -c); g.bezierCurveTo(s * b * f * 1.1, -c - l * .12, s * b * f * 1.1, -c - l * .4, s * b * .04, -l * .95); g.strokeStyle = rgb(mixc(M[0], [14, 44, 10], .25), .55); g.lineWidth = .62; g.stroke(); g.translate(-.35, 0); g.strokeStyle = rgb(mixc(M[2], [255, 255, 230], .4), .5); g.lineWidth = .34; g.stroke(); g.translate(.35, 0); }
+        g.beginPath(); g.moveTo(0, -c); g.lineTo(0, -l * .97); g.strokeStyle = rgb(v('#D7E3A2'), .85); g.lineWidth = .7; g.stroke(); g.restore();
+      };
+      for (const [a, l] of [[-1.5, 27], [1.46, 28], [-1.12, 28], [1.06, 27], [-.12, 25]]) la(a + r1(-.08, .08), l * r1(.94, 1.06), 1);
+      for (const [a, l] of [[-.16, 38], [.24, 33], [.02, 28]]) {      // bông: nửa dưới là cọng trơn, nửa trên hạt dày kín, chóp còn nụ xanh
+        const p = quad([0, -2], [Math.sin(a) * l * .3, -l * .55], [Math.sin(a * xoe) * l, -Math.cos(a) * l * (1 - heo * .14)], 26); taper(g, p, 1.3, .8); g.fillStyle = rgb(v('#8FA552')); g.fill();
+        for (let j = 11; j < 26; j++) { const [x, y] = p[j], w = 1.75 * Math.sin(Math.PI * mix(.22, .86, (j - 11) / 15)); for (let n = 0; n < 5; n++) { const u = (n - 2) / 2; g.beginPath(); g.ellipse(x + u * w, y + (n % 2) * .55, .55, .8, u * .5, 0, TAU); g.fillStyle = rgb(v(j > 22 ? '#A9B75A' : ['#7A5630', '#9A7040', '#B98E54', '#8A6236', '#6A4826'][(n + j) % 5])); g.fill(); } }
+      }
+      for (const [a, l] of [[-.76, 25], [.72, 25], [-.34, 20], [.36, 19], [1.26, 17]]) la(a + r1(-.08, .08), l * r1(.94, 1.06), 0);
+    } else {
+      const X = m('#2F5A2A', '#457C32', '#79A646'), S = m('#3C6E30', '#5C983A', '#A3C75C');
+      for (let j = 0; j < 7; j++) laCo(g, songLa((j - 3) * .45, ((j / 6 - .5) * 2.6 + r1(-.1, .1)) * xoe, r1(20, 30), ru), r1(2, 2.6), X, 1, .2);
+      for (const [a, l] of [[.06, 36], [-.36, 29]]) {
+        const p = quad([0, 0], [Math.sin(a) * l * .2, -l * .6], [Math.sin(a * xoe) * l, -Math.cos(a) * l * (1 - heo * .14)], 10), [x, y] = p[10]; taper(g, p, 1.9, 1.3); g.fillStyle = rgb(v('#4C7F34')); g.fill(); taper(g, p.map(q => [q[0] - .3, q[1]]), .6, .4); g.fillStyle = rgb(v('#A8CB72')); g.fill();
+        g.save(); g.translate(x, y); for (const [b, d] of [[-1.5, 13], [-.72, 11], [1.02, 14], [1.6, 9]]) laCo(g, songLa(0, b * xoe, d, .34), 1.7, S, 1, .16);      // lá bắc
+        for (const b of [-1.15, -.62, -.16, .3, .78, 1.24]) { const d = r1(4, 7), ex = Math.sin(b) * d, ey = -Math.cos(b) * d; g.strokeStyle = rgb(v('#6E9A48')); g.lineWidth = .6; g.beginPath(); g.moveTo(0, 0); g.lineTo(ex, ey); g.stroke(); for (const c of [-.6, -.2, .25, .66]) { g.save(); g.translate(ex, ey); g.rotate(b + c); g.beginPath(); g.ellipse(0, -2.7, .72, 2.9, 0, 0, TAU); g.fillStyle = rgb(v(c < 0 ? '#7E3520' : '#A24E2C')); g.fill(); g.beginPath(); for (let n = 0; n < 4; n++) { g.moveTo(-.55, -1 - n * 1.15); g.lineTo(.2, -1.5 - n * 1.15); } g.strokeStyle = rgb(v('#E2A878'), .8); g.lineWidth = .26; g.stroke(); g.restore(); } }
+        g.restore();
+      }
+      for (let j = 0; j < 6; j++) laCo(g, songLa((j - 2.5) * .55, ((j / 5 - .5) * 1.9 + r1(-.14, .14)) * xoe, r1(15, 24), ru * .9), r1(2.1, 2.8), S, 1, .2);
+    }
+  });
+}
+/* Bộ rễ, chỉ lộ ra khi cây bị kéo lên. Rễ con mọc từ rễ cái, màu nhạt dần về đầu rễ. */
+function coRe(i, dem) {
+  return giayCo(`re.${i % 3}.${dem}`, -34, -6, 34, 40, g => {
+    const k = i % 3, R = rng(77 + k * 13), v = (c, a) => rgb(dem ? DEM_CO(hex(c)) : hex(c), a), r1 = (a, b) => mix(a, b, R());
+    const re = (x, y, a, l, w, c, con = 4) => {             // một sợi rễ ngoằn ngoèo
+      const p = [[x, y]]; let t = a; for (let j = 0; j < 9; j++) { t += r1(-.34, .34) + (Math.PI / 2 - t) * .05; const q = p[p.length - 1]; p.push([q[0] + Math.cos(t) * l / 9, q[1] + Math.sin(t) * l / 9]); }
+      taper(g, p, w * 1.25, w * .3); g.fillStyle = v(c[0]); g.fill(); taper(g, p.map(q => [q[0] - w * .14, q[1] - w * .1]), w * .7, w * .14); g.fillStyle = v(c[1]); g.fill(); if (con) for (let j = 0; j < con; j++) { const q = p[2 + (R() * 7 | 0)], s = R() < .5 ? -1 : 1; re(q[0], q[1], a + s * r1(.5, 1.2), l * r1(.14, .3), w * .42, c, 0); }
+      return p;
+    };
+    if (k === 0) { for (let j = 0; j < 26; j++) re(r1(-3.4, 3.4), r1(0, 1.4), Math.PI / 2 + (j / 25 - .5) * 2 + r1(-.12, .12), r1(17, 30), r1(.7, 1.15), [['#A98652', '#F1DDB0'], ['#94703E', '#DDBF86']][j % 2], 4); }
+    else if (k === 1) {
+      for (let j = 0; j < 16; j++) re((j / 15 - .5) * 6, r1(2, 5), Math.PI / 2 + (j / 15 - .5) * 2.2 + r1(-.14, .14), r1(16, 27), r1(1.2, 1.9), [['#B59A6C', '#FBF1D6'], ['#A3865A', '#EBD9B0']][j % 2], 5);
+      const q = g.createLinearGradient(-4.6, 0, 4.6, 0); q.addColorStop(0, v('#6B4A2C')); q.addColorStop(.35, v('#C79C6A')); q.addColorStop(1, v('#573A22')); g.beginPath(); g.moveTo(-4.4, -1.4); g.bezierCurveTo(-5, 4, -3, 8.4, 0, 8.6); g.bezierCurveTo(3, 8.4, 5, 4, 4.4, -1.4); g.closePath(); g.fillStyle = q; g.fill(); g.strokeStyle = v('#4A301C', .6); g.lineWidth = .5; for (const y of [1, 3.4, 5.8]) { g.beginPath(); g.ellipse(0, y - .6, 4.2 - y * .22, 1.2, 0, .2, Math.PI - .2); g.stroke(); }      // cổ rễ có ngấn
+    } else {
+      const cu = (x, y, r, a) => { for (let j = 0; j < 5; j++) re(x, y + r * .5, Math.PI / 2 + (j / 4 - .5) * 2 + a * .3, r1(6, 11), .6, ['#7C5C38', '#C7A472'], 1); g.save(); g.translate(x, y); g.rotate(a); const q = g.createRadialGradient(-r * .4, -r * .4, r * .1, 0, 0, r * 1.4); q.addColorStop(0, v('#B07A50')); q.addColorStop(.45, v('#5E3621')); q.addColorStop(1, v('#2A150C')); g.beginPath(); g.ellipse(0, 0, r * 1.4, r, 0, 0, TAU); g.fillStyle = q; g.fill(); g.strokeStyle = v('#D9A878', .5); g.lineWidth = .4; for (const u of [-.6, 0, .6]) { g.beginPath(); g.ellipse(u * r, 0, r * .3, r * .9, 0, -1.4, 1.4); g.stroke(); } g.beginPath(); g.moveTo(r * 1.3, 0); g.quadraticCurveTo(r * 1.8, -r * .2, r * 2, -r * .8); g.lineWidth = .8; g.strokeStyle = v('#EBDDB8'); g.stroke(); g.restore(); };
+      for (let j = 0; j < 14; j++) re(r1(-2.6, 2.6), r1(2, 5), Math.PI / 2 + (j / 13 - .5) * 1.8, r1(14, 25), r1(.6, .95), ['#8E6C42', '#DCBE8C'], 3);
+      for (const [a, l, r] of [[.42, 21, 3.4], [2.62, 18, 3], [1.62, 23, 3.7]]) { const p = re(0, 4, a, l, 1.5, ['#5A3A20', '#A87C50'], 0), e = p[9]; cu(e[0], e[1], r, a - 1); }      // thân ngầm và củ
+      const q = g.createRadialGradient(-1.6, 1, .4, 0, 2.4, 5.4); q.addColorStop(0, v('#D09A6A')); q.addColorStop(.5, v('#7C4A2C')); q.addColorStop(1, v('#3A1E12')); g.beginPath(); g.ellipse(0, 2.4, 4, 4.8, 0, 0, TAU); g.fillStyle = q; g.fill();
+    }
+  });
+}
+/* Cục đất còn bám quanh cổ rễ: nhiều viên to nhỏ, viên nào cũng có mặt sáng phía trên và bóng phía dưới. */
+function vienDat(g, x, y, r, a, dat, sang = .3) {
+  const f = a % 1, p = [[-1, .06], [-.72 - f * .1, -.56], [-.1 + f * .3, -.78 - f * .12], [.62, -.6 + f * .2], [1, .02], [.66 - f * .2, .56], [-.1, .7], [-.74, .5]]; g.save(); g.translate(x, y); g.rotate(a > 1.5 ? a - 3 : a * .4); if (a > 1.5) g.scale(-1, 1);
+  const vien = (k, dx, dy, c) => { g.beginPath(); p.forEach(([u, v], i) => { const [m, n] = p[(i + 1) % 8], q = [(u + m) / 2 * r * k + dx, (v + n) / 2 * r * k + dy]; i ? g.quadraticCurveTo(u * r * k + dx, v * r * k + dy, ...q) : g.moveTo(...q); }); g.quadraticCurveTo(p[0][0] * r * k + dx, p[0][1] * r * k + dy, (p[0][0] + p[1][0]) / 2 * r * k + dx, (p[0][1] + p[1][1]) / 2 * r * k + dy); g.fillStyle = rgb(c); g.fill(); };
+  vien(1, 0, 0, mixc(dat, [22, 10, 8], .34)); vien(.8, 0, -r * .13, dat); vien(.42, -r * .12, -r * .3, mixc(dat, [255, 228, 190], sang)); g.restore();
+}
+function cucDat(i, dem) {
+  return giayCo(`cuc.${i % 3}.${dem}`, -18, -6, 18, 24, g => { const R = rng(19 + i % 3); for (let j = 0; j < 90; j++) { const t = j / 90, a = R() * TAU, q = Math.sqrt(R()) * (1 - t * .16), x = Math.cos(a) * 12.4 * q, y = 8 + Math.sin(a) * 9.4 * q; let c = hex(SOIL[Math.min(3, (t * 2.4 + R() * 1.3) | 0)]); if (dem) c = DEM_CO(c); vienDat(g, x, y, mix(3.4, 1.1, t) * mix(.8, 1.2, R()), R() * 3, c, .22); } });
+}
+/* Miệng hố cây cỏ để lại, nhìn chếch từ trên xuống. mo 0 → 1: há ra · lap 0 → 1: đất tơi trôi xuống lấp lại, chỉ còn một vạt đất mới xới. dat: bốn màu đất của cảnh. */
+function hoDat(g, z, mo, lap, dat) {
+  if (mo <= .01) return; const R = rng(401), w = 13.5 * z * mix(.5, 1, mo), h = w * .33, sau = 1 - lap; g.save();
+  g.beginPath(); g.ellipse(0, 0, w * 1.55, h * 1.6, 0, 0, TAU); g.fillStyle = rgb(mixc(dat[1], dat[0], .35), .55 * mo); g.fill();
+  for (let i = 0; i < 9; i++) { const a = -Math.PI * mix(.04, .96, i / 8); vienDat(g, Math.cos(a) * w * 1.14, Math.sin(a) * h * 1.16, mix(1.5, 3, R()) * z * mo, R() * 3, dat[1 + (R() * 2.6 | 0)]); }      // gờ đất phía sau
+  if (sau > .02) { const q = g.createLinearGradient(0, -h, 0, h); q.addColorStop(0, rgb(mixc(dat[0], [8, 3, 3], .74), sau)); q.addColorStop(.55, rgb(mixc(dat[0], [12, 5, 4], .5), sau)); q.addColorStop(1, rgb(mixc(dat[0], dat[1], .5), sau)); g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, TAU); g.fillStyle = q; g.fill(); g.beginPath(); g.ellipse(0, h * .1, w * .94, h * .84, 0, .25, Math.PI - .25); g.strokeStyle = rgb(dat[2], .5 * sau); g.lineWidth = 1.1 * z; g.stroke(); }
+  if (lap > .02) for (let i = 0; i < 26; i++) { const a = R() * TAU, q = Math.sqrt(R()), k = clamp(lap * 1.5 - i / 52); if (k > 0) vienDat(g, Math.cos(a) * w * q * mix(1.2, .95, k), Math.sin(a) * h * q * mix(1.2, .95, k) - 1.2 * z * lap, mix(1.5, 3.1, R()) * z * k, R() * 3, dat[1 + (R() * 2.9 | 0)]); }
+  for (let i = 0; i < 11; i++) { const a = Math.PI * mix(.03, .97, i / 10); vienDat(g, Math.cos(a) * w * 1.16, Math.sin(a) * h * 1.2, mix(1.7, 3.5, R()) * z * mo, R() * 3, dat[1 + (R() * 2.9 | 0)]); }      // gờ đất phía trước
+  g.restore();
+}
+/* Một cây cỏ bị nhổ, u: 0 → 1. Lay ba nhịp, mỗi nhịp gốc nhích lên một chút và đất quanh gốc nứt phồng · bật gốc · rũ đất hai cái · văng ra ngoài luống rồi héo.
+   Trả về, theo đơn vị cỏ: cao: gốc cách mặt đất · x: lệch ngang (dương là ra xa cây cam) · nga: ngả · uon: lá uốn ngược chiều chuyển động · keo: đang kéo căng tới đâu · bong: đất còn bám rễ · ho, lap: cái hố · heo · mo: còn rõ tới đâu */
+const LAY = [[.22, .31, 0, 2.4], [.31, .41, 2.4, 5.4], [.41, .52, 5.4, 9.6]];
+function nhipNho(u) {
+  let cao = 0, keo = 0, nga = 0, x = 0, uon = 0; for (const [a, b, c, d] of LAY) if (u >= a) { const s = clamp((u - a) / (b - a)), e = 1 - Math.pow(1 - Math.min(1, s * 1.7), 3); cao = mix(c, d, e) + Math.sin(Math.min(1, s * 1.25) * Math.PI) * 1.3; keo = Math.sin(s * Math.PI); nga = .1 * keo * (c === 2.4 ? -1 : 1.2); }
+  const bat = smooth(.52, .6, u), ru = smooth(.6, .63, u) * (1 - smooth(.76, .8, u)), v = clamp((u - .78) / .22), lac = Math.sin((u - .6) / .18 * Math.PI * 4);
+  if (u > .52) { cao = mix(9.6, 43, 1 - Math.pow(1 - bat, 2.4)) + Math.sin(bat * Math.PI) * 5; keo = 0; nga = .1 + .2 * bat; }
+  x += lac * 4.6 * ru; uon = -.3 * keo * Math.sign(nga || 1) * .4 - .3 * Math.cos((u - .6) / .18 * Math.PI * 4) * ru;
+  if (v > 0) { cao = mix(43, 2.6, v * v) + Math.sin(v * Math.PI) * 13; x = v * 47; nga = mix(.3, 1.62, smooth(0, .9, v)); uon = -.34 * Math.sin(v * Math.PI); }
+  return { cao, x, nga, uon, keo, bat, ru, lac, v, phong: smooth(.2, .5, u) * (1 - bat), bong: mix(1, .3, smooth(.6, .78, u)), ho: smooth(.5, .56, u), lap: smooth(.72, .97, u), heo: smooth(.5, 1, u), mo: 1 - smooth(.9, 1, v) };
+}
+/* Vẽ cây cỏ thứ i đang bị nhổ. x, y: chỗ gốc trong khung · z: một đơn vị bằng mấy px · dir: phía ngoài luống · dat: bốn màu đất. Rễ còn nằm dưới đất thì bị mặt đất che. chia(g, u, x, y, z, dir): vẽ cái chĩa; lúc cắm và bẩy thì nó ở trước cây cỏ, lúc nâng lên thì nằm dưới cục đất để thấy trọn bộ rễ. */
+function veNho(g, i, x, y, z, h, dir, u, lean, dem, dat, chia) {
+  const o = nhipNho(u), k = h * z, R = rng(907 + i); g.save(); g.translate(x, y); hoDat(g, z, o.ho, o.lap, dat);
+  if (o.phong > .01) { const w = 15 * z; g.beginPath(); g.ellipse(0, 1.4 * z, w * 1.3, 4.6 * z, 0, 0, TAU); g.fillStyle = 'rgba(34,16,10,.32)'; g.fill(); for (let j = 0; j < 7; j++) { const a = -Math.PI * mix(.06, .94, j / 6); vienDat(g, Math.cos(a) * w * .8, Math.sin(a) * 4 * z - 1.4 * z * o.phong, mix(1.6, 3.4, R()) * z * o.phong, R() * 3, dat[1 + (R() * 2.4 | 0)]); } }      // đất phồng lên phía sau gốc
+  if (chia && u >= .54) { g.save(); g.translate(-x, -y); chia(g, u, x, y, z, dir); g.restore(); }
+  if (o.v > .55) { g.beginPath(); g.ellipse(dir * o.x * z, 2.4 * z, 26 * k, 4 * k, 0, 0, TAU); g.fillStyle = `rgba(34,16,10,${.26 * smooth(.55, 1, o.v) * o.mo})`; g.fill(); }
+  g.save(); if (o.v < .3) { g.beginPath(); g.rect(-400 * z, -400 * z, 800 * z, 400 * z + 2.6 * z); g.clip(); }
+  g.globalAlpha *= o.mo; g.translate(dir * o.x * z, -o.cao * z); g.rotate(dir * o.nga); g.scale(k, k);
+  if (o.cao > .4) { g.save(); g.transform(1, 0, uonRe(o), 1, 0, 0); datCo(g, coRe(i, dem)); g.restore(); g.save(); g.translate(0, 1); g.scale(o.bong, o.bong); datCo(g, cucDat(i, dem)); g.restore(); }
+  g.transform(1 - .05 * o.keo, 0, -(lean + dir * o.uon), 1 + .09 * o.keo, 0, 0); datCo(g, coHinh(i, dem)); if (o.heo > .02) { g.globalAlpha *= o.heo; datCo(g, coHinh(i, dem, 1)); }
+  g.restore();
+  if (o.phong > .01) for (let j = 0; j < 10; j++) { const a = Math.PI * mix(.02, .98, j / 9); vienDat(g, Math.cos(a) * 12 * z * mix(.6, 1.1, R()), (1.2 + Math.sin(a) * 3.4 - 1.8 * o.phong) * z, mix(1.7, 3.8, R()) * z * o.phong, R() * 3, dat[1 + (R() * 2.9 | 0)]); }      // và phía trước, nứt thành từng tảng
+  if (chia && u < .54) { g.translate(-x, -y); chia(g, u, x, y, z, dir); }
+  g.restore(); return o;
+}
+const uonRe = o => o.lac * .34 * o.ru + (o.v > 0 ? .2 : 0);      // rễ đung đưa khi rũ
+
 /* chung/do-quy.js */
 /* ĐỘ QUÝ: giống càng quý thì ánh sáng đi càng sâu vào cây. Mọi thứ nằm trên chính cái cây và luống đất của nó,
    không thêm đồ vật, con vật hay hạt bay, và không vẽ gì lên nền trời để mặt trời, mặt trăng luôn nguyên vẹn.
@@ -6198,6 +6331,25 @@ function danBuom(g, st, area, now, muon, toi) {
   }
 }
 
+/* chung/dung-cu.js */
+/* DỤNG CỤ LÀM VƯỜN: phần chung của mọi bộ dụng cụ trong kho vật phẩm. Mỗi động tác chăm cây cầm đúng món của nó: nhổ cỏ thì chĩa, tưới thì bình, vun gốc thì xẻng, bón thì gáo, tỉa thì kéo, bắt sâu thì kẹp.
+   Hình của từng bộ nằm ở vat-pham/bo-dung-cu/. Cảnh diễn (đi vào từ đâu, làm mấy nhịp) nằm trong app, đoạn ĐỘNG TÁC CHĂM CÂY.
+   Mỗi món vẽ quanh điểm làm việc của nó: đầu răng chĩa, mũi xẻng, chốt kéo, đầu kẹp, giữa thân bình, giữa lòng gáo. Tay cầm luôn hướng lên trên. Một đơn vị bằng đơn vị vẽ cỏ dại, nên dụng cụ và cỏ luôn đúng tỉ lệ. */
+const DUNG_CU = {};                                         // mã bộ → khai báo, do các tệp vat-pham/bo-dung-cu/ điền vào
+const BO = { dung: 'donggo' };                              // vườn đang dùng bộ nào
+/* Cầm một món lên. x, y: điểm làm việc ở đâu trong khung · z: một đơn vị bằng mấy px · goc: xoay quanh điểm làm việc · way: -1 là lật ngang · a: rõ tới đâu · dem: ban đêm. Các ô còn lại đưa thẳng cho món đó.
+   Trả về hàm đổi một điểm trên món (theo đơn vị của nó) thành chỗ trong khung. */
+function cam(g, mon, x, y, z, { goc = 0, way = 1, a = 1, dem = 0, ...o } = {}) {
+  const D = DUNG_CU[BO.dung][mon], c = Math.cos(goc), s = Math.sin(goc), mau = q => dem ? rgb(mixc(hex(q), hex('#1E2C55'), .5)) : q;
+  if (a > .01) {
+    g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(way * z, z); g.rotate(goc); g.lineJoin = g.lineCap = 'round';
+    const to = (x0, y0, x1, y1, l) => { const q = g.createLinearGradient(x0, y0, x1, y1); l.forEach(([u, m]) => q.addColorStop(u, mau(m))); return q; };
+    D.ve({ g, to, mau, ong(p, w0, w1, l) { l.forEach(([k, m, dy = 0]) => { taper(g, p.map(([u, v]) => [u, v + dy]), w0 * k, w1 * k); g.fillStyle = mau(m); g.fill(); }); }, ...o });      // ong: khúc tròn thon dần, vẽ chồng từ sẫm tới sáng
+    g.restore();
+  }
+  return ([u, v]) => [x + way * z * (u * c - v * s), y + z * (u * s + v * c)];
+}
+
 /* chung/moc-dau-tien.js */
 /* CÁC MỐC ĐẦU TIÊN: mỗi thứ của cây đều có một cái đầu tiên, ra trước và đứng một mình một lúc, rồi những cái khác mới theo sau.
    Con số là độ lớn của cây (0 → 1) lúc cái đầu tiên đã nhìn rõ mà cái thứ hai chưa ra. */
@@ -6363,6 +6515,65 @@ DOI_BUOM.phuongchanh = {
     gan(nen[1], .011, mat ? .9 : .75);
   
   }
+};
+
+/* vat-pham/bo-dung-cu/donggo.js */
+/* Bộ đồng và gỗ: bình tưới đồng, chĩa và xẻng cán gỗ, gáo dừa cán tre, kéo tỉa tay cầm sơn đỏ, kẹp tre. */
+const VAN_GO = [[0, '#6B3716'], [.22, '#B87238'], [.42, '#EDB878'], [.62, '#C07C40'], [1, '#6A3614']], THEP = [[0, '#68757C'], [.28, '#C9D3D8'], [.45, '#FBFDFE'], [.62, '#AEBAC0'], [1, '#5F6C73']], THAU = [[0, '#8A5A16'], [.35, '#FFE9A6'], [.6, '#D9A440'], [1, '#7E4F12']];
+const canGo = (g, to, y0, y1) => {                          // cán gỗ tiện: thắt ở cổ, phình giữa, đuôi tròn
+  const h = y1 - y0, p = (u, w) => [w, y0 + h * u]; g.beginPath(); g.moveTo(-2.6, y0); g.bezierCurveTo(-3.2, y0 + h * .2, ...p(.3, -5.4), ...p(.55, -4.6)); g.bezierCurveTo(...p(.75, -3.9), ...p(.84, -5.2), ...p(.93, -4.2)); g.quadraticCurveTo(0, y1 - 1, ...p(.93, 4.2)); g.bezierCurveTo(...p(.84, 5.2), ...p(.75, 3.9), ...p(.55, 4.6)); g.bezierCurveTo(...p(.3, 5.4), 3.2, y0 + h * .2, 2.6, y0); g.closePath(); g.fillStyle = to(-5, 0, 5, 0, VAN_GO); g.fill();
+  g.strokeStyle = 'rgba(70,32,10,.35)'; g.lineWidth = .5; for (const x of [-1.6, 1.9]) { g.beginPath(); g.moveTo(x, y0 + h * .14); g.quadraticCurveTo(x * 1.7, y0 + h * .4, x * 1.2, y0 + h * .8); g.stroke(); }      // thớ gỗ
+  g.fillStyle = to(-3.4, 0, 3.4, 0, THAU); g.beginPath(); g.roundRect(-3.1, y0 - .5, 6.2, 6.5 * Math.sign(-h), 1); g.fill();      // khâu đồng
+};
+DUNG_CU.donggo = {
+  ten: 'Đồng và gỗ',
+  // Bình tưới đồng: gốc ở giữa thân. Tim hoa sen ở (53, -25), nước đi ra theo hướng -0,72 radian khi bình đứng thẳng.
+  binh: { sen: [53, -25], huong: -.72, ve({ g, to, mau, ong, nuoc = 1 }) {
+    const DONG = [[0, '#5C280E'], [.14, '#A9562A'], [.32, '#FFCFA2'], [.44, '#EC9A5A'], [.7, '#B25A2B'], [1, '#56250D']];
+    ong(quad([-15, -13], [-46, -26], [-21, 13], 18), 5, 4, [[1, '#5C280E'], [.66, '#C06B36', -.3], [.24, '#FFD3A8', -.8]]);      // quai sau
+    ong(quad([11, 15], [32, 14], [47, -20], 16), 10, 5, [[1, '#6B3012'], [.74, '#B9612F', -.5], [.28, '#FFC592', -1.6]]);         // vòi
+    g.strokeStyle = mau('#D9A440'); g.lineWidth = 1.7; g.beginPath(); g.moveTo(16, -9); g.lineTo(35, -4); g.stroke();
+    g.save(); g.translate(47, -20); g.rotate(-.72); g.beginPath(); g.moveTo(-2, -2.6); g.quadraticCurveTo(4, -3.4, 8, -8.4); g.lineTo(8, 8.4); g.quadraticCurveTo(4, 3.4, -2, 2.6); g.closePath(); g.fillStyle = to(0, -8, 0, 8, THAU); g.fill(); g.beginPath(); g.ellipse(8, 0, 2.7, 8.4, 0, 0, TAU); g.fillStyle = mau('#F3D486'); g.fill(); g.lineWidth = .7; g.strokeStyle = mau('#8A5A16'); g.stroke(); g.fillStyle = mau('#6E4410'); for (const [x, y] of [[8, 0], [8.4, -3], [8.4, 3], [7.8, -5.8], [7.8, 5.8], [9.4, -1.4], [9.4, 1.6]]) { g.beginPath(); g.arc(x, y, .62, 0, TAU); g.fill(); } g.restore();
+    g.beginPath(); g.moveTo(-16.5, -16); g.bezierCurveTo(-18, -4, -20, 8, -20.5, 18); g.quadraticCurveTo(0, 28, 20.5, 18); g.bezierCurveTo(20, 8, 18, -4, 16.5, -16); g.closePath(); g.fillStyle = to(-20, 0, 20, 0, DONG); g.fill();
+    for (const [y, w] of [[-7, 17.6], [11, 20.2]]) { g.beginPath(); g.ellipse(0, y, w, 4.4, 0, 0, Math.PI); g.lineWidth = 1.5; g.strokeStyle = mau('#6B3012'); g.stroke(); g.beginPath(); g.ellipse(0, y + 1.1, w, 4.4, 0, .5, Math.PI - .3); g.lineWidth = .7; g.strokeStyle = mau('#FFD9B4'); g.stroke(); }
+    g.beginPath(); g.ellipse(0, -16, 16.5, 4.6, 0, 0, TAU); g.fillStyle = mau('#3E1B0A'); g.fill(); if (nuoc > .05) { g.beginPath(); g.ellipse(0, -15, 14.6, 3.2, 0, 0, TAU); g.fillStyle = mau('#74B4D4'); g.fill(); g.beginPath(); g.ellipse(-4, -15.6, 6, 1.1, 0, 0, TAU); g.fillStyle = 'rgba(255,255,255,.6)'; g.fill(); }
+    g.beginPath(); g.ellipse(0, -16, 16.5, 4.6, 0, 0, TAU); g.lineWidth = 1.6; g.strokeStyle = to(-16, 0, 16, 0, THAU); g.stroke();
+    ong(quad([-13, -17], [0, -45], [13, -17], 18), 4.2, 4.2, [[1, '#5C280E'], [.64, '#C97640', -.3], [.24, '#FFDDB8', -.8]]);     // quai xách
+  } },
+  // Chĩa ba răng: gốc ở đầu răng.
+  chia: { ve({ g, to, mau }) {
+    canGo(g, to, -29, -64); g.lineCap = 'round';
+    for (const [w, m, d] of [[3.2, '#5C686F', 0], [2, '#C4CFD4', -.4], [.8, '#FFFFFF', -.7]]) { g.lineWidth = w; g.strokeStyle = mau(m); g.beginPath(); for (const x of [-6.4, 0, 6.4]) { g.moveTo(x * .86 + d, 0); g.bezierCurveTo(x * 1.06 + d, -7, x * 1.1 + d, -13, x * .72 + d, -17); g.quadraticCurveTo(x * .3 + d, -20, d, -22); } g.moveTo(d, -21); g.lineTo(d, -30); g.stroke(); }
+  } },
+  // Xẻng tay: gốc ở mũi. tai: đang xúc đầy tới đâu, dat: màu thứ xúc lên.
+  xeng: { ve({ g, to, mau, tai = 0, dat = SOIL }) {
+    canGo(g, to, -39, -74); g.lineWidth = 4.2; g.strokeStyle = mau('#6A777E'); g.beginPath(); g.moveTo(0, -24); g.quadraticCurveTo(1.4, -31, 0, -38); g.stroke(); g.lineWidth = 1.6; g.strokeStyle = mau('#E8EFF2'); g.stroke();
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(6.4, -3.4, 9.4, -12, 8.4, -26); g.quadraticCurveTo(0, -30, -8.4, -26); g.bezierCurveTo(-9.4, -12, -6.4, -3.4, 0, 0); g.closePath(); g.fillStyle = to(-9, 0, 9, 0, THEP); g.fill();
+    g.beginPath(); g.moveTo(0, -5); g.quadraticCurveTo(.8, -16, 0, -26); g.lineWidth = 1; g.strokeStyle = 'rgba(60,72,80,.4)'; g.stroke();
+    if (tai > .02) { const R = rng(5); g.save(); g.scale(mix(.7, 1, tai), mix(.7, 1, tai)); g.globalAlpha *= Math.min(1, tai * 3); for (const [x, y, r, i] of [[1, -14, 9, 0], [3.4, -9, 6.4, 1], [2.6, -20, 7.4, 1], [6, -14.5, 6.6, 2]]) { g.beginPath(); g.ellipse(x, y, r * .82, r, 0, 0, TAU); g.fillStyle = mau(dat[i]); g.fill(); } for (let i = 0; i < 13; i++) { g.beginPath(); g.ellipse(mix(-3, 11, R()), mix(-24, -5, R()), mix(1, 2.3, R()), mix(.9, 1.7, R()), R() * 3, 0, TAU); g.fillStyle = mau(dat[1 + (R() * 3 | 0)]); g.fill(); } g.restore(); }
+  } },
+  // Gáo dừa cán tre: gốc ở giữa miệng gáo. tai: còn đầy tới đâu, dat: màu thứ đựng trong gáo.
+  gao: { ve({ g, to, mau, ong, tai = 1, dat = SOIL }) {
+    const p = quad([8, 2], [-20, -4], [-64, -25], 12); ong(p, 5, 4.4, [[1, '#8A6224'], [.72, '#D9B25E', -.3], [.26, '#FFF0B8', -1]]); g.strokeStyle = mau('#8A6224'); g.lineWidth = .9; for (const i of [4, 7, 10]) { const [x, y] = p[i]; g.beginPath(); g.moveTo(x + .8, y - 2.6); g.lineTo(x - .9, y + 2.4); g.stroke(); }
+    g.beginPath(); g.moveTo(-15.5, 0); g.bezierCurveTo(-15, 13, -8, 18.5, 0, 18.5); g.bezierCurveTo(8, 18.5, 15, 13, 15.5, 0); g.closePath(); g.fillStyle = to(-15, 0, 15, 6, [[0, '#2B170B'], [.24, '#6E4526'], [.36, '#B98755'], [.52, '#5F391D'], [1, '#24130A']]); g.fill();
+    g.strokeStyle = 'rgba(214,160,104,.32)'; g.lineWidth = .6; for (const x of [-9, -4, 2, 8]) { g.beginPath(); g.moveTo(x * 1.2, 3); g.quadraticCurveTo(x * 1.1, 11, x * .5, 17); g.stroke(); }
+    g.beginPath(); g.ellipse(0, 0, 15.5, 4.6, 0, 0, TAU); g.fillStyle = mau('#F0E2CB'); g.fill(); g.beginPath(); g.ellipse(0, .2, 13.6, 3.6, 0, 0, TAU); g.fillStyle = mau('#3A2010'); g.fill();
+    if (tai > .02) { const R = rng(8), h = 8 * tai; g.beginPath(); g.moveTo(-13.4, .6); g.quadraticCurveTo(-7, -h * 1.2, 0, -h); g.quadraticCurveTo(8, -h * 1.1, 13.4, .6); g.quadraticCurveTo(0, 5, -13.4, .6); g.fillStyle = mau(dat[0]); g.fill(); for (let i = 0; i < 20; i++) { const u = R() * 2 - 1; g.beginPath(); g.ellipse(u * 11.6, 1.6 - R() * (1 - u * u) * h * 1.05, mix(.9, 2, R()), mix(.8, 1.4, R()), R() * 3, 0, TAU); g.fillStyle = mau(dat[1 + i % (dat.length - 1)]); g.fill(); } }
+  } },
+  // Kéo tỉa: gốc ở chốt, lưỡi hướng sang phải. mo: há tới đâu (0 khép).
+  keo: { ve({ g, to, mau, ong, mo = 0 }) {
+    const a = mo * .46;
+    for (const m of [1, -1]) {
+      g.save(); g.rotate(m * a); ong(quad([-2, m * -1.4], [-17, m * -9.4], [-41, m * -7.4], 14), 4.6, 6, [[1, '#6E1A10'], [.74, '#C63A22', -.4], [.24, '#FF9C7C', -1.4]]);
+      g.beginPath(); if (m > 0) { g.moveTo(-4, -3); g.quadraticCurveTo(8, -6.5, 27, 1.2); g.quadraticCurveTo(13, 4.4, -4, 3); } else { g.moveTo(-4, -3); g.quadraticCurveTo(10, -3.4, 23, -4.2); g.quadraticCurveTo(25, 1, 17, 3.6); g.quadraticCurveTo(6, 6, -4, 3); } g.closePath(); g.fillStyle = to(0, -6, 0, 6, m > 0 ? [[0, '#FFFFFF'], [.5, '#C6D1D6'], [1, '#6B787F']] : [[0, '#9AA7AD'], [.6, '#6E7B82'], [1, '#47535A']]); g.fill(); g.restore();
+    }
+    g.beginPath(); g.arc(0, 0, 3.1, 0, TAU); g.fillStyle = to(-3, -3, 3, 3, THAU); g.fill(); g.beginPath(); g.arc(-.7, -.8, .9, 0, TAU); g.fillStyle = 'rgba(255,255,255,.8)'; g.fill();
+  } },
+  // Kẹp tre: gốc ở giữa hai đầu kẹp. mo: hé tới đâu.
+  kep: { ve({ g, mau, ong, mo = 0 }) {
+    for (const m of [-1, 1]) ong(quad([m * (mo * 7 + .5), 0], [m * (mo * 5 + 4.4), -26], [m * .7, -66], 14), 3.2, 4.2, [[1, '#7E5A20'], [.7, m < 0 ? '#E8C46E' : '#C99C48', 0], [.22, '#FFF2C2', 0]]);
+    g.fillStyle = mau('#9C3A1E'); g.beginPath(); g.roundRect(-3.4, -63, 6.8, 5, 1.4); g.fill(); g.fillStyle = 'rgba(255,220,190,.5)'; g.fillRect(-3, -62, 6, 1);
+  } }
 };
 /*HET XUONG*/
 for (const id in GIONG) KINDS[id] = { tier: 0, seed: '255,232,150', mass: [1, 1], fruit: THEMES.day.fruit, ...KINDS[id], ...GIONG[id] };
@@ -6676,7 +6887,7 @@ function drawTree(g, tree, L, name, ox, oy, k, t, opt) {
     const l = step, big = k * (opt.dpr || 1); if (opt.still) { if (!all || pz({ x: q.x / P, Z: DEEP * tree.wide * .7 }) > 0) bugs.forEach(([i, half]) => creep.push({ way, from: half * way.len, l, i })); return; }
     for (const [i, half] of bugs) {
       const from = half * way.len, u = i === opt.bugs - 1 ? opt.catch || 0 : 0, e = smooth(.3, 1, u); if (!u) { caterpillar(g, way, from, l, big, t, i, T); continue; }
-      if (e < 1) last.push(() => { const c = way.at(from + (gait(t, i).step(.5)[0] * CRAWL.reach - .5) * l); g.save(); g.globalAlpha = 1 - smooth(.55, 1, e); g.translate(c[0] - Math.sin(e * 3) * l * .4, c[1] - e * e * l * 3.2); g.rotate(e * .8); g.translate(-c[0], -c[1]); caterpillar(g, way, from, l, big, t, i, T, smooth(.02, .2, u)); g.restore(); });      // bị bắt: thò sừng, quẫy, rồi được nhấc lên
+      if (e < 1) last.push(() => { const c = way.at(from + (gait(t, i).step(.5)[0] * CRAWL.reach - .5) * l), ra = c[0] < topX ? -1 : 1, dx = ra * e * e * l * 3.6, dy = -Math.sin(e * 1.7) * l * 3.4; opt.batO = [ox + (c[0] + dx) * k, oy + (c[1] + dy) * k, l * k, ra]; g.save(); g.globalAlpha = 1 - smooth(.7, 1, e); g.translate(c[0] + dx, c[1] + dy); g.rotate(ra * e * .5 + Math.sin(u * 46) * .22 * smooth(.3, .4, u) * (1 - e * .6)); g.translate(-c[0], -c[1]); caterpillar(g, way, from, l, big, t, i, T, smooth(.02, .2, u)); g.restore(); });      // bị bắt: thò sừng, quẫy, rồi được nhấc lên
     }
     for (const [p, j] of q.lid) { const n = all ? seq.findIndex(o => o.p === p) : seq.indexOf(p); if (n >= 0) puffAt(n).leaf(j); } g.setTransform(G);
   };
@@ -6695,7 +6906,7 @@ function drawTree(g, tree, L, name, ox, oy, k, t, opt) {
     }
     for (const c of crews) if (c.n === n && c.bugs.length) crawl(c);
   }
-  last.forEach(f => f()); chumKho.forEach(q => veChumRoi(g, q, T, leafL, t));
+  last.forEach(f => f()); chumKho.forEach(q => { veChumRoi(g, q, T, leafL, t); if (q.i === chumKho.length - 1) opt.batO = [ox + (q.X - Math.cos(q.h) * q.r * .3) * k, oy + (q.Y - Math.sin(q.h) * q.r * .3) * k, q.r * k, Math.cos(q.h) < 0 ? -1 : 1]; });
   // nụ, hoa, quả: luôn nằm trên mặt tán để Key Result nào cũng thấy được
   const dau = choDau(tree, opt.seats), E = mix(.2, 1, Math.pow(clamp((L - .05) / .7), .6)), up = smooth(.05, .17, L), fs = mix(.62, 1, smooth(.08, .5, L)), room = (opt.seats && opt.seats.gap || .2) * E * P * .56;
   // tán còn non thì lõm chỗ này chỗ kia: quả nào rơi ra ngoài thì kéo vào cụm lá gần nhất
@@ -6763,8 +6974,9 @@ const KEYS = o => Object.fromEntries(['s', 'd', 'w', 'weed', 'moist', 'bow', 'jo
 const mood = {
   s: 0, d: 0, w: 0, weed: 0, moist: 0, bow: 0, joy: 0, to: { s: 0, d: 0, w: 0, weed: 0, moist: 0, bow: 0, joy: 0 },
   last: 0, till: 0, set: false,
-  aim(o, jump) { this.to = { ...this.to, ...o }; if (!this.set || jump) { Object.assign(this, this.to); this.set = true; } },
-  hold(now) { this.till = now + 260; },
+  aim(o, jump) { if (o.weed < this.to.weed && this.weed < this.to.weed) this.weed = this.to.weed; this.to = { ...this.to, ...o };      // cỏ còn đang mọc lên mà đã có việc xong thì cho mọc đủ ngay, để buổi chăm có đúng cây cỏ mà nhổ
+    if (!this.set || jump) { Object.assign(this, this.to); this.set = true; } },
+  hold(now) { this.till = now + 500; },
   still(draw) { const was = { ...KEYS(this) }; Object.assign(this, KEYS({})); try { draw(); } finally { Object.assign(this, was); } },      // vẽ một hình trong trời quang rồi trả lại đúng trời đang có
   get moving() { return Object.keys(this.to).some(q => Math.abs(this.to[q] - this[q]) > .002); },
   step(now) {
@@ -6893,9 +7105,13 @@ function aim(st, L) {
   if (st.seed) L = 0;
   if (st.grove && !st.near) return aimGrove(st, L);
   const { k, vw, sky, floor } = st, n = Math.max(0, at(NEAR, L)), tall = floor - sky, s = k * zoomAt(clamp(Math.min(vw * .8 * mix(1, 1.5, smooth(1.25, 1.9, tall / vw)) / 128, tall / 150) / k, 1, 6), L);      // khung cao và hẹp (cảnh vườn trên máy tính): đứng gần cây non hơn
-  st.s = s; st.e = s * at(DAT, L);
+  st.s = s; st.e = st.e0 = s * at(DAT, L);
   st.gy = Math.min(st.gy0, floor - 42 * s - Math.max(0, tall - 230 * s) * .28 * n - tall * .035 * smooth(.25, 1, L));
   st.ox = st.ox0; st.lift = tall * .15 * smooth(0, .7, n);
+  if (st.quay && !st.near) {                                // chăm sát gốc thì máy quay tiến lại: đất, cây, cỏ lớn đều lên quanh chỗ đang làm, trời ở xa nên đứng yên. x, y: chỗ nhìn tới, tính từ gốc cây; ve: chỗ đó nằm ở đâu trong khung
+    const { z, x, y, ve, e } = st.quay, fx = st.ox + x * s, fy = st.gy + y * s, cx = mix(fx, st.W * ve[0], e), cy = mix(fy, sky + (tall - (st.che || 0)) * ve[1], e), m = mix(1, z, e);      // che: phần đáy khung đang có hộp tiến độ, chỗ đang làm phải nằm trên nó
+    st.s = s * m; st.e *= m; st.ox = cx - x * st.s; st.gy = cy - y * st.s; st.lift *= m;
+  }
   if (st.near) {                                            // lại gần một cây: cây khác lùi ra sau đúng luật xa gần, cây cao nhất cũng không quá nửa khung
     const room = st.gy - sky, high = Math.max(...st.grove.map(q => at(DIM.H, q.L) + 1.5 * at(DIM.P, q.L)), 40) * st.s, D = Math.max(vw * .9, 3 * at(DIM.P, L) * st.s), f = Math.min(.66, mix(.36, .6, smooth(.02, .6, L)) * room / high);
     st.cam = { D, R: Math.max(D * (1 / f - 1) / .87, 1.6 * at(DIM.P, L) * st.s) }; st.cam.f = D / (D + .87 * st.cam.R); st.lift = Math.max(st.lift, mix(58, 84, smooth(.05, .5, L)) * k);
@@ -7501,6 +7717,7 @@ function stand(g, st, { A, sun, gloom, land, dust, laid }, side) {
   if (st.mound > .01) {                                     // đất vừa vun lên quanh gốc
     const w = bed * .5 * s * mix(.7, 1, st.mound), h = 15 * s * st.mound * mix(.12, 1.2, smooth(0, .25, L)), o = i => rgb(mixc(hex(SOIL[i]), hex(S.ground[1]), S.dark ? .55 : .06)), gr = g.createLinearGradient(0, gy - h, 0, gy + 12 * s); gr.addColorStop(0, o(3)); gr.addColorStop(.5, o(2)); gr.addColorStop(1, o(1));
     g.beginPath(); g.moveTo(ox - w, gy + 9 * s); g.quadraticCurveTo(ox - w * .45, gy - h, ox, gy - h); g.quadraticCurveTo(ox + w * .45, gy - h, ox + w, gy + 9 * s); g.quadraticCurveTo(ox, gy + 9 * s + w * .2, ox - w, gy + 9 * s); g.fillStyle = gr; g.fill();
+    const Q = rng(77), z = coZ(st), D = datCanh(S), n = 34; for (let i = 0; i < n * st.mound; i++) { const u = Q() * 2 - 1, v = Q(), cao = h * Math.pow(1 - u * u, 1.4); vienDat(g, ox + u * w * .94, gy + 9 * s - (9 * s + cao) * v * .92 + w * .06 * (1 - v), mix(1, 2.7, Q()) * z, Q() * 3, D[1 + (Q() * 2.9 | 0)], .24); }      // đất tơi lổn nhổn
   }
   ring(false);
   return b;
@@ -7509,37 +7726,20 @@ function stand(g, st, { A, sun, gloom, land, dust, laid }, side) {
 const breeze = t => (.62 + .82 * smooth(.25, 1, Math.sin(t * .46) * .62 + Math.sin(t * .21 + 1) * .42)) * (1 + 1.5 * mood.wind);
 /* Chỗ đứng quanh luống: góc rải đều theo số vàng, cụm nào đứng sau cây thì vẽ trước. */
 const spot = (st, s, bed, i, near, far, seed) => { const R = rng(seed + i), a = i * 2.39996 + .5 - (st.yaw || 0), r = mix(near, far, R()); return { x: st.ox + Math.cos(a) * bed * r * s, y: st.gy + (9 + Math.sin(a) * bed * r * .3) * s, back: Math.sin(a) < -.08, R }; };
-/* Cỏ dại: đúng mood.weed cụm. Lúc nhổ, những cụm thừa so với số mới bật rễ lên rồi văng đi (st.pull chạy 0 → 1). */
+/* Cỏ dại: đúng mood.weed cây. Cây cuối cùng là cây đang bị nhổ, st.pull chạy 0 → 1 (hình và nhịp: co-dai.js). st.nho: cây đó đứng ở đâu, để dụng cụ và đất văng đi theo đúng chỗ. */
+const coZ = st => Math.max(st.e * mix(.7, 1.15, smooth(0, .25, st.L)), .42);      // cỡ của cỏ và dụng cụ: theo mặt đất, không theo tán cây
+const datCanh = S => SOIL.map(c => mixc(hex(c), hex(S.ground[1]), S.dark ? .6 : .1));
+const CHO_CO = [[214, 1.3], [-36, 1.36], [184, 1.42], [-3, 1.46], [166, 1.02], [15, 1.08], [160, 1.56], [23, 1.62], [138, 1.14], [41, 1.2], [122, 1.7], [61, 1.72]];      // [góc, cách gốc mấy lần luống], xếp từ sau ra trước
+function coO(st, s, bed, i) {                               // cây cỏ thứ i đứng ở đâu
+  const [d, r] = CHO_CO[i % 12], R = rng(63 + i), a = d * Math.PI / 180 - (st.yaw || 0), q = { x: st.ox + Math.cos(a) * bed * r * s, y: st.gy + (9 + Math.sin(a) * bed * r * .3) * s, back: Math.sin(a) < -.08 };
+  q.h = mix(.9, 1.14, R()); q.dir = q.x < st.ox ? -1 : 1; return q;
+}
 function weedsIn(g, st, s, bed, S, back) {
-  const n = Math.ceil(mood.weed - .01), left = mood.to.weed, u = st.pull || 0; if (n <= 0) return;
-  const z = Math.max(st.e * mix(.7, 1.15, smooth(0, .25, st.L)), .42), T = S.dark ? ['#4E6B3E', '#66824A', '#7E9A55', '#3C5638'] : ['#62802B', '#869A34', '#A9B54A', '#48662A'];
+  const n = Math.ceil(mood.weed - .01), u = st.pull || 0, z = coZ(st), dem = S.dark ? 1 : 0; if (back) st.nho = null; if (n <= 0) return;
   for (let i = 0; i < n; i++) {
-    const q = spot(st, s, bed, i, .62, 1.5, 63); if (q.back !== back) continue; if (!back && st.L < .05) { const u = (q.x - st.ox) / (bed * s); if (Math.abs(u) < .62) q.x = st.ox + (u < 0 ? -1 : 1) * (.62 + Math.abs(u) * .5) * bed * s; }
-    const lag = (i - left) / Math.max(1, n - left) * .45, e = i >= left && u > 0 ? smooth(lag, lag + .5, u) : 0, grow = clamp(mood.weed - i), R = q.R, h = z * mix(.9, 1.3, R()) * grow, dir = q.x < st.ox ? -1 : 1; if (e >= 1) continue;
-    g.save(); g.translate(q.x + dir * e * e * 60 * z, q.y - Math.sin(e * 2.4) * 46 * z); g.rotate(dir * e * 2.1); g.globalAlpha = 1 - smooth(.7, 1, e); g.lineCap = 'round';
-    if (e > 0) { g.strokeStyle = '#8A5F3E'; g.lineWidth = 1.5 * z; g.beginPath(); for (const a of [-.5, 0, .5]) { g.moveTo(0, 0); g.quadraticCurveTo(a * 6 * z, 5 * z, a * 13 * z, 10 * z); } g.stroke(); }
-    else { g.fillStyle = 'rgba(40,20,12,.32)'; g.beginPath(); g.ellipse(0, 1.4 * h, 14 * h, 3.6 * h, 0, 0, TAU); g.fill(); }
-    const lean = (st.wind || 0) * .16 * (.5 + Math.sin(st.t * 1.8 + i)), husk = S.dark ? ['#6E5F42', '#8C7C54'] : ['#8A5E30', '#C08F48'];
-    const blade = (x, a, l, w, sag, c, rib) => {            // lá thon: bụng nở, ngọn nhọn, võng xuống vì nặng; rib = gân sáng
-      const X = x + Math.sin(a) * l, Y = -Math.cos(a) * l + Math.abs(Math.sin(a)) * sag * l, mx = x + Math.sin(a) * l * .42, my = -Math.cos(a) * l * .62 - sag * l * .3; g.beginPath(); g.moveTo(x - w * .5, 0); g.quadraticCurveTo(mx - w * Math.cos(a) * .9, my - w * Math.sin(a) * .9, X, Y); g.quadraticCurveTo(mx + w * Math.cos(a) * .9, my + w * Math.sin(a) * .9, x + w * .5, 0); g.closePath(); g.fillStyle = c; g.fill();
-      if (rib && w > 1.6) { g.beginPath(); g.moveTo(x, -l * .08); g.quadraticCurveTo(mx, my, x + (X - x) * .9, Y + (0 - Y) * .06); g.strokeStyle = rib; g.lineWidth = w * .16; g.stroke(); }
-    };
-    const stalk = (X, Y, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(X * .15, Y * .6, X, Y); g.stroke(); };
-    if (i % 3 === 0) {                                      // cỏ mần trầu: lá dài toả ra từ gốc, bông xoè như bàn tay
-      for (let j = 0; j < 7; j++) blade((j - 3) * .5 * h, (j / 6 - .5) * 2.7 + (R() - .5) * .25 + lean, mix(20, 31, R()) * h, mix(2.6, 3.6, R()) * h, .3, T[j % 2 ? 0 : 3]);
-      for (let j = 0; j < 5; j++) blade((j - 2) * .6 * h, (j / 4 - .5) * 1.7 + (R() - .5) * .25 + lean, mix(17, 26, R()) * h, mix(2.6, 3.4, R()) * h, .22, T[j % 2 ? 1 : 2], T[3]);
-      for (const [a, l] of [[-.16, 34], [.3, 29]]) { const X = Math.sin(a + lean) * l * h, Y = -Math.cos(a + lean) * l * h; stalk(X, Y, 1.2 * h, T[1]); g.lineCap = 'round'; for (const b of [-1, -.42, .12, .7]) { const u = X + Math.sin(a + b) * 8.5 * h, v = Y - Math.cos(a + b) * 8.5 * h; g.strokeStyle = husk[0]; g.lineWidth = 2.1 * h; g.beginPath(); g.moveTo(X, Y); g.lineTo(u, v); g.stroke(); g.strokeStyle = husk[1]; g.lineWidth = .9 * h; g.beginPath(); g.moveTo(X, Y); g.lineTo(u, v); g.stroke(); } }
-    } else if (i % 3 === 1) {                               // mã đề: lá bầu xoè sát đất, gân dọc, hai bông thẳng
-      for (const [a0, len, from] of [[-1.5, 25, 0], [1.46, 25, 0], [-1.12, 25, 0], [1.08, 26, 0], [-.66, 21, 1], [.7, 21, 1], [-.2, 17, 2], [.28, 16, 2]]) {
-        const a = a0 + lean * .5 + (R() - .5) * .16, l = len * mix(.9, 1.1, R()) * h, b = l * .2; g.save(); g.rotate(a); g.beginPath(); g.moveTo(-.8 * h, 0); g.bezierCurveTo(-.8 * h, -l * .3, -b * 1.05, -l * .3, -b, -l * .6); g.bezierCurveTo(-b * .9, -l * .82, -b * .3, -l * .92, 0, -l); g.bezierCurveTo(b * .3, -l * .92, b * .9, -l * .82, b, -l * .6); g.bezierCurveTo(b * 1.05, -l * .3, .8 * h, -l * .3, .8 * h, 0); g.closePath(); g.fillStyle = [a0 < 0 ? T[3] : T[0], T[0], T[1]][from]; g.fill();
-        g.strokeStyle = [a0 < 0 ? T[0] : T[1], T[1], T[2]][from]; g.lineCap = 'round'; for (const [q, w] of [[-.5, .55], [0, 1], [.5, .55]]) { g.lineWidth = w * h; g.beginPath(); g.moveTo(q * b * .3, -l * .3); g.quadraticCurveTo(q * b * 1.35, -l * .6, q * b * .5, -l * .87); g.stroke(); } g.restore();
-      }
-      for (const [a, l] of [[-.1, 33], [.2, 27]]) { const X = Math.sin(a + lean) * l * h, Y = -Math.cos(a + lean) * l * h; stalk(X, Y, 1.1 * h, T[1]); g.save(); g.translate(X, Y); g.rotate(a + lean); g.fillStyle = husk[0]; g.beginPath(); g.ellipse(0, 0, 1.7 * h, 7 * h, 0, 0, TAU); g.fill(); g.fillStyle = husk[1]; g.beginPath(); g.ellipse(-.4 * h, -.6 * h, .7 * h, 5.6 * h, 0, 0, TAU); g.fill(); g.restore(); }
-    } else {                                                // cỏ gấu: thân thẳng, ba lá bắc xoè trên ngọn, bông nâu
-      for (let j = 0; j < 6; j++) blade((j - 2.5) * .5 * h, (j / 5 - .5) * 2.1 + (R() - .5) * .2 + lean, mix(17, 25, R()) * h, mix(2.1, 2.9, R()) * h, .26, T[j % 3 ? (j % 2 ? 0 : 1) : 3], j % 2 ? T[2] : '');
-      for (const [a, l] of [[.05, 36], [-.34, 28]]) { const X = Math.sin(a + lean) * l * h, Y = -Math.cos(a + lean) * l * h; stalk(X, Y, 1.5 * h, T[0]); g.save(); g.translate(X, Y); for (const b of [-1.35, -.5, .95]) blade(0, b, 12 * h, 1.7 * h, .3, T[1]); for (const b of [-.95, -.32, .3, .9]) { g.save(); g.rotate(b); g.fillStyle = husk[0]; g.beginPath(); g.ellipse(0, -6.6 * h, 1.5 * h, 3.7 * h, 0, 0, TAU); g.fill(); g.fillStyle = husk[1]; g.beginPath(); g.ellipse(-.35 * h, -7.2 * h, .55 * h, 2.4 * h, 0, 0, TAU); g.fill(); g.restore(); } g.restore(); }
-    }
-    g.restore();
+    const q = coO(st, s, bed, i), h = q.h * clamp(mood.weed - i), nhe = u > 0 && i === n - 1, lean = (st.wind || 0) * .16 * (.5 + Math.sin(st.t * 1.8 + i)); if (nhe) st.nho = { x: q.x, y: q.y, z, dir: q.dir, i };
+    if (q.back !== back) continue; if (nhe) { veNho(g, i, q.x, q.y, z, h, q.dir, u, lean, dem, datCanh(S), st.chia); continue; }
+    g.save(); g.translate(q.x, q.y); g.fillStyle = 'rgba(40,20,12,.34)'; g.beginPath(); g.ellipse(2 * z * h, 1.2 * z * h, 17 * z * h, 4 * z * h, 0, 0, TAU); g.fill(); g.scale(z * h, z * h); g.transform(1, 0, -lean, 1, 0, 0); datCo(g, coHinh(i, dem)); g.restore();
   }
 }
 /* Khóm hoa: st.flora khóm, mỗi khóm là một mục tiêu tuần đã xong trong tháng. */
@@ -7739,7 +7939,7 @@ function rain(g, st, T, area) {
   if (n > .25) { const q = g.createLinearGradient(0, gy - 26 * k, 0, gy + 30 * k); q.addColorStop(0, 'rgba(230,240,248,0)'); q.addColorStop(.6, ink(.2 * n)); q.addColorStop(1, 'rgba(230,240,248,0)'); g.fillStyle = q; g.fillRect(0, gy - 26 * k, W, 56 * k); }      // hơi nước bốc lên từ mặt đất
   g.restore();
 }
-return {DAU, clamp, mix, smooth, at, rng, canvas, DIM, THEMES, KINDS, themeOf, SPOTS, openest, BED, SOIL, clock, air, mood, breeze, weather, bee, haoDot, lens, growTree, seat, plant, drawTree, blossom, orange, zoomAt, aim, scene, frame, leafSprites, lac, drum(g, size){ g.save(); g.translate(size / 2, size / 2); const k = size / 720; g.scale(k, k); for (const i of [0, 1, 2, 3]) g.drawImage(drumArt(i, true), -360, -360); g.restore(); }};
+return {DAU, cam, DUNG_CU, BO, hex, toHex, light, coZ, coO, nhipNho, LAY, hoDat, vienDat, datCanh, quad, taper, clamp, mix, smooth, at, rng, canvas, DIM, THEMES, KINDS, themeOf, SPOTS, openest, BED, SOIL, clock, air, mood, breeze, weather, bee, haoDot, lens, growTree, seat, plant, drawTree, blossom, orange, zoomAt, aim, scene, frame, leafSprites, lac, drum(g, size){ g.save(); g.translate(size / 2, size / 2); const k = size / 720; g.scale(k, k); for (const i of [0, 1, 2, 3]) g.drawImage(drumArt(i, true), -360, -360); g.restore(); }};
 })();
 
 // =====================================================
@@ -8994,44 +9194,51 @@ document.fonts?.ready?.then(relayoutMapIfShown);
 
 // =====================================================
 //   ĐỘNG TÁC CHĂM CÂY: dùng chung cho cây lớn ở tab Mục tiêu và vườn ở Kế hoạch.
-//   Năm mức, mức càng cao cây càng rực: xong một việc = vun gốc, mục tiêu tuần = bón phân, tháng = tỉa cành,
-//   quý = nở hoa, năm = đậu quả. Việc 1% đi kèm nắng vàng. Mỗi mức gồm: động tác (go), nhựa cây chạy lên tán, cây bừng lên (glow).
-//   cheer = {sow: gieo hạt, lvl, gold: việc 1%, ring: {no, all, done} vòng gỗ của buổi review, ids: quả được khoe, tool: việc vườn đang cần ở mức vun gốc (xem careTool), say: hiện lời ghi nhận}
+//   Việc càng đáng giá thì buổi chăm càng đủ đầy. Một buổi là một chuỗi động tác (ACTS), mỗi động tác cầm đúng dụng cụ của nó:
+//     xong một việc: đúng thứ vườn đang cần. Việc nhỏ làm một động tác gọn, việc vừa làm trọn một động tác, việc lớn thêm động tác thứ hai (cỡ việc: xem careSize)
+//     mục tiêu tuần: vun gốc, bón phân, tưới · tháng: thêm tạo tán (cây chưa có tán thì tủ rơm) · quý: thêm nở hoa, ong về · năm: thêm đậu quả rồi chín
+//     có cỏ thì buổi nào cũng nhổ đúng một cây (buổi review tính hai việc nên nhổ hai) · việc 1% và buổi review chỉ làm động tác cao nhất của mức đó, vì còn hào quang và vòng gỗ.
+//   Xong chuỗi động tác thì nhựa cây chạy lên tán, cây bừng lên (glow).
+//   cheer = {sow: gieo hạt, lvl, sz: cỡ việc 1 → 3, gold: việc 1%, ring: {no, all, done} vòng gỗ của buổi review, ids: quả được khoe, tool: việc vườn đang cần (xem careTool), nhanh: tick liền tay nên làm nhanh hơn, say: hiện lời ghi nhận}
 // =====================================================
 const CARE = [
-  {name:'Vun gốc',  go:820,  glow:1200, stay:700,  pow:.35, leaf:5,  petal:0},
-  {name:'Bón phân', go:1450, glow:1900, stay:1300, pow:.6,  leaf:9,  petal:0},
-  {name:'Tạo tán',  go:1700, glow:2500, stay:1600, pow:.75, leaf:14, petal:4},
-  {name:'Nở hoa',   go:1900, glow:3400, stay:1900, pow:.95, leaf:6,  petal:26},
-  {name:'Đậu quả',  go:2200, glow:4400, stay:2300, pow:1.3, leaf:8,  petal:36}
+  {name:'Vun gốc',  go:820, glow:1200, stay:700,  pow:.35, leaf:5,  petal:0},
+  {name:'Bón phân', go:820, glow:1900, stay:1300, pow:.6,  leaf:9,  petal:0},
+  {name:'Tạo tán',  go:820, glow:2500, stay:1600, pow:.75, leaf:14, petal:4},
+  {name:'Nở hoa',   go:820, glow:3400, stay:1900, pow:.95, leaf:6,  petal:26},
+  {name:'Đậu quả',  go:820, glow:4400, stay:2300, pow:1.3, leaf:8,  petal:36}
 ];
+const SMALL = {...CARE[0], glow:850, stay:550, pow:.2, leaf:3}, BIG = {...CARE[0], glow:1500, stay:900, pow:.5, leaf:8};      // việc nhỏ, việc lớn
 const SOWING = {name:TX`Gieo hạt`, go:2100, glow:1700, stay:2100, pow:.8, leaf:0, petal:0};          // mục tiêu đầu tiên của một cây
-// Xong một việc: động tác theo thứ vườn đang cần và theo tuổi cây, mỗi động tác dài ngắn khác nhau. bug = bắt sâu (cây non) hoặc tỉa cành khô (cây lớn) · bee = ong thụ phấn · pick = hái một quả cam
-const TENDING = Object.fromEntries([['bug', 1150], ['bee', 2000], ['pick', 1500]].map(([k, go]) => [k, {...CARE[0], go}]));
 // Việc 1% diễn chậm hẳn lại để kịp ngắm: trời dịu xuống, hào quang mở ra sau tán, phấn sáng bay lên rồi mới tan.
-const SLOW = CARE.map(c => ({...c, go:Math.round(c.go * 1.45), glow:Math.max(9200, c.glow * 2), stay:Math.max(2400, c.stay)}));
-const careOfCheer = cheer => cheer?.gold ? SLOW[cheer.lvl || 0] : cheer?.sow ? SOWING : !cheer?.lvl && TENDING[cheer?.tool] || CARE[cheer?.lvl || 0];
+const SLOW = CARE.map(c => ({...c, glow:Math.max(9200, c.glow * 2), stay:Math.max(2400, c.stay)}));
+// go: cả chuỗi động tác dài bao lâu. Chuỗi được dựng ở khung hình đầu tiên (careActs), trước đó thì chưa biết dài bao lâu.
+const careOfCheer = cheer => { const lvl = cheer?.lvl || 0; if(cheer?.sow) return SOWING; const c = cheer?.gold ? SLOW[lvl] : !lvl && cheer?.sz === 1 ? SMALL : !lvl && cheer?.sz === 3 ? BIG : CARE[lvl]; return cheer ? {...c, go:cheer.acts ? cheer.go : Infinity} : c; };
 const glowMs = cheer => Math.max(cheer?.ring ? 5200 : 0, careOfCheer(cheer).glow);
-// Khép một động tác: cỏ vừa nhổ và sâu vừa bắt thì mất hẳn, không mọc lại.
 // Chạm xuống đất: vài hạt đất tơi lên rồi rơi lại.
 function dig(bits, st, x, y){
   if(y < st.gy - 4 * st.s) return;
   for(let i = 0; i < 7; i++) bits.push({kind:'soil', x, y, vx:(Math.random() - .5) * 90 * st.s, vy:-(60 + Math.random() * 90) * st.s, a:Math.random() * 6, life:0, max:1.2, floor:y + (Math.random() - .3) * 8 * st.s, s:.5 + Math.random() * .6, i:Math.random() * 4 | 0});
 }
+// Khép một động tác: cây cỏ vừa nhổ, con sâu vừa bắt thì mất hẳn, không mọc lại. Khép cả buổi: những động tác chưa kịp diễn cũng tính là xong.
+function actEnd(st, cheer, b){
+  const {mood} = GARDEN; if(b.xong) return; b.xong = true;
+  if(b.k === 'nho'){ mood.weed = Math.max(Math.min(mood.weed, mood.to.weed), Math.ceil(mood.weed - .01) - 1); st.pull = 0; }
+  if(b.k === 'sau' || b.k === 'kho'){ if(!cheer.caught) st.bugs = Math.max(0, st.bugs - 1); cheer.caught = true; st.catch = 0; }
+}
 function careEnd(st, cheer){
-  const {mood} = GARDEN;
-  if(st.pull) mood.weed = Math.min(mood.weed, mood.to.weed);
-  if(cheer?.tool === 'bug' && st.catch) st.bugs = Math.max(0, st.bugs - 1);
-  st.pull = st.catch = st.sow = 0;
+  cheer?.acts?.forEach(b => actEnd(st, cheer, b));
+  if(cheer?.tool === 'bug' && !cheer.caught){ st.bugs = Math.max(0, st.bugs - 1); cheer.caught = true; }
+  st.pull = st.catch = st.sow = 0; st.nho = st.batO = st.chia = null;
 }
 // Đưa số liệu mới vào khung cây. held: động tác của việc vừa xong chưa diễn, nên con sâu, cành khô của việc đó còn ở nguyên chỗ cũ.
 function hostGuests(st, v, held, cheer){
-  const o = {flora:v.flora, bugs:v.bugs + (held && cheer?.tool === 'bug' ? 1 : 0)}, moved = Object.keys(o).some(k => st[k] !== o[k]);
+  const o = {flora:v.flora, bugs:v.bugs + (held && cheer?.tool === 'bug' && !cheer.caught ? 1 : 0) + (st.hang || []).filter(q => q.tool === 'bug').length}, moved = Object.keys(o).some(k => st[k] !== o[k]);
   Object.assign(st, o);
   return moved;
 }
 // Giảm chuyển động: không diễn, chỉ chuyển thẳng tới kết quả.
-function careSkip(st, cheer){ st.catch = 1; careEnd(st, cheer); GARDEN.mood.weed = Math.min(GARDEN.mood.weed, GARDEN.mood.to.weed); }
+function careSkip(st, cheer){ careEnd(st, cheer); GARDEN.mood.weed = Math.min(GARDEN.mood.weed, GARDEN.mood.to.weed); }
 // Xoay quanh cây: kéo ngang bằng chuột hoặc ngón tay, vuốt ngang trên bàn di, phím ← →. Buông tay thì cây xoay thêm một chút rồi dừng.
 //   get: st của khung đang mở (null = đang không xoay được) · used: gọi ở lần xoay đầu tiên · rê chuột và chạm vẫn đi qua các sự kiện pointermove, click của khung
 const SPIN = false;                                 // tạm tắt xoay 360° ở box cây (ô cây mở to và một cây ở tab Vườn); đi vòng quanh cả khu vườn vẫn giữ. Đổi thành true là bật lại
@@ -9069,62 +9276,170 @@ function bloomSpots(st, area, n){
   const {mix, at, BED, rng} = GARDEN, R = rng(177), bed = at(BED, st.L) * st.s, low = st.seed || st.L < .36;
   return Array.from({length:n}, (_, i) => { const a = i * 2.39996 + R() * .5, q = Math.sqrt((i + .6) / n), f = Math.min(mix(1.12, 1.9, R()), Math.max(.7, st.W * .46 / bed)); return low ? [st.ox + Math.cos(a) * bed * f, st.gy + 9 * st.s + Math.sin(a) * bed * f * .27, 0] : [area.x + Math.cos(a) * area.r * .86 * q, area.y + Math.sin(a) * area.r * .76 * q, i]; });
 }
-// Động tác: u chạy 0 → 1.
-function careGesture(g, st, area, u, cheer, bits, dt){
-  const {mix, smooth, at, BED, mood} = GARDEN, lvl = cheer?.lvl || 0, K = st.s, bed = at(BED, st.L) * K, gx = st.ox, gy = st.gy + 9 * K, rnd = (a, b) => mix(a, b, Math.random());
-  const pour = (rate, make) => { for(let n = rate * dt + Math.random(); n >= 1; n--) if(bits.length < 170) bits.push(make()); };
-  if(cheer?.sow){                                         // hạt rơi xuống hố, đất hai bên lấp lại
-    st.sow = Math.max(1e-4, u); st.L = 0;
-    if(u > .46 && u < .8) pour(120, () => { const d = Math.random() < .5 ? -1 : 1; return {kind:'soil', x:gx + d * bed * rnd(.5, .85), y:gy + rnd(-2, 6) * K, vx:-d * bed * rnd(.8, 1.25), vy:-rnd(130, 210) * K, a:rnd(0, 6), life:0, max:1.3, floor:gy + rnd(-3, 5) * K, s:rnd(.5, 1.1), i:Math.random() * 4 | 0}; });
+const PHAN = ['#4A2F1C', '#75492A', '#94643A', '#C08A48', '#F3C24E'];      // phân ủ: mùn nâu lẫn hạt vàng
+/* Các động tác. Mỗi động tác: ms: diễn vừa vặn thì dài bao lâu · gan: máy quay tiến lại gần tới đâu (khung chia cho số này ra cỡ một đơn vị dụng cụ, không có thì đứng xa nhìn cả cây) · nhin: nhìn vào đâu, đơn vị cây, tính từ gốc
+   ve(c): vẽ một khung hình, c.u chạy 0 → 1 · du(c, s): thứ còn lại sau khi xong được s giây, c.het 1 → 0 lúc buổi chăm tan.
+   c: {g, st, area, bits, dt, u, sz: làm kỹ tới đâu 1 → 3, z: một đơn vị cỏ và dụng cụ bằng mấy px, K: một đơn vị cây, gx, gy: gốc cây trên mặt đất, bed: nửa luống, side: phía nào trống mặt trời}
+   Dụng cụ, cỏ, đất văng dùng chung đơn vị z nên lúc nào cũng đúng tỉ lệ với nhau. */
+const ACTS = {
+  // Nhổ một cây cỏ: chĩa cắm sát gốc, bẩy ba nhịp, bật cả rễ lên, rũ đất, hất ra ngoài luống. Hình cây cỏ và cái hố vẽ trong cảnh (veNho), ở đây là cái chĩa và đất văng.
+  nho:{ms:3000, gan:150, nhin:c => { const n = Math.max(0, Math.ceil(GARDEN.mood.weed - .01) - 1), q = GARDEN.coO(c.st, c.K, GARDEN.at(GARDEN.BED, c.st.L), n); return [(q.x - c.st.ox) / c.K * .76, (q.y - c.st.gy) / c.K * .5 - 20 * c.z / c.K, .62]; }, ve(c){
+    const {st, u, z} = c, S = GARDEN.smooth, mix = c.mix; st.pull = Math.max(1e-4, u); const o = st.nho;
+    st.chia = (g, u, x, y, z, d) => {
+      const n = GARDEN.nhipNho(u), vao = S(0, .13, u), dam = S(.13, .2, u), p = S(.52, .6, u), v = n.v, q = S(0, .4, v);
+      let X = mix(mix(52, 9, vao), 7, dam), Y = mix(mix(-60, -20, vao), 8, dam) - (u < .52 ? n.cao * .7 : 0), goc = mix(.2, .5, vao) + .36 * n.keo; if(p > 0){ X = mix(7, -9, p) + n.lac * 4.6 * n.ru; Y = mix(1.3, -27, p); goc = mix(.5, 1.24, p); } if(v > 0){ X = mix(-9, 4, q); Y = mix(-27, -50, q); goc = mix(1.24, .5, q); }
+      g.save(); if(Y > -2){ g.beginPath(); g.rect(x - 300 * z, y - 300 * z, 600 * z, 302.4 * z); g.clip(); }      // răng chĩa ngập trong đất
+      GARDEN.cam(g, 'chia', x + d * X * z, y + Y * z, z, {goc, way:d, a:vao * (1 - S(.3, .8, v)), dem:c.dem}); g.restore();
+    };
+    if(!o) return; const n = GARDEN.nhipNho(u), d = o.dir;
+    const dat = (k, x, y, w, h) => { for(let i = 0; i < k; i++) c.soil(o.x + (d * x + c.rnd(-5, 5)) * z, o.y + y * z, c.rnd(-w, w) * z, -c.rnd(h * .4, h) * z, o.y + c.rnd(-2, 7) * z); };
+    if(c.once('dam', .17)) dat(5, 7, 0, 34, 90); GARDEN.LAY.forEach(([a], i) => { if(c.once('lay' + i, a + .03)) dat(3 + i * 2, 4, -2, 30 + i * 12, 80 + i * 26); });
+    if(c.once('bat', .545)) dat(18, 0, -4, 78, 190); if(u > .6 && u < .79) c.pour(58, () => c.soil(o.x + (d * n.x + c.rnd(-9, 9)) * z, o.y - c.rnd(26, 38) * z, c.rnd(-22, 22) * z, c.rnd(0, 40) * z, o.y + c.rnd(-3, 8) * z, c.rnd(.35, .9), 0));
+    if(c.once('roi', .985)) dat(4, n.x, 0, 20, 40);
+  }},
+  // Tưới: bình đồng nghiêng, bảy tia nước từ hoa sen vẽ thành vòng cung, chạm đất thì bắn giọt và loang vòng, đất sẫm dần. Việc vừa thì rót khắp luống, việc lớn thì nước xuống tới rễ.
+  tuoi:{ms:2600, gan:218, nhin:c => [c.side * 22 * c.z / c.K, -34 * c.z / c.K, .66], ve(c){
+    const {g, st, u, z, tw, mix, side, sz} = c, B = GARDEN.DUNG_CU[GARDEN.BO.dung].binh, vao = tw(0, .17), ra = tw(.88, 1), nga = tw(.15, .28) * (1 - tw(.8, .9)), lia = sz > 1 ? mix(-1, 1, tw(.3, .78)) * Math.min(26, c.bed / z * .5) : Math.sin(u * 9) * 4, goc = .95 * nga + Math.sin(st.t * 5) * .012;
+    const X = c.gx + (side * (80 + (1 - vao) * 60 + ra * 50) + lia) * z, Y = c.gy - (74 + (1 - vao) * 26 + ra * 20) * z, a = vao * (1 - ra), P = c.tool('binh', X, Y, {goc, way:-side, a, nuoc:1 - .8 * tw(.3, .8)});
+    const dau = tw(.24, .33), duoi = tw(.79, .87); GARDEN.mood.moist = Math.max(GARDEN.mood.moist, tw(.32, .86));
+    if(dau > 0 && duoi < 1){
+      g.save(); g.lineCap = 'round'; const G = 430 * z, h = B.huong + goc;
+      for(let i = 0; i < 7; i++){
+        const k = (i - 3) * 2.3, [x0, y0] = P([B.sen[0] + .66 * k, B.sen[1] + .75 * k]), t = h + (i - 3) * .035, v = (64 + (i * 5 % 7) * 2.4) * z, vx = -side * Math.cos(t) * v, vy = Math.sin(t) * v, day = c.gy + ((i * 3 % 7) - 2.4) * 2.1 * z, T = (-vy + Math.sqrt(vy * vy + 2 * G * Math.max(1, day - y0))) / G, cho = s => [x0 + vx * s, y0 + vy * s + G * s * s / 2];
+        const net = () => { g.beginPath(); for(let j = 0; j <= 12; j++) g.lineTo(...cho(T * mix(duoi, dau, j / 12))); g.stroke(); };
+        g.lineWidth = 1.7 * z; g.strokeStyle = c.dem ? 'rgba(150,184,232,.42)' : 'rgba(150,200,236,.5)'; net(); g.setLineDash([4.5 * z, 3.2 * z]); g.lineDashOffset = -(st.t * 190 + i * 3) * z; g.lineWidth = 1.15 * z; g.strokeStyle = 'rgba(238,248,255,.95)'; net(); g.setLineDash([]);
+        if(dau >= 1 && duoi < .5 && Math.random() < c.dt * 11){ const [x, y] = cho(T); c.bits.push({kind:'drop', down:1, x:x + c.rnd(-2, 2) * z, y, vx:0, vy:0, life:0, max:.42, floor:y, z, s:c.rnd(.6, 1)}); for(let j = 0; j < 2; j++) c.bits.push({kind:'giot', x, y, vx:c.rnd(-46, 46) * z, vy:-c.rnd(50, 120) * z, z, floor:y + 2 * z, life:0, max:.6, s:c.rnd(.6, 1.1)}); }
+      }
+      g.restore();
+    }
+    if(sz > 2) drawRoots(g, st, tw(.48, 1), .85);
+  }, du(c, s){ if(c.sz > 2) drawRoots(c.g, c.st, 1, .85 * (1 - GARDEN.smooth(0, 1.4, s))); }},
+  // Vun gốc: xẻng xúc đất tơi cách gốc một quãng, đổ vào chân cây, vỗ hai cái cho chặt. Việc vừa trở lên thì làm cả hai bên.
+  vun:{ms:2700, gan:168, nhin:c => [0, -18 * c.z / c.K, .74], ve(c){
+    const {g, st, z, mix} = c, n = c.sz > 1 ? 2 : 1, S = GARDEN.smooth;
+    for(let i = 0; i < n; i++){
+      const w = c.u * (n > 1 ? 1.82 : 1) - i * .82; if(w <= 0 || w >= 1) continue; const d = i ? c.side : -c.side, t = (a, b) => S(a, b, w), vao = t(0, .14), dam = t(.14, .26), nang = t(.26, .42), do_ = t(.56, .72), ve = t(.72, .78), vo = w > .78 && w < .9 ? Math.abs(Math.sin((w - .78) / .12 * Math.PI * 2)) : 0, ra = t(.9, 1), xa = Math.max(40, c.bed / z * .42 + 18);
+      let X = mix(mix(xa + 34, xa + 4, vao), xa - 7, dam), Y = mix(mix(-46, -8, vao), 5, dam), goc = mix(mix(.35, .75, vao), 1.02, dam), tai = t(.18, .3) * (1 - do_);
+      if(nang > 0){ X = mix(X, 17, t(.3, .56)); Y = mix(Y, -26, nang); goc = mix(goc, 1.3, nang); } if(do_ > 0){ goc = mix(1.3, -.12, do_); Y = mix(-26, -24, do_); X = mix(17, 13, do_); }
+      if(ve > 0){ goc = mix(-.12, .5, ve); X = mix(13, 17, ve); Y = mix(-24, -13, ve) + vo * 7; } if(ra > 0){ X = mix(17, 62, ra); Y = mix(-13, -50, ra); }
+      g.save(); g.translate(c.gx + d * xa * z, c.gy + 3 * z); g.scale(.72, .72); GARDEN.hoDat(g, z, t(.2, .32), t(.5, .95), c.dat); g.restore();
+      g.save(); if(Y > 0 && nang < .3){ g.beginPath(); g.rect(c.gx - 400 * z, c.gy - 400 * z, 800 * z, 403 * z); g.clip(); } c.tool('xeng', c.gx + d * X * z, c.gy + Y * z, {goc, way:d, a:vao * (1 - ra), tai, dat:c.datTai}); g.restore();
+      if(c.once('xuc' + i, 0, w > .22)) for(let j = 0; j < 7; j++) c.soil(c.gx + d * (xa + c.rnd(-8, 8)) * z, c.gy, d * c.rnd(-10, 50) * z, -c.rnd(50, 130) * z, c.gy + c.rnd(-2, 8) * z);
+      if(w > .56 && w < .74) c.pour(95, () => c.soil(c.gx + d * c.rnd(4, 17) * z, c.gy - c.rnd(12, 24) * z, -d * c.rnd(0, 34) * z, c.rnd(0, 40) * z, c.gy + c.rnd(-5, 6) * z, c.rnd(.5, 1.25), 0));
+      if(w > .3 && w < .56) c.pour(9, () => c.soil(c.gx + d * (X + c.rnd(6, 20)) * z, c.gy + (Y + 2) * z, 0, 0, c.gy + c.rnd(0, 8) * z, .5, 0));      // vài hạt rớt dọc đường
+      for(const [j, a] of [[0, .81], [1, .87]]) if(c.once(`vo${i}${j}`, 0, w > a)) for(let q = 0; q < 3; q++) c.soil(c.gx + d * c.rnd(4, 20) * z, c.gy - 4 * z, d * c.rnd(0, 40) * z, -c.rnd(20, 60) * z, c.gy + c.rnd(0, 6) * z, .5);
+      st.mound = Math.max(st.mound || 0, (i + t(.58, .78)) / n);
+    }
+  }, du(c){ c.st.mound = 1; }},
+  // Bón phân: gáo dừa đi vòng theo mép tán, rải phân ủ xuống đúng chỗ đầu rễ. Hạt vàng ngấm xuống thì rễ sáng lên.
+  bon:{ms:2700, gan:205, nhin:c => [0, -26 * c.z / c.K, .7], ve(c){
+    const {g, z, tw, mix, side, u} = c, R = Math.min(c.bed * .86, 62 * z), vao = tw(0, .15), ra = tw(.88, 1), di = tw(.18, .8), rai = tw(.14, .22) * (1 - tw(.78, .86)), x = c.gx + mix(side, -side, di) * R, X = x + side * (1 - vao) * 50 * z - side * ra * 40 * z, Y = c.gy - (44 + (1 - vao) * 26 + ra * 22 - Math.sin(di * Math.PI) * 5) * z;
+    const luong = (n, a) => { const Q = GARDEN.rng(311); for(let i = 0; i < n; i++){ const q = i / (n - 1), k = GARDEN.smooth(q - .02, q + .06, di * 1.06), t = Math.PI * mix(.03, .97, side > 0 ? q : 1 - q), r = Q(); if(k > 0){ g.globalAlpha = a * k; GARDEN.vienDat(g, c.gx + Math.cos(t) * R * mix(.92, 1.08, r), c.gy + Math.sin(t) * R * .24 * mix(.8, 1.15, Q()), mix(1.2, 2.9, Q()) * z, Q() * 3, c.phan[i % 9 ? i % 4 : 4]); } } g.globalAlpha = 1; };
+    luong(46, 1 - tw(.9, 1) * .5); drawRoots(g, c.st, tw(.45, 1), 1);
+    c.tool('gao', X, Y, {goc:.62 * rai + Math.sin(u * 60) * .05 * rai, way:side > 0 ? -1 : 1, a:vao * (1 - ra), tai:1 - .85 * di, dat:PHAN});
+    if(rai > .5) c.pour(120, () => ({kind:'grain', z, x:X + (side > 0 ? -1 : 1) * c.rnd(4, 15) * z, y:Y + c.rnd(2, 10) * z, vx:c.rnd(-16, 16) * z, vy:c.rnd(10, 60) * z, a:c.rnd(0, 6), life:0, max:1.9, floor:c.gy + Math.sqrt(Math.max(0, 1 - ((x - c.gx) / R) ** 2)) * R * .24 * c.rnd(.7, 1.2), s:c.rnd(.6, 1.3), i:Math.random() < .22 ? 4 : Math.random() * 4 | 0}));
+  }, du(c, s){ drawRoots(c.g, c.st, 1, 1 - GARDEN.smooth(.2, 1.8, s)); }},
+  // Tủ rơm giữ ẩm: cây chưa có cành để tỉa thì rũ một bó rơm quanh gốc.
+  rom:{ms:2500, gan:205, nhin:c => [0, -24 * c.z / c.K, .7], ve(c){
+    const {g, st, z, tw, u} = c, vao = tw(0, .16), ra = tw(.82, .96), q = u * 9, R = Math.min(c.bed * .7, 40 * z), X = c.gx + Math.cos(q) * R * .8 * vao, Y = c.gy - (58 + (1 - vao) * 30 + ra * 30) * z + Math.sin(q) * R * .2;
+    if(vao * (1 - ra) > .01){ g.save(); g.globalAlpha = vao * (1 - ra); g.translate(X, Y); g.scale(z, z); g.rotate(Math.sin(u * 52) * .16); const Q = GARDEN.rng(64), con = 1 - .5 * tw(.2, .8); g.lineCap = 'round'; for(let i = 0; i < 46 * con; i++){ const a = (Q() - .5) * 15, b = (Q() - .5) * 26; g.lineWidth = 1.1; g.strokeStyle = ['#B98F3E', '#E9CF7E', '#CFA94F', '#F4E3A4'][i % 4]; g.beginPath(); g.moveTo(a * .5, -19 - Q() * 6); g.quadraticCurveTo(a * .2, 0, b, 17 + Q() * 9); g.stroke(); } g.lineWidth = 3; g.strokeStyle = '#8E6A28'; g.beginPath(); g.moveTo(-4.6, -3); g.quadraticCurveTo(0, -.6, 4.6, -3); g.stroke(); g.restore(); }
+    if(u > .14 && u < .8) c.pour(82, () => { const a = c.rnd(0, 6.283), r = R * c.rnd(.45, 1.15); return {kind:'straw', z, x:X + c.rnd(-9, 9) * z, y:Y + 20 * z, vx:(c.gx + Math.cos(a) * r - X) * 1.6, vy:c.rnd(10, 50) * z, a:c.rnd(0, 3), w:c.rnd(-4, 4), life:0, max:5.6, floor:c.gy + Math.sin(a) * r * .26, s:c.rnd(.7, 1.3), i:Math.random() * 3 | 0}; });
+    st.mound = Math.max(st.mound || 0, .5 * tw(.2, .8));
+  }},
+  // Bắt sâu: kẹp tre gắp đúng con sâu, nhấc khỏi lá rồi mang đi.
+  sau:{ms:2500, cay:2.7, ve(c){ c.st.catch = Math.max(1e-4, c.u); const o = c.st.batO; if(!o) return; const [x, y, l, ra] = o, z = GARDEN.clamp(l / 15, c.z2 * .8, c.z2 * 1.7), vao = c.tw(.02, .24); c.tool('kep', x + ra * (1 - vao) * 34 * z, y - (1 - vao) * 40 * z, {z, goc:.42 + c.tw(.4, .9) * .3, way:ra, mo:c.tw(.05, .2) - .8 * c.tw(.24, .32), a:vao * (1 - c.tw(.8, .97))}); if(c.once('gap', .33)) burstBits(c.bits, c.st, x, y, 3, 'leaf'); }},
+  // Tỉa cành khô: kéo đưa vào tận gốc nhánh, bấm một nhát, cả chùm úa rời ra và rơi xuống, lá xanh mọc lại.
+  kho:{ms:2700, cay:1.55, ve(c){ c.st.catch = Math.max(1e-4, c.u); const o = c.st.batO; if(!o) return; const [x, y, r, ra] = o, z = GARDEN.clamp(r / 13, c.z2, c.z2 * 1.8), vao = c.tw(.02, .19), lui = c.tw(.36, .56); c.tool('keo', x + ra * (15 + (1 - vao) * 40 + lui * 44) * z, y - ((1 - vao) * 16 + lui * 22) * z, {z, goc:-.12 + lui * .3, way:-ra, mo:1 - c.tw(.22, .27) + c.tw(.3, .4) * .5, a:vao * (1 - lui)}); if(c.once('cat', .26)){ burstBits(c.bits, c.st, x, y, 6, 'leaf'); } }},
+  // Ong về thụ phấn: việc càng đáng giá thì càng nhiều ong.
+  ong:{ms:2700, ve(c){ drawBees(c.g, c.st, c.area, c.u, c.bits, c.dt, [2, 4, 6][c.sz - 1]); }},
+  // Hái cam: quả chín lộ ra khỏi lá, kéo bấm cuống, quả rời cành đi về phía người xem, sáng lên một nhịp rồi tan thành phấn vàng. Việc lớn hái ba quả. Quả của mục tiêu trên cây vẫn còn nguyên.
+  hai:{ms:2500, ve(c){
+    const {g, st, K, mix} = c, S = GARDEN.smooth; if(!c.area.at3) return; const T = GARDEN.THEMES[GARDEN.themeOf(st.tree, st.name)], n = c.sz;
+    [[.42, .16], [-.4, .06], [.04, .34]].slice(0, n).forEach(([px, py], j) => {
+      const w = (c.u - j * .2) / (1 - (n - 1) * .2); if(w <= 0 || w >= 1) return;
+      const p = [...st.tree.puffs].sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py))[0], [x, y] = c.area.at3({x:p.x, y:p.y + p.r * .3, Z:p.Z + p.r * .5, ph:p.ph}), way = px < 0 ? 1 : -1, z = c.z2;
+      const out = S(0, .16, w), f = S(.36, .8, w), gone = S(.84, .97, w), r0 = 14 * K, r = r0 * mix(1, 1.8, f) * out, X = mix(x, st.ox + (j - (n - 1) / 2) * 44 * K, f * .6), Y = y + Math.sin(f * Math.PI) * 24 * K + f * 34 * K + (w < .34 ? Math.sin(w * 80) * 1.6 * K * out : 0);
+      if(gone < 1){ if(f > .3){ const h = g.createRadialGradient(X, Y, r * .6, X, Y, r * 2.4), o = S(.3, 1, f) * (1 - gone); h.addColorStop(0, `rgba(255,222,140,${.6 * o})`); h.addColorStop(1, 'rgba(255,222,140,0)'); g.fillStyle = h; g.beginPath(); g.arc(X, Y, r * 2.4, 0, 6.283); g.fill(); } g.save(); g.globalAlpha = 1 - gone; g.strokeStyle = '#5E7A34'; g.lineWidth = Math.max(1, 1.8 * K); g.lineCap = 'round'; g.beginPath(); g.moveTo(X, Y - r * .8); g.lineTo(X + r * .1, Y - r * (w > .3 ? 1.16 : 1.7)); g.stroke(); GARDEN.orange(g, X, Y, r, 1, T); g.restore(); }
+      const vao = S(.03, .22, w), lui = S(.36, .54, w); c.tool('keo', x - way * (17 + (1 - vao) * 46 + lui * 46) * z, y - r0 * 1.36 - (lui * 16 + (1 - vao) * 10) * z, {z, way, mo:1 - S(.26, .31, w) + S(.34, .44, w) * .5, a:vao * (1 - lui)});
+      if(c.once('cat' + j, 0, w > .3)) burstBits(c.bits, st, x, y - r0, 4, 'leaf');
+      if(c.once('tan' + j, 0, w > .86)) for(let i = 0; i < 18; i++){ const a = Math.random() * 6.283, q = Math.sqrt(Math.random()) * r, v = c.rnd(14, 58) * K; c.bits.push({kind:'pollen', x:X + Math.cos(a) * q, y:Y + Math.sin(a) * q, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 16 * K, a:0, life:0, max:1 + Math.random() * .7, s:.8 + Math.random() * .7}); }
+    });
+  }},
+  // Tạo tán: kéo đi quanh tán, dừng ở từng chỗ rậm bấm một nhát, cành tỉa rơi xuống còn nguyên lá, chỗ vừa cắt bật chồi non.
+  tan:{ms:3400, ve(c){
+    const {g, st, area, u, mix} = c, S = GARDEN.smooth, n = c.sz + 2, r = Math.max(area.r * .97, 40 * c.K), z = c.z2, d = c.side, cho = i => { const a = -Math.PI / 2 + d * mix(1.28, -1.28, i / (n - 1)); return [a, area.x + Math.cos(a) * r, area.y + Math.sin(a) * r * .93]; };
+    const w = GARDEN.clamp(u / .92) * n, i = Math.min(n - 1, w | 0), q = w - i, [a1] = cho(i), a0 = i ? cho(i - 1)[0] : a1 + d * .5, a = mix(a0, a1, S(0, .48, q)), xa = 17 + 12 * Math.sin(S(0, .48, q) * Math.PI) + (1 - S(0, .12, u)) * 40 + S(.92, 1, u) * 40, bam = q > .5 ? 1 - S(.52, .62, q) + S(.72, .95, q) : 1;
+    for(let j = 0; j < n; j++) c.choi(cho(j), S(j + .7, j + 1.7, w), 1);
+    c.tool('keo', area.x + Math.cos(a) * (r + xa * z), area.y + Math.sin(a) * (r * .93 + xa * z), {z, goc:a + Math.PI, mo:bam, a:S(0, .1, u) * (1 - S(.92, 1, u))});
+    for(let j = 0; j < n; j++) if(c.once('cat' + j, 0, w > j + .6)){ const [t, x, y] = cho(j); burstBits(c.bits, st, x, y, 3, 'leaf'); for(let k = 0; k < 2; k++) c.bits.push({kind:'twig', x:x + c.rnd(-6, 6) * c.K, y, vx:Math.cos(t) * c.rnd(24, 60) * c.K, vy:-c.rnd(10, 60) * c.K, a:c.rnd(-1, 1), w:c.rnd(-3, 3), l:Math.max(46 * c.K, 15) * c.rnd(.8, 1.15), floor:c.gy + c.rnd(-2, 12) * c.K, life:0, max:4, i:Math.random() * 6 | 0}); }
+    c.b.cho = Array.from({length:n}, (_, j) => cho(j));
+  }, du(c, s){ (c.b.cho || []).forEach(o => c.choi(o, 1, 1 - GARDEN.smooth(.2, 1.4, s))); }},
+  // Nở hoa: hoa bung lần lượt từ giữa tán ra, ở lại trong lúc ong về rồi nhường chỗ cho quả.
+  hoa:{ms:3000, ve(c){ drawBlooms(c.g, c.st, c.area, c.u, c.lvl === 4 ? 24 : 30, 1); if(c.st.L >= .36 && Math.random() < c.dt * 5) burstBits(c.bits, c.st, c.area.x + c.rnd(-.6, .6) * c.area.r, c.area.y + c.rnd(-.5, .4) * c.area.r, 1, 'petal'); },
+    du(c){ drawBlooms(c.g, c.st, c.area, 2, c.lvl === 4 ? 24 : 30, c.het * (1 - GARDEN.smooth(.02, .42, c.tien('qua')))); }},
+  // Đậu quả: cánh hoa rơi, quả non xanh phồng lên ở đúng chỗ bông hoa, rồi chín vàng lần lượt thành một làn sóng và loé nắng.
+  qua:{ms:4200, ve(c){ c.qua(c.u, 1); if(c.u < .34) c.pour(20, () => { const a = c.rnd(0, 6.283), q = c.area.r * Math.sqrt(Math.random()) * .85; return {kind:'petal', x:c.area.x + Math.cos(a) * q, y:c.area.y + Math.sin(a) * q * .85, vx:c.rnd(-20, 20) * c.K, vy:0, a:c.rnd(0, 6), w:c.rnd(-3, 3), life:0, max:c.rnd(2, 3.4), s:c.rnd(.7, 1.1), i:c.rnd(0, 6) | 0}; }); }, du(c){ c.qua(1, c.het); }}
+};
+// Cỡ của một việc: theo điểm (10 phút là 1 điểm, việc không gắn mục tiêu được nửa điểm). Dưới 20 phút là nhỏ, từ 60 phút là lớn; việc gắn thẳng vào mục tiêu tháng, quý, năm thì lên một cỡ.
+function careSize(a, goal){ const p = pointsOf(a, todayStr()), n = p < 2 ? 1 : p < 6 ? 2 : 3; return Math.min(3, n + (goal && levelOf(goal) < 4 ? 1 : 0)); }
+// Dựng chuỗi động tác của một buổi chăm: [{k: động tác, at: bắt đầu lúc nào, ms, sz}]. Động tác sau bắt đầu khi động tác trước đang cất dụng cụ.
+function careActs(st, cheer){
+  if(cheer.sow || cheer.acts) return; const {mood} = GARDEN, L = st.seed ? 0 : st.L, lvl = cheer.lvl || 0, sz = cheer.sz || 2, tre = L < .12, cao = lvl === 2 ? [tre ? 'rom' : 'tan', 3] : lvl === 1 ? ['bon', 2] : ['hoa', 3];
+  const co = Array(Math.max(0, Math.min(cheer.ring ? 2 : 1, Math.round(Math.ceil(mood.weed - .01) - mood.to.weed)))).fill(['nho', 2]), sau = cheer.tool === 'bug' && st.bugs > 0 ? [[L >= LAW.beeFrom ? 'kho' : 'sau', 2]] : []; let l;
+  if(!lvl){
+    const chinh = {water:'tuoi', bee:'ong', pick:'hai'}[cheer.tool] || 'vun'; l = [...sau, ...co]; if(!l.length || cheer.gold) l.push([chinh, sz]);
+    if(sz > 2 && l.length < 2 && !cheer.gold) l.push([l[0][0] === 'tuoi' ? 'vun' : 'tuoi', 3]);      // việc lớn: thêm một động tác nữa
+  }else if(cheer.gold || cheer.ring) l = [...sau, ...co, cao, ...(lvl === 4 && L >= .36 ? [['qua', 3]] : [])];
+  else l = [...sau, ...co, ['vun', lvl > 1 ? 2 : 1], ['bon', 2], ['tuoi', Math.min(3, lvl + 1)], ...(lvl > 1 ? [[tre ? 'rom' : 'tan', lvl - 1]] : []), ...(lvl > 2 ? [['hoa', 3], ['ong', lvl - 1]] : []), ...(lvl > 3 && L >= .36 ? [['qua', 3]] : [])];
+  const nhip = (lvl ? cheer.gold ? 1.2 : cheer.ring ? .95 : [.86, .8, .72, L >= .36 ? .66 : .76][lvl - 1] : [.8, 1, .92][sz - 1]) * (cheer.nhanh || 1); let at = 0;
+  cheer.acts = l.map(([k, z], i) => { const ms = Math.round(ACTS[k].ms * (cheer.gold && k !== cao[0] && k !== 'qua' ? .85 : nhip)), b = {k, sz:z, at, ms}; at += ms * (l[i + 1]?.[0] === k ? 1 : .9); return b; });
+  const cuoi = cheer.acts[cheer.acts.length - 1]; cheer.go = cuoi.at + cuoi.ms;
+}
+// Máy quay của buổi chăm: việc sát đất thì tiến lại gần gốc cho thấy rõ, việc trên tán thì lùi ra nhìn cả cây. Khung đang xem nhiều cây thì đứng yên.
+function careCam(st, cheer, T, c){
+  if(st.grove){ st.quay = null; return; } const {mix, smooth, clamp, coZ} = GARDEN, acts = cheer.acts, room = Math.min(st.W, st.floor - st.sky - (st.che || 0));
+  const ngam = b => {                                     // khung nhìn của một động tác, tính một lần lúc nó bắt đầu
+    if(b.quay !== undefined) return b.quay; const A = ACTS[b.k]; let q = null;
+    if(A.nhin){ const z0 = coZ({e:st.e0 || st.e, L:st.L}), m = clamp(room / A.gan / z0, 1, 3.4), [x, y, ve] = A.nhin(c); if(m > 1.06) q = {z:m, x, y, ve:[.5, ve]}; }
+    else if(A.cay){ if(!st.batO) return null; const [x, y] = st.batO, m = mix(A.cay, 1.5, smooth(.2, .5, st.L)); q = {z:m, x:(x - st.ox) / st.s, y:(y - st.gy) / st.s, ve:[mix(.5, clamp(x / st.W, .2, .8), .4), .46]}; }
+    return b.quay = q;
+  };
+  let i = acts.length - 1; while(i > 0 && T < acts[i].at) i--; const b = acts[i], q = ngam(b), p = i ? acts[i - 1].quay : null, e = smooth(0, 1, (T - b.at) / Math.min(620, b.ms * .3)), xong = smooth(0, 1, (T - cheer.go) / 800);
+  const tron = (m, n) => ({z:mix(m.z, n.z, e), x:mix(m.x, n.x, e), y:mix(m.y, n.y, e), ve:[mix(m.ve[0], n.ve[0], e), mix(m.ve[1], n.ve[1], e)], e:1});
+  const k = q && p ? tron(p, q) : q ? {...q, e} : p ? {...p, e:1 - e} : null; if(k) k.e *= 1 - xong; st.quay = k && k.e > .001 ? k : null;
+}
+// Diễn buổi chăm. T: mấy mili giây từ lúc bắt đầu, chạy tiếp qua cả lúc cây bừng lên · het 1 → 0: buổi chăm đang tan.
+function careGesture(g, st, area, T, het, cheer, bits, dt){
+  const {mix, smooth, clamp, at, BED, mood, coZ, rng, datCanh} = GARDEN, rnd = (a, b) => mix(a, b, Math.random()), K = st.s, bed = at(BED, st.L) * K, gx = st.ox, gy = st.gy + 9 * K;
+  if(cheer.sow){                                          // hạt rơi xuống hố, đất hai bên lấp lại
+    const u = T / SOWING.go; if(u >= 1) return; st.sow = Math.max(1e-4, u); st.L = 0; const z = K * 1.1;
+    if(u > .46 && u < .8) for(let n = 120 * dt + Math.random(); n >= 1; n--) if(bits.length < 170){ const d = Math.random() < .5 ? -1 : 1; bits.push({kind:'soil', x:gx + d * bed * rnd(.5, .85), y:gy + rnd(-2, 6) * K, vx:-d * bed * rnd(.8, 1.25), vy:-rnd(130, 210) * K, a:rnd(0, 6), w:rnd(-6, 6), life:0, max:1.3, floor:gy + rnd(-3, 5) * K, s:rnd(.5, 1.1), i:Math.random() * 4 | 0}); }
     return;
   }
-  if(mood.weed > mood.to.weed + .01) st.pull = u;        // có cỏ phải bớt thì mức chăm nào cũng nhổ cỏ cùng lúc
-  if(cheer?.tool === 'bug') st.catch = u;
-  if(lvl === 0 && cheer?.tool === 'bee') drawBees(g, st, area, u, bits, dt);
-  if(lvl === 0 && cheer?.tool === 'water'){              // nước rơi quanh gốc, chạm đất thì toé vòng rồi ngấm, đất sẫm lại
-    if(u < .78) pour(120, () => { const a = rnd(0, 6.283), r = bed * Math.sqrt(Math.random()) * .95; return {kind:'drop', x:gx + Math.cos(a) * r, y:gy - rnd(80, 190) * K, vx:0, vy:rnd(150, 240) * K, life:0, max:2.4, floor:gy + Math.sin(a) * r * .27, s:rnd(.7, 1.3)}; });
-    mood.moist = Math.max(mood.moist, u);
-  }
-  if(lvl === 0 && cheer?.tool === 'mound'){              // đất hai bên được vun vào gốc
-    if(u > .04 && u < .72) pour(95, () => { const d = Math.random() < .5 ? -1 : 1; return {kind:'soil', x:gx + d * bed * rnd(.8, 1.2), y:gy + rnd(-2, 6) * K, vx:-d * bed * rnd(1, 1.55), vy:-rnd(150, 250) * K, a:rnd(0, 6), life:0, max:1.6, floor:gy + rnd(-4, 5) * K, s:rnd(.6, 1.35), i:Math.random() * 4 | 0}; });
-    st.mound = Math.max(st.mound || 0, smooth(.2, 1, u));
-  }
-  if(st.pull > .05 && u < .6) pour(26, () => { const d = Math.random() < .5 ? -1 : 1; return {kind:'soil', x:gx + d * bed * rnd(.6, 1.4), y:gy, vx:d * rnd(20, 70) * K, vy:-rnd(90, 170) * K, a:rnd(0, 6), life:0, max:1.2, floor:gy + rnd(0, 8) * K, s:rnd(.4, .8), i:Math.random() * 4 | 0}; });      // đất bám rễ rơi ra
-  if(lvl === 1){                                          // hạt phân rơi đều quanh gốc rồi ngấm xuống rễ
-    if(u < .66) pour(150, () => ({kind:'grain', x:gx + rnd(-1, 1) * bed * .92, y:gy - rnd(120, 190) * K, vx:rnd(-12, 12) * K, vy:rnd(120, 200) * K, life:0, max:1.9, floor:gy + rnd(-.2, .22) * bed, s:rnd(.7, 1.3), i:Math.random() * 3 | 0}));
-    drawRoots(g, st, smooth(.42, 1, u), 1);
-  }
-  if(lvl === 2 && st.L < .12){                            // hạt và cây con chưa có cành để tỉa: tủ rơm giữ ẩm quanh gốc
-    if(u < .75) pour(70, () => { const a = rnd(0, 6.283), r = bed * rnd(.3, .95); return {kind:'straw', x:gx + Math.cos(a) * r, y:gy - rnd(90, 160) * K, vx:rnd(-20, 20) * K, vy:rnd(40, 90) * K, a:rnd(0, 3), w:rnd(-4, 4), life:0, max:5.2, floor:gy + Math.sin(a) * r * .26, s:rnd(.7, 1.4), i:Math.random() * 3 | 0}; });
-  }else if(lvl === 2){                                    // hai nhát kéo lướt quanh tán, cành khô rơi ra
-    const r = Math.max(area.r * 1.02, 46 * K);
-    [[.08, -2.75, -.55], [.5, -.35, -2.5]].forEach(([d, a0, a1]) => {
-      const v = (u - d) / .36; if(v <= 0 || v >= 1.25) return;
-      const e = 1 - (1 - Math.min(1, v)) ** 2, a = mix(a0, a1, e), n = 16, span = (a1 - a0) * .42 * Math.min(1, v * 3) * (1 - Math.max(0, v - .8) / .45);
-      g.save(); g.lineCap = 'round';
-      for(let i = 0; i < n; i++){ const q = i / n; g.beginPath(); g.arc(area.x, area.y, r, Math.min(a - span * q, a - span * (q + 1 / n)), Math.max(a - span * q, a - span * (q + 1 / n))); g.lineWidth = Math.max(1, 8 * K * (1 - q)); g.strokeStyle = `rgba(255,255,244,${.95 * (1 - q) * Math.min(1, (1.25 - v) * 3)})`; g.stroke(); }
+  careActs(st, cheer); const S = GARDEN.air().S, dem = S.dark ? 1 : 0, z = coZ(st), side = GARDEN.light(st).x > st.ox ? -1 : 1, dat = datCanh(S), datTai = dat.map((q, i) => GARDEN.toHex(q.map((v, k) => v + (dem ? 16 : 30) * (1 - k * .2) + i * 4))), acts = cheer.acts, T0 = GARDEN.THEMES[GARDEN.themeOf(st.tree, st.name)];
+  const c = {g, st, area, bits, dt, z, z2:Math.max(z, Math.min(st.W, st.floor - st.sky) / 400), K, bed, gx, gy, side, dem, dat, datTai, het, mix, rnd, lvl:cheer.lvl || 0, phan:PHAN.map(q => GARDEN.hex(q)),
+    tool:(k, x, y, o) => GARDEN.cam(g, k, x, y, o.z || z, {dem, ...o}),
+    pour(rate, make){ for(let n = rate * dt + Math.random(); n >= 1; n--) if(bits.length < 190){ const b = make(); if(b) bits.push(b); } },
+    soil(x, y, vx, vy, floor, s=rnd(.5, 1.15), put=1){ const b = {kind:'soil', z, x, y, vx, vy, floor, s, a:rnd(0, 3), w:rnd(-7, 7), life:0, max:1.5, i:1 + (Math.random() * 3 | 0)}; if(put && bits.length < 190) bits.push(b); return b; },
+    once(k, a, ok=c.u >= a){ const h = c.b.hit ||= new Set(); return ok && !h.has(k) && !!h.add(k); },
+    tien(k){ const b = acts.find(q => q.k === k); return b ? clamp((T - b.at) / b.ms) : 0; },
+    choi([a, x, y], v, o){ if(v <= 0 || o <= 0) return; const l = Math.max(25 * K, 10) * v; g.save(); g.globalAlpha = o; for(const q of [-.5, 0, .5]){ g.save(); g.translate(x, y); g.rotate(a + q); const m = l * (q ? .8 : 1); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(m * .5, -m * .32, m, 0); g.quadraticCurveTo(m * .5, m * .32, 0, 0); g.fillStyle = q < 0 ? '#C9F07A' : q ? '#9ADB57' : '#B4E76A'; g.fill(); g.beginPath(); g.moveTo(0, 0); g.lineTo(m * .8, 0); g.lineWidth = Math.max(.6, m * .03); g.strokeStyle = 'rgba(250,255,214,.8)'; g.stroke(); g.restore(); } g.restore(); },
+    qua(u, o){                                            // quả mọc ở chỗ hoa, i chẵn; làn sóng chín đi từ trái sang phải
+      if(o <= 0) return; g.save(); g.globalAlpha = o; const R = rng(515), ds = bloomSpots(st, area, 24).filter((_, i) => i % 2 === 0);
+      ds.forEach(([x, y], j) => { const t = clamp((x - area.x) / area.r * .5 + .5) * .2, lon = smooth(.1 + t * .6, .46 + t * .6, u), chin = smooth(.46 + t, .72 + t, u), nay = Math.sin(smooth(.64 + t, .8 + t, u) * Math.PI), r = 13.5 * K * mix(.85, 1.12, R()) * lon * (1 + .12 * nay); GARDEN.orange(g, x, y + 3 * K * lon, r, chin, T0);
+        if(nay > .04){ const s = Math.max(r, 6) * 1.5 * nay; g.save(); g.translate(x + r * .45, y - r * .5); g.beginPath(); for(let k = 0; k < 8; k++){ const q = k * Math.PI / 4, m = k % 2 ? s * .14 : s; g.lineTo(Math.cos(q) * m, Math.sin(q) * m); } g.closePath(); g.fillStyle = `rgba(255,255,240,${nay})`; g.fill(); g.restore(); } });
       g.restore();
-      if(v < 1) pour(34, () => ({kind:'leaf', x:area.x + Math.cos(a) * r * .93, y:area.y + Math.sin(a) * r * .93, vx:Math.cos(a) * rnd(20, 90) * K, vy:rnd(-60, 10) * K, a:rnd(0, 6), w:rnd(-3, 3), life:0, max:rnd(1.6, 2.8), s:rnd(.7, 1.1), i:rnd(2, 8) | 0}));
-    });
+    }};
+  careCam(st, cheer, T, c);
+  for(const b of acts){
+    if(T < b.at) break; c.b = b; c.sz = b.sz; c.u = Math.min(1, (T - b.at) / b.ms); c.tw = (p, q) => smooth(p, q, c.u);
+    if(c.u < 1 && T < cheer.go) ACTS[b.k].ve(c); else{ actEnd(st, cheer, b); ACTS[b.k].du?.(c, Math.max(0, T - b.at - b.ms) / 1000); }
   }
-  if(lvl >= 3) drawBlooms(g, st, area, u * .62, lvl === 3 ? 30 : 22, 1);
-  if(lvl === 0 && cheer?.tool === 'pick' && area.at3) drawPick(g, st, area, u, bits);
-}
-// Hái cam: quả chín khuất trong lá lộ ra, rung cuống, rời cành rồi đi về phía người xem, sáng lên một nhịp và tan thành phấn vàng. Quả của mục tiêu trên cây vẫn còn nguyên.
-function drawPick(g, st, area, u, bits){
-  const {mix, smooth, THEMES, themeOf, orange} = GARDEN, T = THEMES[themeOf(st.tree, st.name)], p = [...st.tree.puffs].sort((a, b) => Math.hypot(a.x - .42, a.y - .16) - Math.hypot(b.x - .42, b.y - .16))[0], [x, y] = area.at3({x:p.x, y:p.y + p.r * .3, Z:p.Z + p.r * .5, ph:p.ph});
-  if(u >= 1){ st.cutAt = 0; return; }
-  const out = smooth(0, .2, u), f = smooth(.36, .8, u), gone = smooth(.82, .97, u), shake = u < .4 ? Math.sin(u * 90) * 2.6 * st.s * out : 0, X = mix(x, st.ox, f * .55) + shake, Y = y + Math.sin(f * Math.PI) * 26 * st.s + f * 34 * st.s, r = 14 * st.s * mix(1, 1.75, f) * out;
-  if(u > .36 && !st.cutAt){ st.cutAt = 1; burstBits(bits, st, x, y, 4, 'leaf'); }
-  if(u > .84 && st.cutAt === 1){ st.cutAt = 2; for(let i = 0; i < 18; i++){ const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * r, v = mix(14, 58, Math.random()) * st.s; bits.push({kind:'pollen', x:X + Math.cos(a) * d, y:Y + Math.sin(a) * d, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 16 * st.s, a:0, life:0, max:1 + Math.random() * .7, s:.8 + Math.random() * .7}); } }
-  if(gone >= 1) return;
-  if(f > .3){ const h = g.createRadialGradient(X, Y, r * .6, X, Y, r * 2.4), o = smooth(.3, 1, f) * (1 - gone); h.addColorStop(0, `rgba(255,222,140,${.6 * o})`); h.addColorStop(1, 'rgba(255,222,140,0)'); g.fillStyle = h; g.beginPath(); g.arc(X, Y, r * 2.4, 0, 6.283); g.fill(); }
-  g.save(); g.globalAlpha = 1 - gone; orange(g, X, Y, r, 1, T); g.restore();
 }
 // Ong về thụ phấn: mỗi con ghé một bông, lượn quanh cho phấn vàng rơi rồi bay đi.
-function drawBees(g, st, area, u, bits, dt){
+function drawBees(g, st, area, u, bits, dt, n=4){
   const {mix, smooth, blossom, THEMES, themeOf, bee} = GARDEN, T = THEMES[themeOf(st.tree, st.name)], r = Math.max(9.5 * st.s, 4.2), W = Math.max(area.r * 2.4, 90 * st.s), rnd = Math.random;
-  bloomSpots(st, area, 9).filter((_, i) => i % 2).forEach(([x, y], i) => {
+  bloomSpots(st, area, n * 2 + 1).filter((_, i) => i % 2).forEach(([x, y], i) => {
     const way = i % 2 ? -1 : 1, t0 = i * .05, a = smooth(t0, t0 + .34, u), b = smooth(.68 + t0 * .6, 1, u), loop = smooth(.26, .4, u) * (1 - b), q = u * 13 + i * 2;
     const X = x - way * W * (1 - a) + way * W * b + Math.cos(q) * 15 * st.s * loop, Y = y - (1 - a) * 46 * st.s - b * 90 * st.s + Math.sin(q * 1.3) * 9 * st.s * loop + Math.sin(u * 26 + i) * 5 * st.s;
     const open = smooth(t0 + .16, t0 + .4, u) * (1 - smooth(.88, 1, u)); if(open > .02) blossom(g, x, y + 5 * st.s, Math.max(13 * st.s, 5) * open, i * 1.4, T, open);
@@ -9139,7 +9454,7 @@ function drawRoots(g, st, p, a, gold){                    // rễ sáng lên dư
   for(let i = 0; i < 11; i++){
     const q = i / 10 * 2 - 1, far = bed * mix(.75, 1.35, R()), ex = x + q * far, ey = y + bed * mix(.1, .36, R()) * (1.15 - Math.abs(q) * .6), cx = x + q * far * .35, cy = y + bed * .26 * R();
     const at2 = u => [(1 - u) ** 2 * x + 2 * (1 - u) * u * cx + u * u * ex, (1 - u) ** 2 * y + 2 * (1 - u) * u * cy + u * u * ey];
-    for(const [w, c] of [[7, `rgba(190,232,90,${.34 * a})`], [2.4, `rgba(255,246,176,${.95 * a})`]]){ g.lineWidth = Math.max(.7, w * st.s * mix(.45, 1, z)); g.strokeStyle = c; g.beginPath(); g.moveTo(x, y); for(let j = 1; j <= 10; j++) g.lineTo(...at2(j / 10 * p)); g.stroke(); }
+    for(const [w, c] of [[7, `rgba(190,232,90,${.34 * a})`], [2.4, `rgba(255,246,176,${.8 * a})`]]){ g.lineWidth = Math.max(.7, w * .62 * GARDEN.coZ(st)); g.strokeStyle = c; g.beginPath(); g.moveTo(x, y); for(let j = 1; j <= 10; j++) g.lineTo(...at2(j / 10 * p)); g.stroke(); }
   }
   g.restore();
 }
@@ -9169,9 +9484,12 @@ function drawShine(g, area, st, v, ids){                  // quả của mục t
   });
 }
 function drawBits(g, st, bits, dt){
-  const {clamp, mix} = GARDEN, T = GARDEN.THEMES[GARDEN.themeOf(st.tree, st.name)], spr = GARDEN.leafSprites(GARDEN.themeOf(st.tree, st.name));
+  const {clamp, mix} = GARDEN, T = GARDEN.THEMES[GARDEN.themeOf(st.tree, st.name)], spr = GARDEN.leafSprites(GARDEN.themeOf(st.tree, st.name)), D = GARDEN.datCanh(GARDEN.air().S);
+  // máy quay tiến lại, lùi ra hay cây lớn lên thì đất, rơm, lá đang rơi cũng đi theo cảnh. cu: đã vẽ ở khung hình trước; hạt vừa sinh thì đã nằm đúng chỗ, không dời
+  const o = st.nhinO, m = o ? st.s / o.s : 1; if(o && bits.length && (Math.abs(m - 1) > 1e-4 || Math.abs(st.ox - o.ox) + Math.abs(st.gy - o.gy) > .01)) for(const b of bits) if(b.cu && b.kind !== 'star'){ b.x = st.ox + (b.x - o.ox) * m; b.y = st.gy + (b.y - o.gy) * m; if(b.floor !== undefined) b.floor = st.gy + (b.floor - o.gy) * m; b.vx *= m; b.vy *= m; if(b.z) b.z *= m; if(b.l) b.l *= m; }
+  st.nhinO = {s:st.s, ox:st.ox, gy:st.gy};
   for(const b of bits){
-    const k = st.s;
+    const k = st.s; b.cu = 1;
     b.life += dt;
     if(b.kind === 'star'){         // tia sáng bốn cánh: bay lên chậm, lấp lánh rồi tắt
       b.vx *= 1 - 1.6 * dt; b.vy = mix(b.vy, -16 * k, 1.8 * dt); b.x += b.vx * dt; b.y += b.vy * dt;
@@ -9181,9 +9499,19 @@ function drawBits(g, st, bits, dt){
       g.beginPath(); for(let j = 0; j < 8; j++){ const a = j * Math.PI / 4 - Math.PI / 2, q = j % 2 ? r * .2 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fillStyle = '#FFF6D2'; g.fill(); g.lineWidth = Math.max(.6, r * .07); g.strokeStyle = '#D89A1E'; g.stroke();
       g.restore(); continue;
     }
-    if(b.kind === 'soil' || b.kind === 'grain'){
-      if(!b.down){ b.vy += (b.kind === 'soil' ? 640 : 300) * k * dt; b.x += b.vx * dt; b.y += b.vy * dt; if(b.vy > 0 && b.y > b.floor){ b.y = b.floor; b.down = 1; b.max = Math.min(b.max, b.life + (b.kind === 'soil' ? .25 : .7)); } }
-      const r = (b.kind === 'soil' ? 4.2 : 2.9) * Math.max(k, .3) * b.s; g.globalAlpha = clamp((b.max - b.life) / .25); g.beginPath(); g.ellipse(b.x, b.y, r, r * .78, b.a || 0, 0, 6.283); g.fillStyle = b.kind === 'soil' ? GARDEN.SOIL[b.i] : ['#F3D27A', '#C98B3A', '#FFF0C4'][b.i]; g.fill(); g.globalAlpha = 1; continue;
+    if(b.kind === 'soil' || b.kind === 'grain'){            // viên đất gồ ghề; hạt phân: mùn nâu lẫn hạt vàng
+      const q = b.z || k, dat = b.kind === 'soil'; if(!b.down){ b.vy += (dat ? 640 : 300) * q * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a = (b.a || 0) + (b.w || 0) * dt; if(b.vy > 0 && b.y > b.floor){ b.y = b.floor; b.down = 1; b.max = Math.min(b.max, b.life + (dat ? .5 : 1)); } }
+      g.globalAlpha = clamp((b.max - b.life) / .3); if(dat) GARDEN.vienDat(g, b.x, b.y, (b.z ? 2.6 : 4.2) * Math.max(q, .3) * b.s, b.a || 0, D[b.i]);
+      else{ const r = 1.9 * Math.max(q, .4) * b.s; g.beginPath(); g.ellipse(b.x, b.y, r, r * .8, b.a || 0, 0, 6.283); g.fillStyle = PHAN[b.i]; g.fill(); if(b.i > 3){ g.beginPath(); g.arc(b.x - r * .3, b.y - r * .3, r * .35, 0, 6.283); g.fillStyle = '#FFF6D0'; g.fill(); } }
+      g.globalAlpha = 1; continue;
+    }
+    if(b.kind === 'giot'){                                  // giọt nước bắn lên khi tia nước chạm đất
+      b.vy += 520 * b.z * dt; b.x += b.vx * dt; b.y += b.vy * dt; if(b.vy > 0 && b.y > b.floor){ b.life = b.max; continue; } g.beginPath(); g.arc(b.x, b.y, 1.15 * b.z * b.s, 0, 6.283); g.fillStyle = 'rgba(222,241,255,.95)'; g.fill(); continue;
+    }
+    if(b.kind === 'twig'){                                  // cành tỉa rơi xuống, còn nguyên mấy chiếc lá
+      if(!b.down){ b.vy += 300 * k * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; if(b.y > b.floor){ b.y = b.floor; b.down = 1; b.max = b.life + .8; } }
+      const l = b.l; g.save(); g.globalAlpha = clamp((b.max - b.life) / .5); g.translate(b.x, b.y); g.rotate(b.a); g.lineCap = 'round'; g.lineWidth = Math.max(1, l * .07); g.strokeStyle = '#6E5230'; g.beginPath(); g.moveTo(-l * .5, 0); g.quadraticCurveTo(0, -l * .08, l * .5, 0); g.stroke();
+      [[-.18, -.9], [.02, .85], [.24, -.75], [.38, .6], [.5, 0]].forEach(([x, a], i) => { g.save(); g.translate(x * l, 0); g.rotate(a); g.drawImage(spr[(b.i + i) % 11], 0, -l * .13, l * .62, l * .27); g.restore(); }); g.restore(); continue;
     }
     if(b.kind === 'pollen'){                                // phấn hoa: hạt vàng li ti toả sáng, rơi chậm
       b.vy += 34 * k * dt; b.x += (b.vx + Math.sin(b.life * 5 + b.s * 9) * 10 * k) * dt; b.y += b.vy * dt;
@@ -9191,10 +9519,10 @@ function drawBits(g, st, bits, dt){
     }
     if(b.kind === 'straw'){
       if(!b.down){ b.vy += 220 * k * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; if(b.y > b.floor){ b.y = b.floor; b.down = 1; b.a = (b.i - 1) * .35; } }
-      const l = 11 * Math.max(k, .3) * b.s; g.save(); g.globalAlpha = clamp((b.max - b.life) / .6); g.translate(b.x, b.y); g.rotate(b.a); g.lineCap = 'round'; g.lineWidth = 2 * Math.max(k, .3); g.strokeStyle = ['#E9CF7E', '#CFA94F', '#F4E3A4'][b.i]; g.beginPath(); g.moveTo(-l, 0); g.lineTo(l, 0); g.stroke(); g.restore(); continue;
+      const l = 7.5 * (b.z || Math.max(k, .3)) * b.s; g.save(); g.globalAlpha = clamp((b.max - b.life) / .6); g.translate(b.x, b.y); g.rotate(b.a); g.lineCap = 'round'; g.lineWidth = 1.2 * (b.z || Math.max(k, .3)); g.strokeStyle = ['#E9CF7E', '#CFA94F', '#F4E3A4'][b.i]; g.beginPath(); g.moveTo(-l, 0); g.lineTo(l, 0); g.stroke(); g.restore(); continue;
     }
     if(b.kind === 'drop'){
-      const m = Math.max(k, .42) * b.s; if(!b.down){ b.vy += 420 * k * dt; b.y += b.vy * dt; if(b.y > b.floor){ b.y = b.floor; b.down = 1; b.life = 0; b.max = .42; } }
+      const m = (b.z || Math.max(k, .42)) * b.s; if(!b.down){ b.vy += 420 * k * dt; b.y += b.vy * dt; if(b.y > b.floor){ b.y = b.floor; b.down = 1; b.life = 0; b.max = .42; } }
       if(!b.down){ g.fillStyle = 'rgba(214,238,255,.95)'; g.beginPath(); g.arc(b.x, b.y, 2.6 * m, 0, 6.283); g.moveTo(b.x - 2 * m, b.y - m); g.lineTo(b.x, b.y - 9 * m); g.lineTo(b.x + 2 * m, b.y - m); g.fill(); }
       else{ const v = b.life / b.max; g.lineWidth = 1.4 * m; g.strokeStyle = `rgba(224,242,255,${.9 * (1 - v)})`; g.beginPath(); g.ellipse(b.x, b.y, 10 * m * v + 1, (10 * m * v + 1) * .28, 0, 0, 6.283); g.stroke(); }
       continue;
@@ -9227,17 +9555,15 @@ function careBurst(bits, st, area, cheer){
 }
 // Vẽ phần chăm cây của một khung hình. o = {care, sip, bloom: mốc bắt đầu từng đoạn, 0 hoặc -1 là không có}
 function careFrame(g, st, area, now, dt, o, cheer, bits){
-  const lvl = cheer?.lvl || 0; st.hao = null;
-  if(o.care >= 0) careGesture(g, st, area, Math.min(1, (now - o.care) / careOfCheer(cheer).go), cheer, bits, dt);
+  const lvl = cheer?.lvl || 0, on = o.care >= 0, c = careOfCheer(cheer); st.hao = null;
+  if(cheer && (on || o.bloom)) careGesture(g, st, area, on ? now - o.care : cheer.acts ? cheer.go + now - o.bloom : c.go, on ? 1 : 1 - GARDEN.smooth(.72, 1, (now - o.bloom) / glowMs(cheer)), cheer, bits, dt); else st.quay = null;
   const q = o.sip ? (now - o.sip) / 1000 : -1, sap = cheer?.gold ? 2.6 : lvl ? 1.3 : .9; if(q >= 0 && q < sap * 1.2 && st.L > .008) drawSap(g, st, st.L, q / sap, cheer?.gold);
   if(!o.bloom) return;
-  const v = Math.min(1, (now - o.bloom) / glowMs(cheer)), {smooth} = GARDEN;
-  if(lvl === 1) drawRoots(g, st, 1, 1 - smooth(.35, .8, v));
-  if(lvl === 2 && st.L >= .12) drawShoots(g, st, area, v);
-  if(lvl >= 3) drawBlooms(g, st, area, .62 + v * 1.4, lvl === 3 ? 30 : 22, 1 - smooth(.72, 1, v));
+  const v = Math.min(1, (now - o.bloom) / glowMs(cheer));
+  if(lvl >= 2 && cheer.acts?.some(b => b.k === 'tan')) drawShoots(g, st, area, v);
   if(lvl >= 2) drawShine(g, area, st, v, cheer.ids);
   if(cheer?.ring) drawRing(g, st, area, v, cheer.ring);
-  if(cheer?.gold){ st.hao = {v, o:cheer.one || 4}; drawHao(g, st, area, v, cheer.one || 4); } else drawCare(g, st, area, v, false, careOfCheer(cheer).pow);
+  if(cheer?.gold){ st.hao = {v, o:cheer.one || 4}; drawHao(g, st, area, v, cheer.one || 4); } else drawCare(g, st, area, v, false, c.pow);
 }
 // Vòng gỗ của năm: mỗi nấc là một kỳ. Vòng hiện trên đất quanh gốc, dựng lên ôm lấy tán cho thấy đủ số nấc, ánh sáng chạy qua các kỳ đã review tới nấc vừa xong,
 // nấc đó bật sáng, rồi vòng hạ xuống và vân gỗ chảy vào gốc: những gì vừa nhìn lại đã thành thân cây.
@@ -9296,12 +9622,13 @@ function drawCare(g, st, area, u, gold, pow=1){           // cây bừng lên: t
   g.restore();
 }
 // Vài đốm sáng bay từ chỗ vừa bấm tới gốc cây, để thấy việc vừa xong chính là công chăm cái cây đó. Trả về số ms tới nơi (0 = không bay).
+const fewOf = o => o.lvl ? 5 + o.lvl : [2, 3, 5][(o.sz || 2) - 1];
 const toneOf = o => o.gold ? 'is-gold' : o.ring ? 'is-ring' : '';
 let lastTap = null;
 document.addEventListener('pointerdown', e => { lastTap = {x:e.clientX, y:e.clientY, t:performance.now()}; }, {capture:true, passive:true});
-function sendMotes(tx, ty, tone=''){              // tone: is-gold việc 1% · is-ring buổi review
+function sendMotes(tx, ty, tone='', few=5){              // tone: is-gold việc 1% · is-ring buổi review
   if(!lastTap || performance.now() - lastTap.t > 1600 || calmMQ.matches || !document.body.animate) return 0;
-  const {x, y} = lastTap, n = tone === 'is-gold' ? 14 : tone ? 11 : 8;
+  const {x, y} = lastTap, n = tone === 'is-gold' ? 14 : tone ? 11 : few;
   lastTap = null;
   for(let i = 0; i < n; i++){
     const d = document.createElement('i'), cx = (x + tx) / 2 + (Math.random() - .5) * 120, cy = Math.min(y, ty) - 40 - Math.random() * 90, ex = tx + (Math.random() - .5) * 34, s = .55 + Math.random() * .75;
@@ -9454,7 +9781,7 @@ const TREEV = (() => {
   // Xong việc khi đang xem đúng cây này: cây lớn tự nhận động tác chăm và lời ghi nhận, không mở thêm gì.
   const guests = () => { const v = guestsOf(nodeById(rootId)); hostGuests(st, peek < 0 ? v : {...v, bugs:0, flora:0}, !!cheer && (due > 0 || care >= 0), cheer); };      // xem lại giai đoạn cũ thì chỉ có cây
   let note = null, noteEnd = 0, noteOk = null, tipEnd = 0;
-  function hush(){ clearTimeout(noteEnd); if(care >= 0 || due) careEnd(st, cheer); note?.classList.remove('on'); cheer = null; bloom = 0; st.sow = 0; noteOk = null; }
+  function hush(){ clearTimeout(noteEnd); if(care >= 0 || due) careEnd(st, cheer); note?.classList.remove('on'); cheer = null; bloom = 0; st.sow = 0; st.quay = null; st.che = 0; noteOk = null; }
   function honor(id, o){
     if(!active() || rootId !== id) return false;
     if(peek >= 0){ peek = -1; settle(); }
@@ -9463,10 +9790,10 @@ const TREEV = (() => {
     noteOk = o.ok;
     note.className = `care-note${o.gold ? ` is-one o${o.one || 4}` : ''}`;
     const rows = o.rows; note._k = null; if(rows) barRows(note, rows, false); else note.innerHTML = '';
-    const say = () => { if(rows) barRows(note, rows, true); else note.innerHTML = o.note(); note.classList.add('on'); clearTimeout(noteEnd); noteEnd = setTimeout(() => note.classList.remove('on'), careOfCheer(o).go + glowMs(o) + careOfCheer(o).stay + 600); };
+    const say = () => { if(rows) barRows(note, rows, true); else note.innerHTML = o.note(); note.classList.add('on'); clearTimeout(noteEnd); const c = careOfCheer(cheer || {...o, sow:1}); noteEnd = setTimeout(() => note.classList.remove('on'), c.go + glowMs(o) + c.stay + 600); };
     if(calm.matches){ guests(); settle(); say(); return true; }
-    cheer = {...o, say}; st.sow = o.sow ? 1e-4 : 0; st.pull = st.catch = 0; mood.hold(performance.now() + 300);
-    const r = cv.getBoundingClientRect(); care = -1; due = performance.now() + (sendMotes(r.left + st.ox, r.top + st.gy, toneOf(o)) || 300);
+    st.che = Math.min((st.floor - st.sky) * .4, note.offsetHeight + 24); cheer = {...o, say}; careActs(st, cheer); st.sow = o.sow ? 1e-4 : 0; st.pull = st.catch = 0; mood.hold(performance.now() + 300);
+    const r = cv.getBoundingClientRect(); care = -1; due = performance.now() + (sendMotes(r.left + st.ox, r.top + st.gy, toneOf(o), fewOf(o)) || 300);
     guests();
     wake();
     return true;
@@ -9789,8 +10116,8 @@ const PLOT = (() => {
       L = from = to = real = v; dur = 0; if(seed && !st.seed) bits = []; st.seed = seed; st.seats.forEach(f => { f.v = f.goal = ripe; }); dirty = true;
       const i = stageOf(v); if(i > reach && i > 1 && area && !calm.matches){ burstBits(bits, st, area.x, area.y, 7, 'leaf'); if(i > 3) burstBits(bits, st, area.x, area.y, 5, 'petal'); } reach = i;
     }
-    return {el, st, load, put, blank:() => !soil, show(o){ root = null; Object.assign(st, o); dirty = true; }, stain(){ dirty = true; }, step, drift, fit, idle, wait(ms){ if(due || care >= 0) return false; due = performance.now() + ms; return true; }, hold(){ due = 0; }, cheer(o){ if(care >= 0) careEnd(st, cheer); cheer = o; st.sow = o?.sow ? 1e-4 : 0; st.pull = st.catch = 0; open = !!o; dirty = true; },
-      again(ms){ care = -1; bloom = 0; due = performance.now() + ms; }, tending:() => due > 0 || care >= 0, finish(){ if(due || care >= 0){ due = 0; care = -1; open = false; careEnd(st, cheer); mood.weed = Math.min(mood.weed, mood.to.weed); settle(); } st.sow = 0; },
+    return {el, st, load, put, blank:() => !soil, show(o){ root = null; Object.assign(st, o); dirty = true; }, stain(){ dirty = true; }, step, drift, fit, idle, wait(ms){ if(due || care >= 0) return false; due = performance.now() + ms; return true; }, hold(){ due = 0; }, cheer(o){ if(care >= 0) careEnd(st, cheer); cheer = o; st.sow = o?.sow ? 1e-4 : 0; st.pull = st.catch = 0; open = !!o; dirty = true; }, get busy(){ return care >= 0 || due > 0; },
+      again(ms){ care = -1; bloom = 0; due = performance.now() + ms; }, tending:() => due > 0 || care >= 0, finish(){ if(due || care >= 0){ due = 0; care = -1; open = false; careEnd(st, cheer); mood.weed = Math.min(mood.weed, mood.to.weed); settle(); } st.sow = 0; st.quay = null; },
       // rê hoặc chạm vào cây đang mở to: lá rung, chạm mạnh thì rơi vài lá; chạm đất thì đất tơi ra
       poke(x, y, hard){
         const on = area?.r && Math.hypot(x - area.x, y - area.y) < area.r * 1.2;
@@ -9928,7 +10255,7 @@ const PLOT = (() => {
     popEl.className = 'plot-pop ' + cls; popEl.style.transition = 'none';
     const note = popEl.querySelector('.care-note'), b = popEl.lastChild; note.classList.remove('on'); note.innerHTML = ''; b._k = b._at = null;
     b.innerHTML = cls === 'is-view' ? barRow('') + `<button type="button" class="why-btn" data-why aria-expanded="false" title="${TX`Gợi ý cho cây`}" aria-label="${TX`Gợi ý cho cây`}">${NOTE_ICON}</button>` : '';
-    pop = {id:keyOf(r), r, t:tile(popEl.firstChild), on:false, end:0, bye:0, n:0, ok:() => true};
+    pop = {id:keyOf(r), r, t:tile(popEl.firstChild), on:false, end:0, bye:0, n:0, hang:[], ok:() => true}; pop.t.st.hang = pop.hang;
     void popEl.offsetWidth; popEl.style.transition = '';
     return pop;
   }
@@ -9940,17 +10267,18 @@ const PLOT = (() => {
     const same = pop && !pop.view && pop.id === keyOf(r), chain = same && !o.lvl && !o.gold && !o.sow && !pop.sow;
     if(chain && (pop.lvl || pop.gold)){ pop.t.load(r, false); pop.bye = 0; return true; }       // đang mừng một mục tiêu thì việc nhỏ nối theo chỉ góp thêm vào cây
     if(!same){ if(pop) hidePop(); popNew(r, 'is-care'); }
-    Object.assign(pop, {n:chain ? pop.n + 1 : 1, sow:!!o.sow, lvl:o.lvl, gold:o.gold, ring:o.ring, ok:o.ok, end:0, bye:0});
-    popEl.className = `plot-pop is-care lv${o.lvl}${o.gold ? ` is-one o${o.one || 4}` : o.ring ? ' is-ring' : ''}${o.sow ? ' is-sow' : ''}${o.rows?.length ? '' : ' is-bare'}${pop.on ? ' show' : ''}`;
+    const noi = chain && pop.t.tending() && !calm.matches; if(!noi) pop.hang.length = 0;      // tick liền tay: việc sau xếp hàng, chăm xong việc trước rồi mới tới
+    Object.assign(pop, {n:chain ? pop.n + 1 : 1, sz:Math.max(chain ? pop.sz : 0, o.sz || 2), sow:!!o.sow, lvl:o.lvl, gold:o.gold, ring:o.ring, ok:o.ok, end:0, bye:0});
+    popEl.className = `plot-pop is-care lv${o.lvl}${o.lvl ? '' : ` sz${pop.sz}`}${o.gold ? ` is-one o${o.one || 4}` : o.ring ? ' is-ring' : ''}${o.sow ? ' is-sow' : ''}${o.rows?.length ? '' : ' is-bare'}${pop.on ? ' show' : ''}`;
     dim.className = `plot-dim${o.gold ? ` is-one o${o.one || 4}` : ''}${o.lvl > 2 || o.gold ? ' on' : ''}`;
     const note = popEl.querySelector('.care-note'), p = pop, b = popEl.lastChild, rows = o.rows, say = () => { if(rows) barRows(b, rows, true); else{ note.innerHTML = o.note(); note.classList.add('on'); } };
     if(rows) barRows(b, rows, false);
-    p.t.cheer({...o, say});
+    if(noi) p.hang.push(o); else p.t.cheer({...o, say});
     mood.hold(performance.now() + 300);
     p.t.load(r, false);
-    if(chain && p.n > 1 && p.t.tending()) say();          // tick liền mấy việc: thanh chạy tiếp, không giật lại từ đầu
+    if(noi) say();                                        // thanh chạy tiếp ngay, không chờ tới lượt chăm
     else{
-      const h = popEl.offsetHeight, ms = covered() ? 0 : sendMotes(window.innerWidth / 2, window.innerHeight / 2 + h * .18, toneOf(o));
+      const h = popEl.offsetHeight, ms = covered() ? 0 : sendMotes(window.innerWidth / 2, window.innerHeight / 2 + h * .18, toneOf(o), fewOf(o));
       p.t.again(chain && p.n > 1 ? 60 : Math.max(380, ms));
     }
     last = 0; wake();
@@ -10007,6 +10335,9 @@ const PLOT = (() => {
     if(pop){
       if(!pop.on && !covered()){ pop.on = true; popEl.classList.add('show'); }
       pop.t.step(now, dt, pop.on && !calm.matches ? GARDEN.breeze(pop.t.st.t) : 0); pop.t.drift(now);
+      if(pop.hang.length && !pop.t.busy){                  // tới lượt việc xếp hàng; còn dài hàng thì làm nhanh tay hơn
+        const n = pop.hang.length, o = pop.hang.shift(); pop.t.cheer({...o, nhanh:n > 2 ? .5 : .72, say(){}}); pop.t.load(pop.r && nodeById(pop.id), false); mood.hold(now + 400); pop.t.again(20);
+      }
       if(!pop.view){
         if(!pop.t.idle()) pop.end = 0; else if(pop.on && !pop.end) pop.end = now + (calm.matches ? 2600 + 700 * pop.lvl : careOfCheer(pop).stay + (pop.ring ? 1200 : 0));
         if(pop.bye && now > pop.bye || pop.end && now > pop.end && !(pop.lvl && popEl.matches(':hover'))) hidePop();
@@ -11519,7 +11850,7 @@ function celebrateDone(act, before){
   const a = baseOf(act), after = progressSnapshot(), ids = a.krId ? reachedIds(before, after) : [];
   const n = a.rep ? (a.log || []).length : 0, ok = () => { const x = findAct(a.id); return !!x && (x.rep ? (x.log || []).length >= n : isCompleted(x)); };
   if(a.one && isCompleted(a)) showOneWin(a, ids, before, after, ok);
-  else if(ids.includes(a.krId)) showWin(ids, before, after, ok);
+  else if(ids.includes(a.krId)) showWin(ids, before, after, ok, a);
   else showTask(a, before, after, ok);
 }
 function celebrateGoal(goalId, before){                       // check-in một con số làm mục tiêu chạm đích
@@ -11535,7 +11866,7 @@ function treeBar(root, before, after){
 const rootIdOf = id => id && nodeById(id) ? pathNodes(id)[0].id : null;
 function showTask(a, before, after, ok){
   const goal = nodeById(a.krId), bare = !state.strategy.some(n => n.parentId), root = nodeById(rootIdOf(a.krId) || homeOf(todayStr())), c = careTool(a, 1, root);
-  PLOT.honor(root?.id, {lvl:0, gold:false, n:0, tool:bare ? 'mound' : c.tool, ok, rows:goal ? [goalBar(goal, before, after)] : treeBar(root, before, after)});
+  PLOT.honor(root?.id, {lvl:0, sz:careSize(a, goal), gold:false, n:0, tool:bare ? 'mound' : c.tool, ok, rows:goal ? [goalBar(goal, before, after)] : treeBar(root, before, after)});
 }
 // Mục tiêu vừa xong: tên, cấp cao nhất, quả được khoe trên cây và thanh tiến độ của mục tiêu bên trên.
 function winOf(ids, before, after){
@@ -11548,9 +11879,9 @@ function winOf(ids, before, after){
   const fruit = new Set(); nodes.forEach(n => { if(levelOf(n) < 4) treeIds(n.id).forEach(id => { const k = nodeById(id); if(k && levelOf(k) === 3) fruit.add(id); }); });
   return {top, named, lvl:CARE_BY_LVL[levelOf(top)] ?? 1, ids:fruit.size ? fruit : null, root:rootIdOf(named.id), rows:[{...goalBar(named, before, after), b:1, say:'✓'}, ...(p ? [goalBar(p, before, after)] : [])], ok:() => ids.every(id => { const n = nodeById(id); return n && progressOf(n).pct >= 100; })};
 }
-function showWin(ids, before, after, ok=() => true){
+function showWin(ids, before, after, ok=() => true, a=null){      // a: việc vừa làm mục tiêu chạm đích; nếu nó đang quá hạn thì buổi chăm bắt luôn con sâu của nó
   const w = winOf(ids, before, after);
-  if(w) PLOT.honor(w.root, {lvl:w.lvl, gold:false, n:0, ids:w.ids, ok:() => ok() && w.ok(), rows:w.rows});
+  if(w) PLOT.honor(w.root, {lvl:w.lvl, tool:a && careTool(a, 1, nodeById(w.root)).tool === 'bug' ? 'bug' : undefined, gold:false, n:0, ids:w.ids, ok:() => ok() && w.ok(), rows:w.rows});
 }
 
 // =====================================================
