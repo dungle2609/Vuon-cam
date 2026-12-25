@@ -1133,6 +1133,7 @@ body.st-map-on .main{padding-bottom:16px}
 .gs b{display:block;margin-top:5px;font-size:12px;font-weight:650;line-height:1.3;white-space:nowrap}
 button.gs[aria-pressed="true"] canvas{box-shadow:0 0 0 2px var(--surface),0 0 0 4.5px var(--blue)}
 .gs.is-lock b{color:var(--muted);letter-spacing:.12em}
+.gs.is-soon b{letter-spacing:0}
 .gs.is-lock > i{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 118%,#26313A,#0B0F14 62%)}
 .gs.is-lock > i::before{content:'';position:absolute;inset:-45%;background:radial-gradient(ellipse 34% 17% at 34% 60%,rgba(168,192,214,.34),transparent 72%),radial-gradient(ellipse 38% 15% at 66% 48%,rgba(140,168,194,.26),transparent 72%),radial-gradient(ellipse 30% 13% at 52% 69%,rgba(196,212,228,.24),transparent 72%);animation:mist 9s ease-in-out infinite alternate}
 .gs.is-lock:nth-child(3n) > i::before{animation-delay:-4s}.gs.is-lock:nth-child(3n+1) > i::before{animation-delay:-7s}
@@ -1246,6 +1247,10 @@ section > .plot .seed-glow{left:74%}
 .cw-go.is-all:hover{filter:brightness(1.1)}
 .cw-more{padding:8px 0;border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700}
 .cw-more:hover{color:var(--ink)}
+.cw header p{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cw header em{flex:none;font-style:normal;font-size:14.5px;font-weight:750;color:var(--blue)}
+.cw-bar{height:6px;margin-top:9px;border-radius:99px;background:var(--line);overflow:hidden}
+.cw-bar i{display:block;height:100%;min-width:6px;border-radius:99px;background:var(--blue)}
 .cw.is-nice p{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font-size:13.5px;line-height:1.4}
 .cw.is-nice b{flex:0 0 auto;font-weight:700;color:var(--ink)}
 .cw.is-nice span{color:var(--muted);text-align:right}
@@ -4839,7 +4844,7 @@ function careOf(root){
   Object.keys(state.rounds || {}).forEach(k => { if(state.rounds[k].done && mine(k)) rv += CARE_RV[cycByKey(k)?.lvl] || 0; });
   state.activities.forEach(a => { if(a.one && isCompleted(a) && mine(a.one.src)){ count++; if(ones.has(a.one.src)) ones.get(a.one.src).push(a); else ones.set(a.one.src, [a]); } });
   ones.forEach(l => l.forEach((a, i) => { one += (CARE_ONE[a.one.lvl] || 0) * (CARE_ONE_MORE[i] || 0); }));
-  return {tasks, rv, one, x:tasks + rv + one, w:rootWeeks(root), ones:count};
+  return {tasks, rv, one, x:tasks + rv + one, w:rootWeeks(root), ones:count, week:wk[mondayOf(todayStr())] || 0, today:days.get(todayStr()) || 0};
 }
 // =====================================================
 //   LUẬT CỦA KHU VƯỜN: nếu người dùng làm gì thì trong khung cây có gì.
@@ -5003,16 +5008,25 @@ function carePlan(root, all=[root]){
   const why = gardenWhy(root, all), today = todayStr(), first = PLOT.first()?.id, mine = new Set(all.map(r => r?.id)), age = a => a.date || perOf(nodeById(a.krId)).to;
   let late = root ? lateTasks() : []; const own = late.filter(a => mine.has(rootIdOf(a.krId) || first)); if(own.length || !why.some(w => w[3] === 'late')) late = own;
   const day = why.filter(w => w[3] === 'day'), todo = day.length ? dayItems(today).filter(a => !isCompleted(a)).sort(compareByTime) : [];
-  return {late:late.sort((a, b) => age(b).localeCompare(age(a))), sick:why.filter(w => w[3] === 'late').map(w => w[0]), day, todo, nice:why.filter(w => !w[3]), need:late.length + day.length > 0, any:late.length + why.length > 0};
+  const need = late.length + day.length > 0, next = need ? [] : all.filter(r => r && childrenOf(r.id).length).map(nextStage).filter(Boolean).sort((a, b) => (a.n || 1e5) - (b.n || 1e5)).slice(0, 3);      // hết việc phải xử lý thì nhìn tới mốc sau của cây
+  return {late:late.sort((a, b) => age(b).localeCompare(age(a))), sick:why.filter(w => w[3] === 'late').map(w => w[0]), day, todo, nice:why.filter(w => !w[3]), next, need, any:late.length + why.length + next.length > 0};
 }
 const CARE_ALL = 5;                                           // nhiều hơn chừng này thì không có nút dời cả loạt: một ngày không chứa hết
 let careMore = false;                                         // danh sách việc quá hạn đang mở hết hay chỉ ba việc đầu
 const careRow = (a, late) => { const id = esc(a.id), t = esc(a.title), when = late ? a.date ? a.date === addDays(todayStr(), -1) ? 'hôm qua' : fmtShort(a.date) : 'hàng chờ' : a.startTime || '';
   return `<li>${a.rv ? '' : `<input type="checkbox" class="task-check" data-care-done="${id}" title="Đã xong" aria-label="Đã xong: ${t}">`}<button type="button" class="cw-t" data-care-open="${id}"><span>${t}</span>${when ? `<small>${when}</small>` : ''}</button><button type="button" class="cw-go" data-care-${late ? 'move' : 'start'}="${id}">${late ? 'Dời hôm nay' : a.rv ? 'Mở' : 'Làm ngay'}</button></li>`; };
+// Việc hôm nay nuôi được cây này, và mục tiêu nhỏ nhất đang chạy của cây để gắn việc mới vào.
+const todayFor = root => dayItems(todayStr()).filter(a => !isCompleted(a) && !a.rv && a.krId && rootsOf(nodeById(a.krId)).includes(root.id)).sort(compareByTime);
+const goalNow = root => { const d = todayStr(); return [...treeIds(root.id)].map(nodeById).filter(n => n && n.id !== root.id && perOf(n).from <= d && perOf(n).to >= d).sort((a, b) => levelOf(b) - levelOf(a))[0] || childrenOf(root.id)[0]; };
+function nextHtml(p, lead){
+  const name = esc(nodeName(p.root)), feeds = lead ? todayFor(p.root).slice(0, 3) : [];
+  return `<section class="cw is-next"><header><p><b>Sắp tới: ${p.name}</b>${p.n ? `<em>còn ${p.n.toLocaleString('vi-VN')} việc</em>` : ''}</p><span>${p.n ? `Việc của “${name}”, mỗi ngày một việc` : `Khi đạt “${name}”`}</span></header><div class="cw-bar"><i style="width:${Math.round(p.part * 100)}%"></i></div>${!lead || !p.n ? '' : feeds.length ? `<ul>${feeds.map(a => careRow(a, false)).join('')}</ul>` : `<footer><button type="button" class="cw-go is-all" data-care-add="${esc(goalNow(p.root)?.id || '')}">Thêm việc cho cây</button></footer>`}</section>`;
+}
 function careHtml(root, all=[root]){
   const p = carePlan(root, all), n = p.late.length, low = s => s.charAt(0).toLowerCase() + s.slice(1), list = careMore ? p.late : p.late.slice(0, 3); let h = '';
   if(n) h += `<section class="cw"><header><b>${n} việc quá hạn</b>${p.sick.length ? `<span>${cap(p.sick.map(low).join(', '))}</span>` : ''}</header><ul${careMore ? ' class="is-long"' : ''}>${list.map(a => careRow(a, true)).join('')}</ul>${n > list.length || n > 1 && n <= CARE_ALL ? `<footer>${n > list.length ? `<button type="button" class="cw-more" data-care-more>Còn ${n - list.length} việc</button>` : ''}${n > 1 && n <= CARE_ALL ? `<button type="button" class="cw-go is-all" data-care-move="*">Dời cả ${n} sang hôm nay</button>` : ''}</footer>` : ''}</section>`;
   if(p.day.length) h += `<section class="cw"><header><b>${cap(p.day.map(w => low(w[0])).join(', '))}</b><span>${cap(p.day[0][1])}, ${p.day[0][2]}</span></header>${p.todo.length ? `<ul>${p.todo.slice(0, 3).map(a => careRow(a, false)).join('')}</ul>` : '<footer><button type="button" class="cw-go is-all" data-care-add>Thêm việc hôm nay</button></footer>'}</section>`;
+  p.next.forEach((x, i) => { h += nextHtml(x, !i); });
   if(p.nice.length) h += `<section class="cw is-nice">${p.nice.map(([a, b]) => `<p><b>${a}</b><span>${b}</span></p>`).join('')}</section>`;
   return h;
 }
@@ -5035,7 +5049,7 @@ document.addEventListener('click', e => {
   else if('careMore' in d){ careMore = true; PLOT.show(); renderGarden(); }
   else{
     PLOT.close();
-    if('careAdd' in d) openTaskEditor({date:todayStr()});
+    if('careAdd' in d) openTaskEditor({date:todayStr(), krId:nodeById(d.careAdd)?.id || null});
     else if('careStart' in d){ const a = act(d.careStart); if(a?.rv) openRound(a.rv); else if(a) startTimer(a, null); }
     else{ const a = act(d.careOpen); if(a?.rv) openRound(a.rv); else if(a) openTaskEditor({id:a.id}); }
   }
@@ -5091,12 +5105,22 @@ function keepGrowth(tasks){
     });
   });
 }
+// Phần cây chưa lớn, chỉ trừ đi phần đã lớn theo cách tính cũ.
+const bareOf = root => subtreeTasks(root.id).reduce((v, a) => isCompleted(a) ? v * (1 - unit(a.g)) : v, 1 - unit(root.tree?.kept));
 function treeSize(root){
   if(root.tree?.done) return 1;
   const care = careOf(root);
-  let left = (1 - unit(root.tree?.kept)) * CARE_LEFT ** (care.x / care.w);
-  subtreeTasks(root.id).forEach(a => { if(isCompleted(a)) left *= 1 - unit(a.g); });
-  return Math.min(GROW_TOP, (1 - left) ** CARE_EASE);
+  return Math.min(GROW_TOP, (1 - bareOf(root) * CARE_LEFT ** (care.x / care.w)) ** CARE_EASE);
+}
+// Mốc tiếp theo của cây: {root, name, part: đã đi được bao nhiêu phần, n: còn mấy việc}. n đếm bằng cách chạy tới từng ngày, mỗi ngày một việc của mục tiêu này, đúng công thức trên;
+// nhịp cố định nên xong thêm việc thì n chỉ giảm. n = 0: mốc cuối, chỉ tới khi mục tiêu đã đạt.
+function nextStage(root){
+  const size = treeSize(root), i = TREEV.stageOf(size), [name, at] = TREEV.STAGES[i + 1] || []; if(!name) return null;
+  const from = TREEV.STAGES[i][1], goal = at - Math.min(.004, at * .1), out = {root, name, n:0, part:Math.min(1, Math.max(0, (size - from) / (at - from)))}; if(goal > GROW_TOP) return out;
+  const care = careOf(root), today = todayStr(), need = care.w * Math.log((1 - goal ** (1 / CARE_EASE)) / bareOf(root)) / Math.log(CARE_LEFT);
+  let x = care.x, k = care.week, days = daysBetween(today, weekOf(today).to) + (care.today ? 0 : 1);
+  do{ if(!days){ k = 0; days = 7; } x += CARE_TASK * (1 - CARE_FADE) * CARE_FADE ** k++; days--; out.n++; } while(x < need && out.n < 9999);
+  return out;
 }
 // Đếm số mục đã xong theo từng tầng của một chiến lược.
 function treeStats(root){
@@ -6069,7 +6093,7 @@ function drawTree(g, tree, L, name, ox, oy, k, t, opt) {
   const all = opt.yaw === undefined ? null : facing(tree, opt.yaw, L >= .5 && dry < .2), yaw = opt.yaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw), dz = mix(.34, 1, smooth(.22, .8, L)), px = p => all ? p.x * cs + (p.Z || 0) * dz * sn : p.x, pz = p => (p.Z || 0) * dz * cs - p.x * sn;      // all: nhìn quanh được, có góc xoay · dz: cây non tán còn nhỏ nên cũng còn mỏng
   const topX = tree.bend * cs * W / 52 + sway * .55, cy = -(H + P * .60);
   g.save(); g.translate(ox, oy); g.scale(k, k);
-  const pos = p => { if (p.dau && L < .3) { const e = canhDau(L), o = canhXoe(L), q = pos({ ...p, dau: 0, x: p.x + Math.sign(p.x) * .2 * o, y: p.y + .35 * o }); return [mix(topX, q[0], e), mix(-H, q[1], e)]; } const h = .5 - p.y, X = px(p) || 0; return [topX + X * P + (wind ? blow(t - X * .5 - h * .22) * h * .95 : 0) + Math.sin(t * 2.6 + p.ph) * wind * 1.5, cy + p.y * P + Math.cos(t * 2.1 + p.ph) * wind * 1.1 + Math.abs(sway) * .1 * Math.abs(X)]; };
+  const pos = p => { if (p.dau && L < .3) { const e = canhDau(L), o = canhXoe(L), q = pos({ ...p, dau: 0, x: p.x + Math.sign(p.x) * .2 * o, y: p.y + .35 * o }); return [mix(topX, q[0], e), mix(-H, q[1], e)]; } const h = .5 - p.y, X = px(p) || 0; return [topX + X * P + (wind ? blow(t - X * .5 - h * .22) * h * .95 : 0) + Math.sin(t * 2.6 + p.ph) * wind * 2.3, cy + p.y * P + Math.cos(t * 2.1 + p.ph) * wind * 1.7 + Math.abs(sway) * .1 * Math.abs(X)]; };
   // cành
   for (const p of tree.tang && L > .32 ? [] : all ? roundOf(tree).limbs : tree.limbs) {
     const e = p.dau ? canhDau(L) : smooth(p.birth - .02, p.birth + .16, L); if (e <= 0) continue;
@@ -6185,7 +6209,7 @@ function drawTree(g, tree, L, name, ox, oy, k, t, opt) {
     if (show > .5 || L < .38) hits.push({ id: f.id, x: ox + x * k, y: oy + y * k, r: hr * k, ripe: m >= .97, hoa: bl > .4 ? [ox + (x + 10 * s * (truoc ? smooth(.376, .4, L) : 1)) * k, oy + (y - 2 * s) * k, 13.5 * bl * s * k] : null });
   }
   g.restore();
-  return { creep, T, x: ox + topX * k, y: oy + cy * k, H, P, W, r: P * k * .92, hits, lush: lush.map(c => [ox + c[0] * k, oy + c[1] * k, c[2] * k / .72 * .94]),
+  return { sway: u => blow(u) / (H + P * .6), creep, T, x: ox + topX * k, y: oy + cy * k, H, P, W, r: P * k * .92, hits, lush: lush.map(c => [ox + c[0] * k, oy + c[1] * k, c[2] * k / .72 * .94]),
     at3: o => { const c = pos(o); return [ox + c[0] * k, oy + c[1] * k, all ? pz(o) : 1]; } };      // chỗ (x, y, Z) trên tán nằm ở đâu trong khung, z > 0 là ở mặt trước
 }
 const SKY = {
@@ -6368,6 +6392,22 @@ function scene(st) {
   const b = st.back.getContext('2d'); b.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); b.clearRect(0, 0, st.W, st.H);
   paintBackdrop(b, st, A); st.shot = { gy: st.gy, ox: st.ox, s: st.s, e: st.e, air: key };
 }
+/* Mặt trời, mặt trăng còn sống: tia nắng dài ngắn xen nhau, xoay rất chậm và thở ra thở vào; quầng sáng phập phồng theo. */
+function shine(g, { x, y, day, low }, A, k, t) {
+  if (!day) { if (A.moon > .03) halo(g, x, y, 42 * k * 3.4, '206,222,255', A.moon * (.13 + .11 * Math.sin(t * .7))); return; }
+  const r = mix(34, 52, low) * k, warm = smooth(.5, 1, low) * (A.u > .5 ? 1 : .6), core = mixc(hex('#FFFFFF'), hex('#FFF1CC'), warm); halo(g, x, y, r * 3.6, core.map(Math.round).join(), .13 + .11 * Math.sin(t * .8));
+  g.save(); g.translate(x, y); g.rotate(t * .045);
+  for (let i = 0; i < 14; i++) { const l = r * (i % 2 ? 2.1 : 2.9) * (1 + .17 * Math.sin(t * .9 + i * 2.3)), w = r * (i % 2 ? .1 : .15), gr = g.createLinearGradient(r * 1.16, 0, l, 0); g.save(); g.rotate(i / 14 * TAU + .1); gr.addColorStop(0, rgb(core, 0)); gr.addColorStop(.12, rgb(core, .3 * (1 - .75 * warm) * (1 + .3 * Math.sin(t * 1.1 + i * 1.7)))); gr.addColorStop(1, rgb(core, 0)); g.fillStyle = gr; g.beginPath(); g.moveTo(r * 1.1, -w * .6); g.lineTo(r * 1.1, w * .6); g.lineTo(l, w * 1.5); g.lineTo(l, -w * 1.5); g.closePath(); g.fill(); g.restore(); }
+  g.restore();
+}
+/* Bóng mây lướt trên ruộng: mây trôi thì đất cũng lúc râm lúc nắng. */
+function drifting(g, st, gy, land, pan, t, a) {
+  if (a < .02) return; const { W, H, k } = st, h = H - gy, span = W * 2.4;
+  const c = art.bong ||= (() => { const c = canvas(256, 96), q = c.getContext('2d'); q.scale(1, 96 / 256); for (const [x, y, r] of [[92, 134, 88], [160, 116, 92], [128, 150, 100]]) { const f = q.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, 'rgba(52,30,30,.62)'); f.addColorStop(.6, 'rgba(52,30,30,.34)'); f.addColorStop(1, 'rgba(52,30,30,0)'); q.fillStyle = f; q.fillRect(0, 0, 256, 256); } return c; })();
+  g.save(); g.clip(land); g.globalCompositeOperation = 'multiply'; g.globalAlpha = a;
+  for (const [v, y, w, q] of [[.42, .3, .74, .62], [.95, .66, .92, .8]]) { const x = ((v * span + t * 17 * k * mix(.8, 1.2, y) - pan) % span + span) % span - W * .7; g.drawImage(c, x - W * w / 2, gy + h * (y - q / 2), W * w, h * q); }
+  g.restore();
+}
 /* Phông nền tĩnh, chỉ gồm những thứ lúc nào cũng có: trời, mặt trời hoặc mặt trăng, mảnh đất đã cày. */
 function paintBackdrop(g, st, A) {
   const { W, H, ox, k, s } = st, base = st.gy, gy = base - (st.lift || 0), yaw = st.yaw || 0, S = A.S, sun = light(st, A), sx = sun.x, sy = sun.y, { wet, d } = mood;
@@ -6377,9 +6417,6 @@ function paintBackdrop(g, st, A) {
   if (sun.day) {                                            // mặt trời: đĩa tròn gọn, sáng từ trong ra, quanh nó là ba lớp quầng loãng dần; sát chân trời thì to và đỏ hơn
     const r = mix(34, 52, sun.low) * k, warm = smooth(.5, 1, sun.low) * (A.u > .5 ? 1 : .6), rim = mixc(hex('#FFE58F'), hex('#FF8F45'), warm), body = mixc(hex('#FFF4C2'), hex('#FFC06A'), warm), core = mixc(hex('#FFFFFF'), hex('#FFF1CC'), warm);
     for (const [q, a, b] of [[5.6, .26, .07], [2.9, .42, .13], [1.7, .55, .2]]) { gr = g.createRadialGradient(sx, sy, r * .9, sx, sy, r * q); gr.addColorStop(0, rgb(mixc(rim, core, .35), a)); gr.addColorStop(.45, rgb(rim, b)); gr.addColorStop(1, rgb(rim, 0)); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, r * q, 0, TAU); g.fill(); }
-    g.save(); g.translate(sx, sy);                          // tia nắng ngắn, đầu tan vào quầng, một dài một ngắn
-    for (let i = 0; i < 14; i++) { const l = r * (i % 2 ? 2.1 : 2.9), w = r * (i % 2 ? .1 : .15), a = i / 14 * TAU + .1; g.save(); g.rotate(a); gr = g.createLinearGradient(r * 1.16, 0, l, 0); gr.addColorStop(0, rgb(core, 0)); gr.addColorStop(.12, rgb(core, .3 * (1 - .75 * warm))); gr.addColorStop(1, rgb(core, 0)); g.fillStyle = gr; g.beginPath(); g.moveTo(r * 1.1, -w * .6); g.lineTo(r * 1.1, w * .6); g.lineTo(l, w * 1.5); g.lineTo(l, -w * 1.5); g.closePath(); g.fill(); g.restore(); }
-    g.restore();
     gr = g.createRadialGradient(sx - r * .22, sy - r * .28, 0, sx, sy, r); gr.addColorStop(0, rgb(core)); gr.addColorStop(.5, rgb(mixc(core, body, .55))); gr.addColorStop(1, rgb(mixc(body, rim, .5))); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, r, 0, TAU); g.fill();
   } else {                                                  // mặt trăng: quầng sáng hai lớp rồi tới khối cầu
     const r = 42 * k; if (A.moon > .03) for (const [q, a] of [[5.2, .16], [2.1, .3]]) { gr = g.createRadialGradient(sx, sy, r * .8, sx, sy, r * q); gr.addColorStop(0, `rgba(214,228,255,${a * A.moon})`); gr.addColorStop(1, 'rgba(190,210,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, r * q, 0, TAU); g.fill(); }
@@ -6409,7 +6446,7 @@ function paintBackdrop(g, st, A) {
     g.restore();
   }
   if (st.grove) { spread(st); st.grove.forEach(q => { if (q.z < 0 && q.vis > .5) soil(g, q.x, q.y + 7 * s * q.f, at(BED, q.L) * s * q.f, s * q.f * at(DAT, q.L), A, yaw + q.turn); }); }
-  soil(g, ox, base + 7 * s, bed, st.e, A, yaw);
+  g.save(); if (!st.grove) { g.beginPath(); g.rect(0, gy - 9 * k, W, H); g.clip(); } soil(g, ox, base + 7 * s, bed, st.e, A, yaw); g.restore();
   if (st.grove) st.grove.forEach(q => { if (q.z >= 0 && q.vis > .5) soil(g, q.x, q.y + 7 * s * q.f, at(BED, q.L) * s * q.f, s * q.f * at(DAT, q.L), A, yaw + q.turn); });
   for (const q of pools(st)) puddle(g, q, A);
 }
@@ -6510,18 +6547,53 @@ function grainArt() {
   return art.grain = pixels(w, h, d => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = (y * w + x) * 4, v = N(x / 2.977, y / 1.6, 2) - .5 + (M(x / 8, y / 4.2, 2) - .5) * .7, a = Math.max(0, Math.abs(v) - .05) * 1.5, c = v > 0; d[j] = c ? 255 : 38; d[j + 1] = c ? 226 : 18; d[j + 2] = c ? 184 : 8; d[j + 3] = 255 * Math.min(.55, a * (c ? .55 : 1)); } });
 }
 /* Mép đất phía xa: một viền cỏ ngắn, mịn, cho mảnh đất có đường biên. Cỏ dại thì cao, vàng xanh và mọc quanh gốc nên không lẫn. */
+/* Bãi cỏ ở mép đất. Bụi cỏ vẽ sẵn: mỗi dáng một hình, mỗi lớp xa gần một sắc; tới mỗi khung chỉ việc đặt hình rồi nghiêng theo làn gió nên hàng trăm bụi vẫn nhẹ. */
+const coSize = st => st.grove && !st.near ? st.k * .8 : Math.max(st.e, st.k * .62);
+const rim = (st, gy) => x => { const u = x / st.W, { k } = st; return (1 - u) * (1 - u) * (gy + 22 * k) + 2 * u * (1 - u) * (gy - 44 * k) + u * u * (gy + 22 * k); };
+const TUFT = { n: 7, w: 176, h: 116, foot: 8, U: 3.6 };      // U: một đơn vị cỏ dài mấy px trong hình vẽ sẵn
+function tuftArt(cols, key) {                               // cols: [chân lá, thân lá, ngọn lá, lá khuất]
+  const kho = art.tuft ||= new Map(); if (kho.has(key)) return kho.get(key); if (kho.size > 11) kho.delete(kho.keys().next().value);
+  const { n, w, h, foot, U } = TUFT, c = canvas(w * n, h), g = c.getContext('2d'), Y = h - foot;
+  for (let i = 0; i < n; i++) {
+    const R = rng(900 + i * 17), blades = []; g.save(); g.beginPath(); g.rect(i * w, 0, w, h); g.clip(); g.translate(i * w + w / 2, Y);
+    const clumps = [[-.27, .74], [.02, 1], [.29, .68]].map(([x, q]) => [x * w + (R() - .5) * 16, q * mix(.86, 1.12, R())]);
+    for (const [x, q] of clumps) for (let b = 0; b < 13; b++) { const f = (b / 12 - .5) * 2, tall = q * mix(.42, 1, Math.pow(R(), .8)) * (1 - Math.abs(f) * .3); blades.push([x + f * 9 * mix(.6, 1.3, R()), f * mix(.22, .66, R()) + (R() - .5) * .3, tall * 26 * U, mix(.72, 1.12, R()) * U, R()]); }
+    blades.sort((a, b) => b[2] - a[2]);
+    blades.forEach(([x, a, l, bw, r], j) => {               // lá cong dần về ngọn, có mặt sáng và mặt khuất, vài lá gập đầu
+      const X = x + Math.sin(a) * l * 1.12, V = -Math.cos(a) * l * (1 - Math.abs(a) * .3), mx = x + Math.sin(a) * l * .2, my = V * .66, far = j < blades.length * .34, gr = g.createLinearGradient(0, 0, 0, V);
+      gr.addColorStop(0, cols[0]); gr.addColorStop(.42, far ? cols[3] : cols[1]); gr.addColorStop(1, far ? cols[1] : cols[2]); g.fillStyle = gr;
+      g.beginPath(); g.moveTo(x - bw, 5); g.quadraticCurveTo(mx - bw * .8, my, X, V); g.quadraticCurveTo(mx + bw * .9, my + 1, x + bw, 5); g.closePath(); g.fill();
+      if (!far) { g.beginPath(); g.moveTo(x + bw * .3, 0); g.quadraticCurveTo(mx + bw * .4, my, X, V); g.lineWidth = bw * .24; g.strokeStyle = cols[4]; g.stroke(); }
+    });
+    g.restore();
+  }
+  g.globalCompositeOperation = 'destination-out'; const fade = g.createLinearGradient(0, h - 26, 0, h - 3); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = fade; g.fillRect(0, h - 26, c.width, 26);
+  kho.set(key, c); return c;
+}
+const LAYERS = [[-5, .62, 11.5, .5], [-1, .82, 11, .24], [5, 1, 10.5, 0], [10.5, .7, 9.5, 0]];      // [chân cỏ thấp hơn mép đất, cỡ, cách nhau, chìm vào màu trời] xa trước, gần sau
+function grass(g, st, A, gy, wind, t) {
+  const { W, k, dpr } = st, S = A.S, z = coSize(st), zz = Math.max(z, k * .8), { wet, d } = mood, q8 = v => Math.round(v * 8) / 8, W8 = q8(wet), D8 = q8(d), amb = hex(S.ground[0]), sky = hex(S.sky[2]), edge = rim(st, gy), L = lens(st), pan = (st.yaw || 0) * L, U = TUFT.U, tw = TUFT.w / U * zz, th = TUFT.h / U * zz, near = smooth(.9, 2.6, z);
+  g.save(); g.imageSmoothingQuality = 'medium';
+  LAYERS.forEach(([dy, size, gap, fog], j) => {
+    const col = (c, q = .1) => rgb(mixc(mixc(mixc(mixc(hex(c), amb, q), hex('#D8BC74'), .8 * D8), hex(S.dark ? '#141C2C' : '#3E5546'), S.dark ? .66 : .34 * W8), sky, fog * (S.dark ? .4 : 1)));
+    const c = tuftArt([col('#4F7C38', .2), col('#7FAE4C'), col('#B9DB7C'), col('#5E8D41'), col('#CFE793')], A.key + j + '|' + W8 + '|' + D8 + '|' + S.dark);
+    const step = gap * zz, N = Math.max(8, Math.round(TAU * L / step)), i0 = Math.floor((pan - tw) / step), i1 = Math.ceil((pan + W + tw) / step);
+    for (let i = i0; i <= i1; i++) {
+      const id = ((i % N) + N) % N + j * 997, r = rnd(id + 5), x = i * step + (rnd(id + 71) - .5) * step * .9 - pan, lush = .5 + .5 * Math.sin(id * .37 + j * 2) * Math.sin(id * .11 + 1), m = size * mix(.62, 1.12, lush) * mix(.86, 1.14, r) * mix(1, .8, near), y = edge(x) + (dy + (j > 1 ? 4.6 * (rnd(id + 47) - .35) : 0)) * zz * .82, flip = rnd(id + 13) > .5 ? 1 : -1;
+      // làn gió chạy từ trái sang phải: cả đám ngả theo rồi thả lại, mỗi bụi lệch nhịp một chút
+      const a = wind * (.09 + .15 * Math.sin(t * 1.5 - x / (70 * zz) + j * .5) + .05 * Math.sin(t * 3.4 + id * 1.7)) * mix(1.05, .9, near);
+      g.setTransform(dpr * flip * m, 0, -a * dpr * m, dpr * m, x * dpr, y * dpr); g.drawImage(c, Math.floor(rnd(id + 29) * TUFT.n) * TUFT.w, 0, TUFT.w, TUFT.h, -tw / 2, -th + TUFT.foot / U * zz, tw, th);
+    }
+  });
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.restore();
+}
 function verge(g, st, A, gy) {
-  const { W, ox, k } = st, S = A.S, { wet, d } = mood, R = rng(77), amb = hex(S.ground[0]), z = st.grove && !st.near ? k * .8 : Math.max(st.e, k * .62), edge = x => { const u = x / W; return (1 - u) * (1 - u) * (gy + 22 * k) + 2 * u * (1 - u) * (gy - 44 * k) + u * u * (gy + 22 * k); };
+  const { W, ox, k } = st, S = A.S, { wet, d } = mood, amb = hex(S.ground[0]), z = coSize(st), edge = rim(st, gy);
   const col = (c, q = .16) => mixc(mixc(mixc(hex(c), amb, q), hex('#D8BC74'), .8 * d), hex(S.dark ? '#141C2C' : '#3E5546'), S.dark ? .66 : .34 * wet);
   g.save(); g.lineCap = 'round';
   for (const [o, a] of [[9, .1], [5, .16]]) { g.beginPath(); g.moveTo(-4, edge(0)); for (let x = -4; x <= W + 8; x += 8) g.lineTo(x, edge(x)); for (let x = W + 8; x >= -8; x -= 10) g.lineTo(x, edge(x) + (7 + o * .9 + 3 * Math.sin((x - ox) / (31 * z) + 2) + 1.6 * Math.sin((x - ox) / (11 * z))) * z); g.closePath(); g.fillStyle = `rgba(48,26,14,${a})`; g.fill(); }      // bóng cỏ ngả xuống đất
   g.beginPath(); g.moveTo(-4, edge(0) + 9 * z); for (let x = -4; x <= W + 8; x += 8) g.lineTo(x, edge(x) - (2.4 + 1.6 * Math.sin((x - ox) / (23 * z)) + Math.sin((x - ox) / (9 * z))) * z); for (let x = W + 8; x >= -8; x -= 10) g.lineTo(x, edge(x) + (7 + 3 * Math.sin((x - ox) / (31 * z) + 2) + 1.6 * Math.sin((x - ox) / (11 * z))) * z); g.closePath();
-  const gr = g.createLinearGradient(0, gy - 14 * z, 0, gy + 30 * z); gr.addColorStop(0, rgb(col('#9CC463'))); gr.addColorStop(1, rgb(col('#6D9A48'))); g.fillStyle = gr; g.fill();
-  for (let q = 0; q < 3; q++) {
-    const tint = rgb(col(['#5F8E40', '#86B552', '#B4D67A'][q], .1)), big = z > 1.1, w = 1.15 * z; g.beginPath(); g.lineWidth = Math.max(.7, 1.5 * z); g.strokeStyle = g.fillStyle = tint;      // big: soi gần thì mỗi ngọn cỏ là một lá thon
-    for (let x = R() * 5 * z; x < W; x += mix(3.4, 7.6, R()) * z) { const y = edge(x) + mix(q ? -1 : 6, q ? 7 : 10, R()) * z, h = mix(5, big ? 14 : 10.5, R()) * z, lean = (R() - .5) * (big ? 9 : 5) * z; if (big) { g.moveTo(x - w, y); g.quadraticCurveTo(x - w + lean * .2, y - h * .6, x + lean, y - h); g.quadraticCurveTo(x + w + lean * .3, y - h * .5, x + w, y); } else { g.moveTo(x, y); g.quadraticCurveTo(x + lean * .2, y - h * .6, x + lean, y - h); } }
-    big ? g.fill() : g.stroke();
-  }
+  const gr = g.createLinearGradient(0, gy - 14 * z, 0, gy + 30 * z); gr.addColorStop(0, rgb(col('#8DB958'))); gr.addColorStop(1, rgb(col('#5E8A3E'))); g.fillStyle = gr; g.fill();
   g.restore();
 }
 /* Vũng nước nằm ở chỗ đất trống, không bao giờ đè lên luống quanh gốc. Chỗ và hình dáng cố định; mưa càng to càng loang rộng. Giọt mưa rơi vào đúng những chỗ này thì toé vòng tròn. */
@@ -6592,17 +6664,17 @@ function seedling(g, x, y, s, t, A, u = -1, sow = 0, kind = 'valencia') {
   const fall = sow > 0 ? sow < .4 ? 1 - Math.pow(sow / .4, 2) : Math.abs(Math.sin((sow - .4) / .16 * Math.PI)) * .1 * (1 - smooth(.4, .56, sow)) : 0, cover = sow > 0 ? smooth(.52, .94, sow) : u < 0 ? 0 : mix(1, .3, smooth(0, .4, u));
   const dark = A.S.dark, sown = u >= 0, crack = smooth(.06, .62, u), tip = smooth(.6, 1, u), gone = smooth(1, 4.5, u);
   g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = 1 - gone;
-  const glow = sown ? .25 + .5 * crack : .55 + .45 * Math.sin(t * 1.7), Q = KINDS[kind], far = 46 + (sown ? 9 * Q.tier : 0), h = g.createRadialGradient(0, -4, 0, 0, -4, far); h.addColorStop(0, `rgba(${Q.seed},${(.5 + (sown ? .1 * Q.tier : 0)) * glow + .1})`); h.addColorStop(1, `rgba(${Q.seed},0)`); if (!gone) { g.fillStyle = h; g.fillRect(-far, -4 - far, far * 2, far * 2); }
+  const beat = Math.sin(t * 1.7), glow = sown ? (.25 + .5 * crack) * (1 + .2 * beat) : .55 + .45 * beat, Q = KINDS[kind], far = 46 + (sown ? 9 * Q.tier : 0), h = g.createRadialGradient(0, -4, 0, 0, -4, far); h.addColorStop(0, `rgba(${Q.seed},${(.5 + (sown ? .1 * Q.tier : 0)) * glow + .1})`); h.addColorStop(1, `rgba(${Q.seed},0)`); if (!gone) { g.fillStyle = h; g.fillRect(-far, -4 - far, far * 2, far * 2); }
   g.beginPath(); g.ellipse(0, 6.4, 17, 5.4, 0, 0, TAU); g.fillStyle = dark ? 'rgba(10,8,14,.6)' : 'rgba(48,26,16,.55)'; g.fill();
   if (crack > .3) {                                         // rễ trắng cắm xuống
     const l = smooth(.3, .8, u) * 9; g.lineCap = 'round'; g.lineWidth = 2.1; g.strokeStyle = dark ? '#CFC8B0' : '#FBF6E2'; g.beginPath(); g.moveTo(9, 0); g.quadraticCurveTo(13 + l * .4, 1 + l * .2, 12 + l * .3, 2 + l * .8); g.stroke();
   }
   if (tip > 0 && u <= 1.02) {                               // ngọn mầm cong như cái móc
-    g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = dark ? '#7FA957' : '#A9D65C'; g.beginPath(); g.moveTo(1, -1); g.quadraticCurveTo(0, -4 - 8 * tip, 3.4 * tip + 1, -4 - 7 * tip); g.stroke();
-    g.beginPath(); g.ellipse(3.6 * tip + 1.6, -3.6 - 6 * tip, 2.7 * tip, 1.9 * tip, .7, 0, TAU); g.fillStyle = dark ? '#8DBB62' : '#C4E87A'; g.fill();
+    g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = dark ? '#7FA957' : '#A9D65C'; g.beginPath(); const e = 1.5 * Math.sin(t * 1.3) * tip; g.moveTo(1, -1); g.quadraticCurveTo(0, -4 - 8 * tip, 3.4 * tip + 1 + e, -4 - 7 * tip); g.stroke();
+    g.beginPath(); g.ellipse(3.6 * tip + 1.6 + e, -3.6 - 6 * tip, 2.7 * tip, 1.9 * tip, .7, 0, TAU); g.fillStyle = dark ? '#8DBB62' : '#C4E87A'; g.fill();
   }
   const shell = half => {                                   // nửa vỏ trên và nửa vỏ dưới, tách nhau theo vết nứt
-    g.save(); g.translate(0, 1.5 + (half > 0 ? 1.6 : -1.1) * crack - 118 * fall); g.rotate(-.42 + half * .3 * crack + fall * (sow < .4 ? 2.4 : .5));
+    g.save(); g.translate(0, 1.5 + (half > 0 ? 1.6 : -1.1) * crack - 118 * fall); g.rotate(-.42 + half * .3 * crack + fall * (sow < .4 ? 2.4 : .5) + (sow > 0 ? 0 : (half || 1) * .035 * Math.sin(t * 1.7 + .6))); if (!(sow > 0)) g.scale(1 + .02 * beat, 1 + .045 * beat);
     if (crack) { g.beginPath(); g.moveTo(-20, half * 14); g.lineTo(-20, 0); g.lineTo(-9, half < 0 ? 1.2 : .6); g.lineTo(-4, -1.4); g.lineTo(1, .9); g.lineTo(6, -1.3); g.lineTo(20, 0); g.lineTo(20, half * 14); g.closePath(); g.clip(); }
     g.beginPath(); g.moveTo(-12.5, 1); g.bezierCurveTo(-9, -8.6, 5, -9, 13, -.4); g.bezierCurveTo(6, 7.6, -8, 8.4, -12.5, 1); g.closePath();
     const gr = g.createLinearGradient(-4, -8, 3, 8); gr.addColorStop(0, dark ? '#D9CFB4' : '#FBF0CF'); gr.addColorStop(.55, dark ? '#A89570' : '#E6CB8E'); gr.addColorStop(1, dark ? '#6B5A48' : '#B98B52'); g.fillStyle = gr; g.fill();
@@ -6710,6 +6782,7 @@ function frame(g, st) {
   const A = air(), S = A.S, { W, H, dpr, ox, k, s, t } = st, gy = st.gy - st.lift, yaw = st.yaw || 0, sun = light(st, A), pan = yaw * lens(st);
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(st.back, 0, 0); if (st.fade > 0 && st.old) { g.globalAlpha = st.fade; g.drawImage(st.old, 0, 0); g.globalAlpha = 1; } g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const { wet, d: dust } = mood, gloom = smooth(.5, 3.4, mood.s) * (1 - dust), haze = Math.max(gloom, .9 * dust), late = sun.dir > 0;
+  shine(g, sun, A, k, st.live ? t : 0);
   if (haze > .01) {                                         // mây che kín dần, khô hạn thì trời vàng bụi
     const q = mixc(hex(S.dark ? '#0E1526' : '#7C8A97'), hex(S.dark ? '#3A3226' : '#E0B56C'), dust), gr = g.createLinearGradient(0, 0, 0, gy);
     gr.addColorStop(0, rgb(q, .9 * haze)); gr.addColorStop(.7, rgb(mixc(q, [255, 255, 255], S.dark ? .06 : .3), .74 * haze)); gr.addColorStop(1, rgb(q, .2 * haze)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -6718,14 +6791,14 @@ function frame(g, st) {
     // đo với mặt trời lúc chưa xoay để xoay vườn thì vòng cung không đổi cỡ; vòng nào cũng nhường mặt trời một khoảng
     const s0 = st.yaw === undefined ? sun : light({ ...st, yaw: undefined }, A), side = s0.x > W / 2 ? -.36 : .36, x0 = ox + side * lens(st), foot = gy - 3 * (st.grove && !st.near ? k * .8 : Math.max(st.e, k * .62));
     let R = Math.min(W * .68, foot * 1.16); for (let i = 0; i < 4; i++) R = Math.min(R, Math.hypot(s0.x - x0, foot + BOW.sink * R - s0.y) - 84 * k);
-    if (R > 24) bow(g, st.yaw === undefined ? x0 : ox + wrapPi(side - yaw) * lens(st), foot, R, t, mood.bow * smooth(-2, 5, A.alt), k);
+    if (R > 24) bow(g, st.yaw === undefined ? x0 : ox + wrapPi(side - yaw) * lens(st), foot, R, t, mood.bow * smooth(-2, 5, A.alt) * (.93 + .07 * Math.sin(t * .7)), k);
   }
   // mây trôi: trời đẹp chỉ vài cụm; xấu dần thì thêm cụm, sẫm lại, rồi cả trần mây kéo thấp xuống
   const q12 = v => Math.round(v * 12) / 12, dim = q12(smooth(.6, 3.2, mood.s)), base = hex(S.cloud), grey = hex(S.dark ? '#2C3850' : '#8E9BA8'), deep = hex(S.dark ? '#121A2C' : '#566472');
   const sunC = toHex(mixc(mixc(base, [255, 255, 255], S.dark ? 0 : .5), grey, dim * .8)), shadeC = toHex(mixc(mixc(base, hex(S.sky[0]), S.dark ? .62 : .42), deep, dim * .85));
   const cw = Math.max(W, 620 * k), drift = (v, sp) => (((v * cw + t * 5 * k * sp - pan) % (cw * 1.5)) + cw * 1.5) % (cw * 1.5) - cw * .25, ca = mix(A.ca, .97, smooth(.5, 2.4, mood.s)) * (1 - .55 * dust), more = smooth(.35, 1.4, mood.s) * (1 - dust), big = 1 + .35 * more;
   if (more > .02) for (const [i, x, y, w] of [[0, .5, .17, 330], [2, 1.12, .3, 260], [3, .02, .3, 280]]) cloud(g, i, drift(x, .7), gy * y, w * big * k, sunC, shadeC, ca * more, late);
-  for (const [i, x, y, w, a] of [[1, .84, .24, 250, 1], [2, .2, .42, 170, .9], [3, 1.24, .54, 120, .78]]) cloud(g, i, drift(x, 1), gy * y, w * big * k, sunC, shadeC, clamp(ca * a), late);
+  for (const [i, x, y, w, a] of [[1, .84, .24, 250, 1], [2, .2, .42, 170, .9], [3, 1.24, .54, 120, .78]]) cloud(g, i, drift(x, 1), gy * y + Math.sin(t * .5 + i * 2) * 3 * k, w * big * k * (1 + .014 * Math.sin(t * .4 + i)), sunC, shadeC, clamp(ca * a), late);
   const lid = smooth(1.5, 3.4, mood.s) * (1 - dust);
   if (lid > .02) for (const [hh, sp, a] of [[.34, 1.6, .8], [.5, .9, .96]].slice(mood.s < 2.2 ? 1 : 0)) {
     const c = dyed(deckArt(), toHex(mixc(grey, deep, .25 * dim)), toHex(mixc(deep, hex(S.dark ? '#0A0F1C' : '#3C4854'), .6 * smooth(2.6, 4.6, mood.s)))), h = Math.min(gy * hh * mix(.7, 1.15, lid), W), w = Math.max(W, h * 3.1), x0 = -(((t * 9 * k * sp + pan) % w + w) % w);
@@ -6735,7 +6808,9 @@ function frame(g, st) {
     const v = g.createRadialGradient(ox, gy - 150 * k, Math.min(W, H) * .42, ox, gy - 150 * k, Math.max(W, H) * .86); v.addColorStop(0, 'rgba(20,24,44,0)'); v.addColorStop(1, `rgba(20,24,44,${S.dark ? .42 : .2 + .14 * gloom})`); g.fillStyle = v; g.fillRect(0, 0, W, H);
   } g.restore();
   const land = new Path2D(); land.moveTo(0, H); land.lineTo(0, gy + 22 * k); land.quadraticCurveTo(ox, gy - 44 * k, W, gy + 22 * k); land.lineTo(W, H); land.closePath();
-  const own = { A, sun, gloom, dust, land };
+  const own = { A, sun, gloom, dust, land, laid: !st.grove && !st.seed && st.L >= SPROUT }; if (own.laid) shade(g, st, own);      // bóng của cây nằm trên đất, cỏ mọc đè lên
+  drifting(g, st, gy, land, pan, t, (S.dark ? .3 : .5) * (1 - gloom) * (1 - .6 * dust));
+  grass(g, st, A, gy, st.live ? st.wind || 0 : 0, t);
   const me = { kind: st.tree?.kind, x: ox, y: st.gy, m: s * (st.squash || 1), L: st.seed ? 0 : st.L, gy: gy, own: 1 };      // hạt chưa gieo thì chưa có giống nào
   if (!st.grove) { if (st.seed) return stand(g, st, own); aura(g, st, me, own, 1); const b = stand(g, st, own); me.hits = b.hits; aura(g, st, me, own, 2); return b; }
   // cả vườn: hàng sau vẽ trước, rồi cây chính, rồi hàng trước
@@ -6829,22 +6904,22 @@ function haoQuang(g, st, x, y, r, { v, o }) {
   G.translate(x, y); rings.forEach(o => { G.strokeStyle = o.paint(G); ring(G, o, 1.7 - o.j * .3, 1); });
   G.restore();
 }
-function stand(g, st, { A, sun, gloom, land, dust }, side) {
+function stand(g, st, { A, sun, gloom, land, dust, laid }, side) {
   const name = A.name, S = A.S, { W, H, dpr, gy, ox, k, s, L, t } = st;
   const seedU = st.seed ? -1 : Math.sqrt(Math.max(0, L) / SPROUT);      // căn bậc hai: mấy việc đầu tiên cũng thấy vỏ nứt thêm
   const rest = o => ({ x: ox, y: gy, H: 0, P: 0, W: 0, r: 26 * s, hits: [], ...o });
   const bed = at(BED, L), ring = back => { floraIn(g, st, s, bed, S, back); weedsIn(g, st, s, bed, S, back); };
   ring(true);
-  if (seedU < 1) { seedling(g, ox, gy + 4 * s, s * 1.25, .9, A, seedU, st.sow, st.tree?.kind); ring(false); return rest(); }
-  if (seedU < 4.5) seedling(g, ox, gy + 4 * s, s * 1.25, .9, A, seedU, 0, st.tree.kind);
+  if (seedU < 1) { seedling(g, ox, gy + 4 * s, s * 1.25, st.live ? t : .9, A, seedU, st.sow, st.tree?.kind); ring(false); return rest(); }
+  if (seedU < 4.5) seedling(g, ox, gy + 4 * s, s * 1.25, st.live ? t : .9, A, seedU, 0, st.tree.kind);
   if (!side && st.hao) haoQuang(g, st, ox, gy - (at(DIM.H, L) + at(DIM.P, L) * .6) * s, Math.max(at(DIM.P, L) * 1.12 * s, 40 * k), st.hao);
   if (!side) { // khoảng sáng sau lưng tán: cây luôn tách khỏi nền, kể cả ban đêm và khi mưa
     const K = s * at(DIM.P, L), y = gy - (at(DIM.H, L) + at(DIM.P, L) * .6) * s, r = Math.max(K * 1.42, 46 * s), h = g.createRadialGradient(ox, y, r * .25, ox, y, r), c = S.dark ? '150,186,240' : dust > .5 ? '255,240,206' : sun.low > .7 ? S.glow : '255,255,248', a = (S.dark ? .34 : mix(.62, .5, gloom) * mix(1, .7, smooth(.6, 1, sun.low))) * mix(.12, 1, smooth(.08, .55, L));
     for (const [q, v] of [[0, 1], [.35, .8], [.55, .5], [.75, .2], [.9, .05], [1, 0]]) h.addColorStop(q, `rgba(${c},${a * v})`); g.fillStyle = h; g.fillRect(ox - r, y - r, r * 2, r * 2);
   }
-  const big = s * (st.squash || 1); if (!side) shade(g, st, { A, sun, gloom, land });
-  const lx = Math.max(0, Math.floor((ox - 350 * k) * dpr)); let b = st.rest ? st.held : null;
-  if (!b) { const lg = st.layer.getContext('2d'); lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, st.layer.width, st.layer.height); lg.setTransform(dpr, 0, 0, dpr, -lx, 0);
+  const big = s * (st.squash || 1); if (!side && !laid) shade(g, st, { A, sun, gloom, land });
+  const lx = Math.max(0, Math.floor((ox - 350 * k) * dpr)); let b = st.hold && !side ? st.held : null, lean = 0;
+  if (b) lean = b.sway(t) - b.sway(st.heldT); else { const lg = st.layer.getContext('2d'); lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, st.layer.width, st.layer.height); lg.setTransform(dpr, 0, 0, dpr, -lx, 0);
   st.dry = mood.w;
   b = drawTree(lg, st.tree, L, name, ox, gy, big * (1 - .035 * mood.w), t, st);
   lg.globalCompositeOperation = 'source-atop';
@@ -6856,8 +6931,8 @@ function stand(g, st, { A, sun, gloom, land, dust }, side) {
   const K = KINDS[st.tree.kind], vigor = (1 - .85 * mood.w) * (1 - .5 * gloom);
   if (!K.than) quyNhuom(K, lg, b, gioQuy(st), wash, vigor, S.dark); if (K.nhuom) K.nhuom({ lg, b, t, wash, vigor, side, dark: S.dark });
   if (st.far > .01) { lg.fillStyle = rgb(mixc(hex(S.sky[2]), hex(S.hills[0]), .4), st.far); lg.fillRect(0, 0, W, H); }      // cây ở xa nhạt dần vào nền trời
-  st.held = b; }                                            // st.rest: cây đang đứng yên, dùng lại hình đã vẽ
-  vienSang(g, st, lx, gioQuy(st)); st.lx = lx / dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(st.layer, lx, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  st.held = b; st.heldT = t; }                               // st.hold (ô nhỏ ở tab Kế hoạch): vài khung mới vẽ lại lá một lần, ở giữa chỉ nghiêng hình đã vẽ theo gió nên nhẹ máy
+  vienSang(g, st, lx, gioQuy(st)); st.lx = lx / dpr; g.setTransform(1, 0, -lean, 1, lean * gy * dpr, 0); g.drawImage(st.layer, lx, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (st.mound > .01) {                                     // đất vừa vun lên quanh gốc
     const w = bed * .5 * s * mix(.7, 1, st.mound), h = 15 * s * st.mound * mix(.12, 1.2, smooth(0, .25, L)), o = i => rgb(mixc(hex(SOIL[i]), hex(S.ground[1]), S.dark ? .55 : .06)), gr = g.createLinearGradient(0, gy - h, 0, gy + 12 * s); gr.addColorStop(0, o(3)); gr.addColorStop(.5, o(2)); gr.addColorStop(1, o(1));
     g.beginPath(); g.moveTo(ox - w, gy + 9 * s); g.quadraticCurveTo(ox - w * .45, gy - h, ox, gy - h); g.quadraticCurveTo(ox + w * .45, gy - h, ox + w, gy + 9 * s); g.quadraticCurveTo(ox, gy + 9 * s + w * .2, ox - w, gy + 9 * s); g.fillStyle = gr; g.fill();
@@ -6866,7 +6941,7 @@ function stand(g, st, { A, sun, gloom, land, dust }, side) {
   return b;
 }
 /* Làn gió: phần lớn thời gian chỉ hiu hiu, thỉnh thoảng nổi lên rồi lắng dần; trời xấu thì gió mạnh hơn. */
-const breeze = t => (.22 + 1.2 * smooth(.25, 1, Math.sin(t * .46) * .62 + Math.sin(t * .21 + 1) * .42)) * (1 + 1.5 * mood.wind);
+const breeze = t => (.62 + .82 * smooth(.25, 1, Math.sin(t * .46) * .62 + Math.sin(t * .21 + 1) * .42)) * (1 + 1.5 * mood.wind);
 /* Chỗ đứng quanh luống: góc rải đều theo số vàng, cụm nào đứng sau cây thì vẽ trước. */
 const spot = (st, s, bed, i, near, far, seed) => { const R = rng(seed + i), a = i * 2.39996 + .5 - (st.yaw || 0), r = mix(near, far, R()); return { x: st.ox + Math.cos(a) * bed * r * s, y: st.gy + (9 + Math.sin(a) * bed * r * .3) * s, back: Math.sin(a) < -.08, R }; };
 /* Cỏ dại: đúng mood.weed cụm. Lúc nhổ, những cụm thừa so với số mới bật rễ lên rồi văng đi (st.pull chạy 0 → 1). */
@@ -6879,7 +6954,7 @@ function weedsIn(g, st, s, bed, S, back) {
     g.save(); g.translate(q.x + dir * e * e * 60 * z, q.y - Math.sin(e * 2.4) * 46 * z); g.rotate(dir * e * 2.1); g.globalAlpha = 1 - smooth(.7, 1, e); g.lineCap = 'round';
     if (e > 0) { g.strokeStyle = '#8A5F3E'; g.lineWidth = 1.5 * z; g.beginPath(); for (const a of [-.5, 0, .5]) { g.moveTo(0, 0); g.quadraticCurveTo(a * 6 * z, 5 * z, a * 13 * z, 10 * z); } g.stroke(); }
     else { g.fillStyle = 'rgba(40,20,12,.32)'; g.beginPath(); g.ellipse(0, 1.4 * h, 14 * h, 3.6 * h, 0, 0, TAU); g.fill(); }
-    const lean = (st.wind || 0) * .12 * (1 + Math.sin(st.t * 2 + i)), husk = S.dark ? ['#6E5F42', '#8C7C54'] : ['#8A5E30', '#C08F48'];
+    const lean = (st.wind || 0) * .16 * (.5 + Math.sin(st.t * 1.8 + i)), husk = S.dark ? ['#6E5F42', '#8C7C54'] : ['#8A5E30', '#C08F48'];
     const blade = (x, a, l, w, sag, c, rib) => {            // lá thon: bụng nở, ngọn nhọn, võng xuống vì nặng; rib = gân sáng
       const X = x + Math.sin(a) * l, Y = -Math.cos(a) * l + Math.abs(Math.sin(a)) * sag * l, mx = x + Math.sin(a) * l * .42, my = -Math.cos(a) * l * .62 - sag * l * .3; g.beginPath(); g.moveTo(x - w * .5, 0); g.quadraticCurveTo(mx - w * Math.cos(a) * .9, my - w * Math.sin(a) * .9, X, Y); g.quadraticCurveTo(mx + w * Math.cos(a) * .9, my + w * Math.sin(a) * .9, x + w * .5, 0); g.closePath(); g.fillStyle = c; g.fill();
       if (rib && w > 1.6) { g.beginPath(); g.moveTo(x, -l * .08); g.quadraticCurveTo(mx, my, x + (X - x) * .9, Y + (0 - Y) * .06); g.strokeStyle = rib; g.lineWidth = w * .16; g.stroke(); }
@@ -6907,7 +6982,7 @@ function floraIn(g, st, s, bed, S, back) {
   const z = Math.max(st.e * mix(.7, 1.15, smooth(0, .25, st.L)), .38);
   for (let i = 0; i < (st.flora || 0); i++) {
     const a = [2.55, .6, 1.95, 1.2, 3.35, -.2][i] - (st.yaw || 0), x = st.ox + Math.cos(a) * bed * 1.12 * s, y = st.gy + (9 + Math.sin(a) * bed * .31) * s; if (Math.sin(a) < -.08 !== back) continue;
-    const c = [['#FFFFFF', '#FFC93A'], ['#FFD3E2', '#F2A33C'], ['#E2D8FF', '#FFC93A']][i % 3], R = rng(211 + i), sway = (st.wind || 0) * .1 * Math.sin(st.t * 1.8 + i);
+    const c = [['#FFFFFF', '#FFC93A'], ['#FFD3E2', '#F2A33C'], ['#E2D8FF', '#FFC93A']][i % 3], R = rng(211 + i), sway = (st.wind || 0) * .26 * Math.sin(st.t * 1.8 + i);
     g.save(); g.translate(x, y); g.lineCap = 'round';
     for (let j = 0; j < 7; j++) { const q = -Math.PI * (j + .5) / 7, l = 9 * z; g.save(); g.rotate(q); g.beginPath(); g.ellipse(l * .8, 0, l * .8, l * .3, 0, 0, TAU); g.fillStyle = S.dark ? '#2C6149' : ['#3F8F4E', '#5BAA5A'][j % 2]; g.fill(); g.restore(); }
     for (let j = 0; j < 4; j++) {
@@ -6988,7 +7063,6 @@ function bee(g, x, y, r, t, way, a = 1) {
 }
 /* Những gì chuyển động trước và quanh cây: sao, sao băng, mưa, chớp, lá bay, bụi, bướm, đom đóm.
    Vẽ riêng để cây đứng yên thì không phải vẽ lại. Sao và chớp nằm sau cây nên chừa phần tán. */
-const restless = () => mood.wet > .05 || mood.wind > .1 || performance.now() - BUOM.luc < 400 ? 2 : air().star > .3 && air().clear > .2 || mood.joy > .3 ? 1 : 0;
 function weather(g, st, now, area) {
   const A = air(), S = A.S, { W, H, gy, ox, k } = st, T = st.live ? now / 1000 : 7.3, m = Math.max(k * 2.3, .8), { wet, wind, s, joy } = mood, hash = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
   const star = A.star * (1 - smooth(.6, 1.9, s)), storm = st.live && s > 4.35 && !mood.d;
@@ -7100,7 +7174,7 @@ function rain(g, st, T, area) {
   if (n > .25) { const q = g.createLinearGradient(0, gy - 26 * k, 0, gy + 30 * k); q.addColorStop(0, 'rgba(230,240,248,0)'); q.addColorStop(.6, ink(.2 * n)); q.addColorStop(1, 'rgba(230,240,248,0)'); g.fillStyle = q; g.fillRect(0, gy - 26 * k, W, 56 * k); }      // hơi nước bốc lên từ mặt đất
   g.restore();
 }
-return {DAU, clamp, mix, smooth, at, rng, canvas, DIM, THEMES, KINDS, themeOf, SPOTS, openest, BED, SOIL, clock, air, mood, breeze, weather, restless, bee, haoDot, lens, growTree, seat, plant, drawTree, blossom, orange, zoomAt, aim, scene, frame, leafSprites, lac, drum(g, size){ g.save(); g.translate(size / 2, size / 2); const k = size / 720; g.scale(k, k); for (const i of [0, 1, 2, 3]) g.drawImage(drumArt(i, true), -360, -360); g.restore(); }};
+return {DAU, clamp, mix, smooth, at, rng, canvas, DIM, THEMES, KINDS, themeOf, SPOTS, openest, BED, SOIL, clock, air, mood, breeze, weather, bee, haoDot, lens, growTree, seat, plant, drawTree, blossom, orange, zoomAt, aim, scene, frame, leafSprites, lac, drum(g, size){ g.save(); g.translate(size / 2, size / 2); const k = size / 720; g.scale(k, k); for (const i of [0, 1, 2, 3]) g.drawImage(drumArt(i, true), -360, -360); g.restore(); }};
 })();
 
 // =====================================================
@@ -8707,11 +8781,11 @@ const TREEV = (() => {
     noteEl.hidden = !noteOpen; $('gdNoteBtn')?.setAttribute('aria-expanded', String(noteOpen));
     if(!noteOpen) return;
     const now = stageOf(real), at0 = peek < 0 ? now : peek, a = STAGES[now][1], b = (STAGES[now + 1] || [0, 1])[1], top = Math.max(reach, now), seed = st.seed;
-    const grid = STAGES.map(([n], i) => i > (seed ? 0 : top) ? `<${isAdmin() ? `button type="button" data-stage="${i}"` : 'div'} class="gs is-lock" aria-label="Giai đoạn chưa tới"><i></i><b>???</b></${isAdmin() ? 'button' : 'div'}>`
+    const grid = STAGES.map(([n], i) => i > (seed ? 0 : top) ? `<${isAdmin() ? `button type="button" data-stage="${i}"` : 'div'} class="gs is-lock${i === top + 1 && !seed ? ' is-soon' : ''}" aria-label="Giai đoạn chưa tới"><i></i><b>${i === top + 1 && !seed ? n : '???'}</b></${isAdmin() ? 'button' : 'div'}>`
       : `<button type="button" class="gs" data-stage="${i}" aria-pressed="${i === at0}"><canvas></canvas><b>${n}</b></button>`).join('');
-    const cap = `<b>${STAGES[at0][0]}</b><span>${LOOKS[at0]}</span>` + (at0 === now && now < TOP && !seed ? `<span class="bar" title="Còn bao nhiêu tới giai đoạn sau"><i style="width:${Math.round(clamp((real - a) / (b - a)) * 100)}%"></i></span>` : '');
+    const cap = `<b>${STAGES[at0][0]}</b><span>${LOOKS[at0]}</span>` + (at0 === now && now < TOP && !seed && carePlan(nodeById(rootId)).need ? `<span class="bar" title="Còn bao nhiêu tới giai đoạn sau"><i style="width:${Math.round(clamp((real - a) / (b - a)) * 100)}%"></i></span>` : '');
     const why = careHtml(nodeById(rootId)), rows = why ? `<div data-care-of="${rootId}">${why}</div>` : '<p class="gd-calm">Vườn đang yên, chưa có gì cần lo.</p>';
-    const html = `<header><h2>Ghi chú</h2><button type="button" class="gd-x" data-note-x title="Đóng" aria-label="Đóng">×</button></header><div class="gs-grid">${grid}</div><p class="gs-cap">${cap}</p>${seed ? '' : `<h3>Giống cam</h3>${breedCard(nodeById(rootId), real)}`}<h3>Trong vườn lúc này</h3>${rows}`;
+    const html = `<header><h2>Ghi chú</h2><button type="button" class="gd-x" data-note-x title="Đóng" aria-label="Đóng">×</button></header><div class="gs-grid">${grid}</div><p class="gs-cap">${cap}</p><h3>Trong vườn lúc này</h3>${rows}${seed ? '' : `<h3>Giống cam</h3>${breedCard(nodeById(rootId), real)}`}`;
     const key = [rootId, GARDEN.air().key, html, st.seats.map(f => +(f.k.v >= 1)).join('')].join();
     if(key === noteKey) return;
     const focus = noteEl.contains(document.activeElement) ? document.activeElement.dataset.stage : null;
@@ -8947,9 +9021,8 @@ const PLOT = (() => {
   const {clamp, mix, smooth, canvas, mood} = GARDEN, {STAGES, stageOf} = TREEV;
   const host = $('plot'), home = host.parentElement, board = $('board'), side = document.querySelector('.sidebar');
   const phone = matchMedia('(max-width:760px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const GUST = 7200, restMs = () => mood.wind > .25 ? 500 : 6500 + Math.random() * 7000;
   const tiles = new Map();
-  let pop = null, popEl = null, strip = false, raf = 0, last = 0, drawn = 0, gust = 0, rest = 0;
+  let pop = null, popEl = null, strip = false, raf = 0, last = 0, drawn = 0, gust = 0, rest = 0, leafy = 0;
   const skin = () => GARDEN.air().name;                   // ngày hay đêm theo giờ thật, không theo chế độ sáng tối của app
   const plant = TREEV.treeOf;
   const covered = () => !!document.querySelector('.modal-back.open, .timer-screen.open');
@@ -9077,6 +9150,7 @@ const PLOT = (() => {
       const sky = GARDEN.air().key + mood.key; if(sky !== look){ look = sky; dirty = true; }      // sang giờ khác hoặc trời đổi
       const busy = care >= 0 || dur > 0 || bloom > 0 || bits.length > 0 || st.mound > 0 || st.touch.p > .02 || mood.moving || st.seats.some(f => f.pop > 0 || f.s < 1);
       if(busy || wind > 0 || dirty){
+        st.hold = !busy && !dirty && st.yaw === undefined && (now - inked < 150 || leafy === now); if(!st.hold) inked = leafy = now;      // mỗi khung chỉ một cây vẽ lại lá, các cây khác đợi lượt
         dirty = false; st.L = L; st.t += wind > 0 || busy ? dt : 0; st.wind = wind + st.touch.p * .5; st.touch.p *= Math.pow(.06, dt);
         st.air = now / 1000; area = GARDEN.frame(g, st);
         careFrame(g, st, area, now, dt, {care, sip, bloom}, cheer, bits);
@@ -9084,11 +9158,6 @@ const PLOT = (() => {
         bits = drawBits(g, st, bits, dt);
       }
       return busy || !!due;
-    }
-    // Cây giống quý đang đứng yên: phần khí quanh cây động đậy, hình cây dùng lại vài khung rồi mới vẽ lại nên nhẹ.
-    function breathe(now){
-      if(mini || !area || !GARDEN.KINDS[st.tree.kind].tier || care >= 0 || due || dur || !st.back) return;
-      st.air = now / 1000; st.rest = now - inked < 95 ? 1 : 0; st.wind = 0; if(!st.rest) inked = now; area = GARDEN.frame(g, st); st.rest = 0;
     }
     function drift(now, hush){                            // lớp mưa, sao, chớp, bướm · hush: vẽ một lần cho đứng yên, không để sao băng hay tia chớp treo dở
       if(mini || !st.W || !area) return;
@@ -9098,7 +9167,7 @@ const PLOT = (() => {
       const was = st.live; if(hush){ st.live = false; st.met = st.bolt = null; }
       GARDEN.weather(wg, st, now, area); st.live = was;
     }
-    return {el, st, load, stain(){ dirty = true; }, step, drift, breathe, get tier(){ return mini || !root ? 0 : GARDEN.KINDS[st.tree.kind].tier; }, fit, idle, wait(ms){ if(due || care >= 0) return false; due = performance.now() + ms; return true; }, hold(){ due = 0; }, cheer(o){ if(care >= 0) careEnd(st, cheer); cheer = o; st.sow = o?.sow ? 1e-4 : 0; st.pull = st.catch = 0; open = !!o; dirty = true; },
+    return {el, st, load, stain(){ dirty = true; }, step, drift, fit, idle, wait(ms){ if(due || care >= 0) return false; due = performance.now() + ms; return true; }, hold(){ due = 0; }, cheer(o){ if(care >= 0) careEnd(st, cheer); cheer = o; st.sow = o?.sow ? 1e-4 : 0; st.pull = st.catch = 0; open = !!o; dirty = true; },
       again(ms){ care = -1; bloom = 0; due = performance.now() + ms; }, tending:() => due > 0 || care >= 0, finish(){ if(due || care >= 0){ due = 0; care = -1; open = false; careEnd(st, cheer); mood.weed = Math.min(mood.weed, mood.to.weed); settle(); } st.sow = 0; },
       // rê hoặc chạm vào cây đang mở to: lá rung, chạm mạnh thì rơi vài lá; chạm đất thì đất tơi ra
       poke(x, y, hard){
@@ -9279,12 +9348,12 @@ const PLOT = (() => {
 
   // ----- Nhịp vẽ -----
   const live = () => !document.hidden && (!!pop || ui.tab === 'plan' && !host.hidden);
-  function blow(){ if(!calm.matches){ const now = performance.now(); gust = now < gust ? Math.max(gust, now + 3000) : now + GUST; } }
+  function blow(){ gust = performance.now() + 2600; }      // vừa mở, vừa trỏ vào: gió mạnh thêm một chút rồi thôi
   function tick(now){
     raf = 0;
     if(!live()){ last = 0; return; }
-    const seen = ui.tab === 'plan' && inView(), left = gust - now, wind = calm.matches || left <= 0 ? 0 : smooth(0, 3400, left) * smooth(0, 1300, GUST - left) * 1.25 * (1 + 1.4 * mood.wind);      // gió nổi lên rồi lắng dần
-    if(now - drawn < 30 && !lively && last){ wake(); return; }
+    if(last && !lively && now - drawn < 40){ wake(); return; }      // cảnh lúc nào cũng động, nên lúc yên chỉ vẽ hơn 20 hình mỗi giây cho nhẹ máy
+    const seen = ui.tab === 'plan' && inView(), wind = calm.matches || !seen ? 0 : GARDEN.breeze(now / 1000) + .5 * smooth(0, 1800, gust - now);
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = drawn = now;
     let busy = false;
     mood.step(now);
@@ -9300,16 +9369,9 @@ const PLOT = (() => {
       busy = true;
     }
     lively = busy;
-    if(busy || (seen && left > 0)) wake();
-    else{ last = 0; clearTimeout(rest); if(seen && !calm.matches){ rest = setTimeout(() => { if(live()){ blow(); wake(); } }, restMs()); drizzle(); } }
-  }
-  // Cây đang đứng yên mà trời có mưa, sao, bướm: chỉ vẽ lại lớp thời tiết, thưa hơn khi chỉ có sao.
-  let airing = 0;
-  function drizzle(){
-    clearTimeout(airing);
-    const fine = [...tiles.values()].some(t => t.tier), w = GARDEN.restless();
-    if(!w && !fine || calm.matches) return;
-    airing = setTimeout(() => { if(raf || pop || !live() || !inView()) return; const now = performance.now(); requestAnimationFrame(() => tiles.forEach(t => { t.breathe(now); if(w) t.drift(now); })); drizzle(); }, w > 1 ? 33 : fine ? 42 : 66);
+    if(busy) wake();
+    else if(seen && !calm.matches){ if(covered()){ last = 0; const again = () => { clearTimeout(rest); rest = setTimeout(() => { if(live() && covered()) again(); else wake(); }, 400); }; again(); } else wake(); }      // hộp công việc đang mở che cây thì nghỉ
+    else last = 0;
   }
   setInterval(() => { if(live()) wake(); }, 60000);       // bầu trời đi theo giờ
   let lively = false;
@@ -9341,7 +9403,7 @@ const PLOT = (() => {
 const YARD = (() => {
   const {clamp, mix, mood, canvas, SPOTS} = GARDEN, host = $('gdHome'), box = $('gdYard'), cv = $('yardCv'), g = cv.getContext('2d'), tip = $('yardTip'), keys = $('yardKeys'), noteEl = $('yardNote');
   const st = {W:0, H:0, L:0, t:0, wind:0, name:'day', tree:null, seats:[], touch:null, bugs:0, flora:0, yaw:0, squash:1, fade:0, live:true, whole:true, lit:0, k:1};
-  let list = [], area = null, hot = null, lively = 0, raf = 0, last = 0, drawn = 0, gust = 0, rest = 0, dpr = 1, noteOpen = false, noteKey = '', bed = null, faced = '';
+  let list = [], area = null, hot = null, lively = 0, raf = 0, last = 0, drawn = 0, dpr = 1, noteOpen = false, noteKey = '', bed = null, faced = '';
   const on = () => !document.hidden && ui.tab === 'garden' && !host.hidden && (bed || !box.hidden);
   const wake = () => { if(!raf) raf = requestAnimationFrame(tick); };
   // Cây lớn tới mức đã được xem lần gần nhất; phần vừa lớn thêm thì để dành tới lúc lại gần mới diễn.
@@ -9378,8 +9440,8 @@ const YARD = (() => {
     const calm = calmMQ.matches, dt = Math.min(.05, last ? (now - last) / 1000 : .016);
     if(bed){                                              // chưa có mục tiêu: chỉ có mảnh đất và hạt giống
       if(last && now - drawn < 30){ wake(); return; } last = drawn = now; mood.step(now);
-      const blow = calm ? 0 : clamp((gust - now) / 2500), busy = bed.t.step(now, dt, blow ? blow * Math.max(.05, GARDEN.breeze(bed.t.st.t)) : 0) || mood.moving; bed.t.drift(now);
-      if(!calm && (busy || now < gust || GARDEN.restless())) wake(); else last = 0; return;
+      bed.t.step(now, dt, calm ? 0 : GARDEN.breeze(now / 1000)); bed.t.drift(now);
+      if(!calm || mood.moving) wake(); else last = 0; return;
     }
     if(orbitStep(st, now, dt)) lively = now + 200;
     if(now > lively && last && now - drawn < 30){ wake(); return; }                 // đứng yên thì vẽ 30 hình/giây
@@ -9395,13 +9457,12 @@ const YARD = (() => {
     area.trees.forEach(t => { const b = keys.querySelector(`[data-gd-open="${idOf(t)}"]`); if(b) b.style.transform = `translate(${Math.round(t.x - 22)}px,${Math.round(t.foot - 34)}px)`; });
   }
   const setHot = id => { id = id || null; if(id === hot) return; hot = id; cv.classList.toggle('hit', !!hot); lively = performance.now() + 700; wake(); };
-  const blow = () => { clearTimeout(rest); gust = performance.now() + 6500; wake(); rest = setTimeout(() => { if(on() && bed) blow(); }, 15000); };
   function show(roots){
-    if(!roots){ list = []; area = null; hot = null; tip.hidden = true; st.grove = null; clearTimeout(rest); if(noteOpen) note(false); return; }
+    if(!roots){ list = []; area = null; hot = null; tip.hidden = true; st.grove = null; if(noteOpen) note(false); return; }
     const seed = !roots.length, room = roomBelow(host); box.hidden = seed; host.classList.toggle('is-seed', seed);
     if(seed){
       if(!bed){ const el = document.createElement('div'); el.className = 'plot-t gd-bed is-seed'; el.innerHTML = PLOT.markup + '<i class="seed-glow"></i><button type="button" class="btn btn-primary seed-cta" data-gd-first><b>Gieo hạt giống đầu tiên</b><span>Đặt mục tiêu</span></button>'; host.appendChild(el); bed = {el, t:PLOT.tile(el, 'bed')}; }
-      bed.el.style.height = Math.min(560, room) + 'px'; bed.t.load(null); blow(); return;
+      bed.el.style.height = Math.min(560, room) + 'px'; bed.t.load(null); wake(); return;
     }
     if(bed){ bed.el.remove(); bed = null; }
     box.style.height = room + 'px'; dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -9464,7 +9525,7 @@ const YARD = (() => {
   keys.addEventListener('focusin', e => setHot(e.target.dataset.gdOpen)); keys.addEventListener('focusout', () => setHot(null));
   keys.addEventListener('click', e => { const b = e.target.closest('[data-gd-open]'); if(b) walk(b.dataset.gdOpen); });
   host.addEventListener('click', e => { if(e.target.closest('[data-gd-first]')) firstGoal(); });
-  document.addEventListener('visibilitychange', () => { last = 0; if(on()){ if(bed) blow(); else wake(); } });
+  document.addEventListener('visibilitychange', () => { last = 0; if(on()) wake(); });
   return {show, wake, around, pick, walk, home, note, get noting(){ return noteOpen; }, get dev(){ return {st, area, list, hot, noteOpen, dpr}; }};
 })();
 // Phần màn hình còn trống từ mép trên của khung tới đáy (điện thoại: trừ thanh menu dưới).
