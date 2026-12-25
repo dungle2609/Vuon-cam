@@ -1235,6 +1235,7 @@ section > .plot .seed-glow{left:74%}
 .cw header b{font-size:14.5px;font-weight:750;color:var(--ink)}
 .cw header span{font-size:13px;color:var(--muted)}
 .cw ul{list-style:none;margin:6px 0 0;padding:0}
+.cw ul.is-long{max-height:286px;margin-right:-10px;padding-right:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .cw li{display:flex;align-items:center;gap:10px;min-height:44px}
 .cw-t{flex:1;min-width:0;display:flex;flex-direction:column;padding:4px 0;border:0;background:none;color:var(--ink);text-align:left;font-size:13.5px;font-weight:600;line-height:1.35}
 .cw-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1274,14 +1275,14 @@ section > .plot .seed-glow{left:74%}
 .plot-pop.is-one .plot-t{border-radius:28px;box-shadow:0 0 0 2px #F0CE74,0 0 0 4px color-mix(in srgb,var(--i1) 80%,#000),0 0 90px 6px color-mix(in srgb,var(--glow) 62%,transparent),0 30px 80px rgba(10,4,30,.6)}
 .plot-pop.is-one .plot-t::before{padding:3px;background:conic-gradient(from var(--ra),rgba(var(--a1),.95),rgba(var(--a2),1) 18%,#fff 25%,rgba(var(--a3),.95) 36%,rgba(var(--a4),.95) 56%,rgba(var(--a2),1) 74%,#fff 80%,rgba(var(--a1),.95));animation-duration:9s}
 .plot-pop.is-one .care-note{align-items:center;gap:7px;padding:92px 24px 26px;text-align:center;background:linear-gradient(transparent,color-mix(in srgb,var(--i1) 76%,transparent) 42%,color-mix(in srgb,var(--i1) 96%,transparent));transition:opacity 1.2s;transform:none}
-.plot-pop.is-one .care-note .cn-lv{display:none}
-.plot-pop.is-one .care-note b{flex-direction:column;gap:5px;font-size:23px}
-.plot-pop.is-one .care-note .g1{font-size:66px}
-.plot-pop.is-one .care-note .cn-t{font-size:15.5px;line-height:1.45;-webkit-line-clamp:3}
-.plot-pop.is-one .care-note .cn-m{justify-content:center;font-size:13px;color:#FFE4A0}
-.plot-pop.is-one .care-note.on > *{animation:oneRise 1.5s 1s cubic-bezier(.16,1,.3,1) both}
-.plot-pop.is-one .care-note.on > .cn-t{animation-delay:2.1s}
-.plot-pop.is-one .care-note.on > .cn-m{animation-delay:3.1s}
+:is(.plot-pop.is-one .care-note,.care-note.is-one) .cn-lv{display:none}
+:is(.plot-pop.is-one .care-note,.care-note.is-one) b{flex-direction:column;gap:5px;font-size:23px}
+:is(.plot-pop.is-one .care-note,.care-note.is-one) .g1{font-size:66px}
+:is(.plot-pop.is-one .care-note,.care-note.is-one) .cn-t{font-size:15.5px;line-height:1.45;-webkit-line-clamp:3}
+:is(.plot-pop.is-one .care-note,.care-note.is-one) .cn-m{justify-content:center;font-size:13px;color:#FFE4A0}
+:is(.plot-pop.is-one .care-note,.care-note.is-one).on > *{animation:oneRise 1.5s 1s cubic-bezier(.16,1,.3,1) both}
+:is(.plot-pop.is-one .care-note,.care-note.is-one).on > .cn-t{animation-delay:2.1s}
+:is(.plot-pop.is-one .care-note,.care-note.is-one).on > .cn-m{animation-delay:3.1s}
 @keyframes oneRise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .plot-dim{position:fixed;inset:0;z-index:61;background:rgba(8,24,16,.34);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;pointer-events:none}
 .plot-dim.on{opacity:1;visibility:visible;transition:opacity .3s}
@@ -1302,6 +1303,8 @@ section > .plot .seed-glow{left:74%}
 .care-note .cn-m .bar i{background:#FFD978}
 #gdTree > .care-note{inset:auto auto 20px 50%;width:min(340px,calc(100% - 24px));padding:14px 16px;border-radius:18px;background:rgba(6,44,26,.9);transform:translate(-50%,12px)}
 #gdTree > .care-note.on{transform:translate(-50%,0)}
+#gdTree > .care-note.is-one{width:min(430px,calc(100% - 24px));align-items:center;gap:6px;padding:16px 24px 20px;text-align:center;background:color-mix(in srgb,var(--i1) 88%,transparent);box-shadow:0 0 0 1.5px #F0CE74,0 0 60px color-mix(in srgb,var(--glow) 55%,transparent)}
+#gdTree > .care-note.is-one.o1{--i1:#3B2006}
 /* Đốm sáng bay từ ô vừa tick tới gốc cây */
 .mote{position:fixed;left:0;top:0;z-index:70;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,#FFFFF0 0 18%,#E3F58B 38%,rgba(166,222,84,.55) 60%,transparent 72%);pointer-events:none}
 .mote.is-gold{background:radial-gradient(circle,#FFFDF0 0 18%,#FFDF7E 38%,rgba(240,180,50,.6) 60%,transparent 72%)}
@@ -2460,7 +2463,7 @@ textarea.ms-note{border-color:var(--line)}
 @media (max-width:760px){.is-1pct .tf-label,.is-1pct .tf-row .tf-value{padding-inline:11px}.is-1pct .tf-row .tf-value{font-size:14.5px}.task-sheet.is-1pct{max-width:none;border-width:0}.task-sheet.is-1pct::before{display:none}.is-1pct .sheet-head{padding-top:18px}.is-1pct .sheet-foot .btn{flex:1}.is-1pct .sheet-foot .spacer{display:none}}
 /* Giảm chuyển động: giữ chất vàng và vài tia đứng yên, bỏ mọi thứ tự chạy */
 @media (prefers-reduced-motion:reduce){
-  .task.one.one.one::after,.task.one.one.one.born,.one-live .oa,.onec::after,.btn.one-make::after,.ob-ray::before,.task-sheet.is-1pct,.plot-pop.is-one .care-note > *{animation:none!important}
+  .task.one.one.one::after,.task.one.one.one.born,.one-live .oa,.onec::after,.btn.one-make::after,.ob-ray::before,.task-sheet.is-1pct,.plot-pop.is-one .care-note > *,.care-note.is-one > *{animation:none!important}
   .onec::before,.task.one.one.one::before,.task-sheet.is-1pct::before,.plot-pop.is-one .plot-t::before,.one-live .os,.ob,.ob-ray{display:none}
   .gl:nth-of-type(-n+2){opacity:.9;transform:scale(.8)}
 }
@@ -5011,12 +5014,13 @@ function carePlan(root, all=[root]){
   const day = why.filter(w => w[3] === 'day'), todo = day.length ? dayItems(today).filter(a => !isCompleted(a)).sort(compareByTime) : [];
   return {late:late.sort((a, b) => age(b).localeCompare(age(a))), sick:why.filter(w => w[3] === 'late').map(w => w[0]), day, todo, nice:why.filter(w => !w[3]), need:late.length + day.length > 0, any:late.length + why.length > 0};
 }
+const CARE_ALL = 5;                                           // nhiều hơn chừng này thì không có nút dời cả loạt: một ngày không chứa hết
 let careMore = false;                                         // danh sách việc quá hạn đang mở hết hay chỉ ba việc đầu
 const careRow = (a, late) => { const id = esc(a.id), t = esc(a.title), when = late ? a.date ? a.date === addDays(todayStr(), -1) ? 'hôm qua' : fmtShort(a.date) : 'hàng chờ' : a.startTime || '';
   return `<li>${a.rv ? '' : `<input type="checkbox" class="task-check" data-care-done="${id}" title="Đã xong" aria-label="Đã xong: ${t}">`}<button type="button" class="cw-t" data-care-open="${id}"><span>${t}</span>${when ? `<small>${when}</small>` : ''}</button><button type="button" class="cw-go" data-care-${late ? 'move' : 'start'}="${id}">${late ? 'Dời hôm nay' : a.rv ? 'Mở' : 'Làm ngay'}</button></li>`; };
 function careHtml(root, all=[root]){
   const p = carePlan(root, all), n = p.late.length, low = s => s.charAt(0).toLowerCase() + s.slice(1), list = careMore ? p.late : p.late.slice(0, 3); let h = '';
-  if(n) h += `<section class="cw"><header><b>${n} việc quá hạn</b>${p.sick.length ? `<span>${cap(p.sick.map(low).join(', '))}</span>` : ''}</header><ul>${list.map(a => careRow(a, true)).join('')}</ul>${n > 1 ? `<footer>${n > list.length ? `<button type="button" class="cw-more" data-care-more>Còn ${n - list.length} việc</button>` : ''}<button type="button" class="cw-go is-all" data-care-move="*">Dời cả ${n} sang hôm nay</button></footer>` : ''}</section>`;
+  if(n) h += `<section class="cw"><header><b>${n} việc quá hạn</b>${p.sick.length ? `<span>${cap(p.sick.map(low).join(', '))}</span>` : ''}</header><ul${careMore ? ' class="is-long"' : ''}>${list.map(a => careRow(a, true)).join('')}</ul>${n > list.length || n > 1 && n <= CARE_ALL ? `<footer>${n > list.length ? `<button type="button" class="cw-more" data-care-more>Còn ${n - list.length} việc</button>` : ''}${n > 1 && n <= CARE_ALL ? `<button type="button" class="cw-go is-all" data-care-move="*">Dời cả ${n} sang hôm nay</button>` : ''}</footer>` : ''}</section>`;
   if(p.day.length) h += `<section class="cw"><header><b>${cap(p.day.map(w => low(w[0])).join(', '))}</b><span>${cap(p.day[0][1])}, ${p.day[0][2]}</span></header>${p.todo.length ? `<ul>${p.todo.slice(0, 3).map(a => careRow(a, false)).join('')}</ul>` : '<footer><button type="button" class="cw-go is-all" data-care-add>Thêm việc hôm nay</button></footer>'}</section>`;
   if(p.nice.length) h += `<section class="cw is-nice">${p.nice.map(([a, b]) => `<p><b>${a}</b><span>${b}</span></p>`).join('')}</section>`;
   return h;
@@ -6783,7 +6787,7 @@ function shade(g, st, { A, sun, gloom }) {
 }
 /* Một cây cùng mọi thứ quanh gốc nó. side: đang vẽ ra giấy riêng, bóng và khoảng sáng đã có ở ngoài. */
 /* Hào quang của việc 1%, vẽ sau tán: trời dịu xuống, quầng sáng nở ra, hai lớp nắng xoay ngược nhau rất chậm, ba vòng ngũ sắc lan dần. v: 0 → 1 là cả lượt, o: cấp của việc 1%. */
-const HAO = { 4: ['#FFF0C4', '#FF9FD6', '#B78CFF', '#8FEBFF'], 3: ['#FFF3CC', '#8ED2FF', '#7F95FF', '#96F7E8'], 2: ['#FFF6C6', '#A6F7BE', '#5FE6CF', '#A4DDFF'], 1: ['#FFFBE6', '#FFDB78', '#FFB25C', '#FFC9DD'] }, haoDots = {};
+const HAO = { 4: ['#FFF0C4', '#FF9FD6', '#B78CFF', '#8FEBFF'], 3: ['#FFF3CC', '#8ED2FF', '#7F95FF', '#96F7E8'], 2: ['#FFF6C6', '#A6F7BE', '#5FE6CF', '#A4DDFF'], 1: ['#FFFBE6', '#FFDB78', '#FFB25C', '#FFC9DD'] }, haoDots = {}, haoBox = {};
 function haoDot(o, c) {                                     // một đốm phấn sáng, vẽ sẵn
   const id = `${o}${c}`; if (haoDots[id]) return haoDots[id]; const cv = canvas(48, 48), q = cv.getContext('2d'), k = hex(HAO[o][c]), h = q.createRadialGradient(24, 24, 0, 24, 24, 24);
   h.addColorStop(0, 'rgba(255,255,255,1)'); h.addColorStop(.14, rgb(mixc(k, [255, 255, 255], .55), .95)); h.addColorStop(.36, rgb(k, .42)); h.addColorStop(1, rgb(k, 0)); q.fillStyle = h; q.fillRect(0, 0, 48, 48); return haoDots[id] = cv;
@@ -6792,19 +6796,22 @@ function haoQuang(g, st, x, y, r, { v, o }) {
   const { W, H } = st, a = smooth(0, .15, v) * (1 - smooth(.84, 1, v)), mo = 1 - Math.pow(1 - smooth(.04, .5, v), 2), tho = 1 + .03 * Math.sin(v * 24), C = HAO[o].map(hex), big = Math.hypot(W, H); if (a <= .002) return;
   g.save();
   let q = g.createRadialGradient(x, y, r * .8, x, y, big * .8); { const N = { 4: ['74,28,132', '26,8,62'], 3: ['24,58,150', '6,16,58'], 2: ['6,98,92', '2,34,40'], 1: ['140,78,22', '48,22,10'] }[o]; q.addColorStop(0, `rgba(${N[0]},${.9 * a})`); q.addColorStop(1, `rgba(${N[1]},${.96 * a})`); } g.fillStyle = q; g.fillRect(0, 0, W, H);      // trời dịu xuống để ánh sáng nổi lên
-  g.globalCompositeOperation = 'screen';
+  const F = Math.min(.34, 300 / Math.max(W, H)), w0 = Math.ceil(W * F), h0 = Math.ceil(H * F), cv = haoBox.cv ||= canvas(1, 1), G = g; if (cv.width !== w0 || cv.height !== h0) { cv.width = w0; cv.height = h0; }
+  g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, w0, h0); g.setTransform(F, 0, 0, F, 0, 0); g.globalCompositeOperation = 'screen';
   const R = r * mix(1.5, 3.5, mo) * tho; q = g.createRadialGradient(x, y, 0, x, y, R); [[0, C[0], .9], [.24, C[0], .78], [.4, C[1], .56], [.6, C[2], .42], [.8, C[3], .16], [1, C[3], 0]].forEach(([p, c, w]) => q.addColorStop(p, rgb(c, w * a))); g.fillStyle = q; g.fillRect(x - R, y - R, R * 2, R * 2);
   g.translate(x, y);
   for (const [n, way, len, wide, w] of [[14, 1, 5.2, .1, .13], [9, -1, 4.2, .15, .1]]) for (let i = 0; i < n; i++) {
     const l = r * len * mix(.55, 1, mo) * (i % 2 ? 1 : .8), c = C[i % 3 ? 0 : 1 + (i / 3 | 0) % 3], h = g.createLinearGradient(r * .6, 0, l, 0); h.addColorStop(0, rgb(c, w * a)); h.addColorStop(.5, rgb(c, w * .55 * a)); h.addColorStop(1, rgb(c, 0)); g.fillStyle = h;
     g.save(); g.rotate(i / n * TAU + way * v * .62 + (way < 0 ? .3 : 0)); for (const u of [1, .66, .36, .14]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(l, -l * wide * u); g.lineTo(l, l * wide * u); g.closePath(); g.fill(); } g.restore();
   }
-  for (let j = 0; j < 3; j++) {                             // vòng ngũ sắc: mở ra lần lượt, vòng ngoài mảnh và nhạt hơn
-    const p = smooth(.08 + j * .09, .52 + j * .13, v), rad = r * mix(.8, 1.24 + j * .27, 1 - Math.pow(1 - p, 2)) * tho, w = a * p * [1, .8, .55][j]; if (p <= 0) continue;
-    if (g.createConicGradient) { q = g.createConicGradient(v * 2.2 * (j % 2 ? -1 : 1) + j, 0, 0); [...C, C[0]].forEach((c, i) => q.addColorStop(i / 4, rgb(c, w))); } else q = rgb(C[j], w);
-    g.strokeStyle = q; for (const [b, f] of [[9 - j * 2, .16], [4.2 - j, .34], [1.7 - j * .3, 1]]) { g.globalAlpha = f; g.lineWidth = Math.max(.8, b * Math.max(st.k * 1.5, .7)); g.beginPath(); g.arc(0, 0, rad, 0, TAU); g.stroke(); } g.globalAlpha = 1;
-  }
-  g.restore();
+  const rings = [0, 1, 2].map(j => {                        // vòng ngũ sắc: mở ra lần lượt, vòng ngoài mảnh và nhạt hơn
+    const p = smooth(.08 + j * .09, .52 + j * .13, v), rad = r * mix(.8, 1.24 + j * .27, 1 - Math.pow(1 - p, 2)) * tho, w = a * p * [1, .8, .55][j], z = Math.max(st.k * 1.5, .7);
+    return { p, rad, z, j, paint: g => { if (!g.createConicGradient) return rgb(C[j], w); const q = g.createConicGradient(v * 2.2 * (j % 2 ? -1 : 1) + j, 0, 0); [...C, C[0]].forEach((c, i) => q.addColorStop(i / 4, rgb(c, w))); return q; } };
+  }).filter(o => o.p > 0), ring = (g, o, b, f) => { g.globalAlpha = f; g.lineWidth = Math.max(.8, b * o.z); g.beginPath(); g.arc(0, 0, o.rad, 0, TAU); g.stroke(); };
+  rings.forEach(o => { g.strokeStyle = o.paint(g); ring(g, o, 9 - o.j * 2, .22); ring(g, o, 4.2 - o.j, .4); });
+  G.globalCompositeOperation = 'screen'; G.imageSmoothingEnabled = true; G.drawImage(cv, 0, 0, w0, h0, 0, 0, w0 / F, h0 / F);
+  G.translate(x, y); rings.forEach(o => { G.strokeStyle = o.paint(G); ring(G, o, 1.7 - o.j * .3, 1); });
+  G.restore();
 }
 function stand(g, st, { A, sun, gloom, dust }, side) {
   const name = A.name, S = A.S, { W, H, dpr, gy, ox, k, s, L, t } = st;
@@ -8757,6 +8764,7 @@ const TREEV = (() => {
     if(!note){ note = document.createElement('div'); note.className = 'care-note'; note.setAttribute('role', 'status'); box.appendChild(note); }
     hush();
     noteOk = o.ok;
+    note.className = `care-note${o.gold ? ` is-one o${o.one || 4}` : ''}`;
     const say = () => { note.innerHTML = o.note; note.classList.add('on'); clearTimeout(noteEnd); noteEnd = setTimeout(() => note.classList.remove('on'), careOfCheer(o).go + glowMs(o) + careOfCheer(o).stay + 600); };
     if(calm.matches){ guests(); settle(); say(); return true; }
     cheer = {...o, say}; st.sow = o.sow ? 1e-4 : 0; st.pull = st.catch = 0; mood.hold(performance.now() + 300);
