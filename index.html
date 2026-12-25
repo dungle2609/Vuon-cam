@@ -1238,9 +1238,26 @@ section > .plot .seed-glow{left:74%}
 .tree-why span:last-child{border-bottom:0}
 .tree-why b{margin-right:8px;font-weight:700;color:var(--ink)}
 .tree-why i{display:block;font-style:normal;color:var(--lv3)}
-.plot-pop.is-one .plot-t{box-shadow:0 0 0 2px #E9C462,0 0 0 4px #8C6212,0 0 46px rgba(233,190,80,.5),0 18px 44px rgba(10,30,20,.4)}
+/* Xong việc 1%: khung lớn, mở ra và lùi về thật êm; chữ hiện lần lượt */
+.plot-pop.is-one{--w:430px;--h:590px;transform:translateY(26px) scale(.9);transition:opacity .7s,transform .9s cubic-bezier(.4,0,.6,1),visibility 0s .9s}
+.plot-pop.is-one.o1,.plot-dim.is-one.o1{--i1:#3B2006;--i2:#A06A17}
+.plot-pop.is-one.show{transform:none;transition:opacity .8s,transform 1.5s cubic-bezier(.16,1,.3,1)}
+.plot-pop.is-one .plot-t{border-radius:28px;box-shadow:0 0 0 2px #F0CE74,0 0 0 4px color-mix(in srgb,var(--i1) 80%,#000),0 0 90px 6px color-mix(in srgb,var(--glow) 62%,transparent),0 30px 80px rgba(10,4,30,.6)}
+.plot-pop.is-one .plot-t::before{padding:3px;background:conic-gradient(from var(--ra),rgba(var(--a1),.95),rgba(var(--a2),1) 18%,#fff 25%,rgba(var(--a3),.95) 36%,rgba(var(--a4),.95) 56%,rgba(var(--a2),1) 74%,#fff 80%,rgba(var(--a1),.95));animation-duration:9s}
+.plot-pop.is-one .care-note{align-items:center;gap:7px;padding:92px 24px 26px;text-align:center;background:linear-gradient(transparent,color-mix(in srgb,var(--i1) 76%,transparent) 42%,color-mix(in srgb,var(--i1) 96%,transparent));transition:opacity 1.2s;transform:none}
+.plot-pop.is-one .care-note .cn-lv{display:none}
+.plot-pop.is-one .care-note b{flex-direction:column;gap:5px;font-size:23px}
+.plot-pop.is-one .care-note .g1{font-size:66px}
+.plot-pop.is-one .care-note .cn-t{font-size:15.5px;line-height:1.45;-webkit-line-clamp:3}
+.plot-pop.is-one .care-note .cn-m{justify-content:center;font-size:13px;color:#FFE4A0}
+.plot-pop.is-one .care-note.on > *{animation:oneRise 1.5s 1s cubic-bezier(.16,1,.3,1) both}
+.plot-pop.is-one .care-note.on > .cn-t{animation-delay:2.1s}
+.plot-pop.is-one .care-note.on > .cn-m{animation-delay:3.1s}
+@keyframes oneRise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .plot-dim{position:fixed;inset:0;z-index:61;background:rgba(8,24,16,.34);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;pointer-events:none}
 .plot-dim.on{opacity:1;visibility:visible;transition:opacity .3s}
+.plot-dim.is-one{background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--i2) 72%,transparent),color-mix(in srgb,var(--i1) 88%,transparent) 70%);transition:opacity 1s,visibility 0s 1s}
+.plot-dim.is-one.on{transition:opacity 1.3s}
 .plot-dim.is-shut{background:rgba(6,18,12,.62);pointer-events:auto}
 .care-note{position:absolute;z-index:2;inset:auto 0 0;display:flex;flex-direction:column;gap:3px;padding:30px 16px 13px;background:linear-gradient(transparent,rgba(6,44,26,.84) 30%,rgba(6,44,26,.94));color:#fff;text-align:left;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.3,1.1);pointer-events:none}
 .care-note.on{opacity:1;transform:none}
@@ -2221,34 +2238,54 @@ textarea.ms-note{border-color:var(--line)}
 /* ----- Công việc 1%: hiếm nên khác hẳn thẻ thường. Nền mực tối theo cấp, viền ánh vàng, ấn số "12/52" -----
    Tuần: tím. Tháng: xanh đêm + vân sóng. Quý: ngọc lục + vân sóng dày. Năm: cả thẻ là vàng lá (một năm chỉ một lần). */
 :root{--gold:linear-gradient(115deg,#8C6212 0%,#F3D27A 24%,#B98521 46%,#FFEFB8 62%,#A97615 82%,#E9C462 100%)}
-.o4{--i1:#1E1430;--i2:#3A2559;--glow:#B892F0}
-.o3{--i1:#0A1738;--i2:#1B3B80;--glow:#8FB2FF}
-.o2{--i1:#032725;--i2:#0A5E57;--glow:#7FE3D6}
-.o1{--i1:#8A5F0C;--i2:#E3B94F;--glow:#FFF3C4}
+.o4{--i1:#25094F;--i2:#6424B4;--i3:#D9489F;--glow:#C08BFF;--a1:255,140,206;--a2:255,220,138;--a3:134,238,255;--a4:178,146,255}
+.o3{--i1:#081748;--i2:#1A49BE;--i3:#22A7DC;--glow:#86B4FF;--a1:128,206,255;--a2:255,236,170;--a3:140,255,232;--a4:150,160,255}
+.o2{--i1:#022E2B;--i2:#067364;--i3:#38B27C;--glow:#74E8CF;--a1:150,255,196;--a2:255,240,160;--a3:120,232,255;--a4:120,255,220}
+.o1{--i1:#8A5F0C;--i2:#E3B94F;--i3:#FFF0B8;--glow:#FFE08A;--a1:255,255,255;--a2:255,206,120;--a3:255,250,214;--a4:255,186,140}
 .task.one.one.one{position:relative;border:1px solid transparent;color:#F6F2FB;
-  background:linear-gradient(100deg,var(--i1),var(--i2)) padding-box,var(--gold) border-box;box-shadow:0 1px 2px rgba(20,12,40,.25),0 6px 16px color-mix(in srgb,var(--i1) 30%,transparent)}
-.task.one.one.one:hover{border-color:transparent;box-shadow:0 2px 4px rgba(20,12,40,.3),0 12px 28px color-mix(in srgb,var(--i1) 42%,transparent)}
-.task.one.one.one::after,.onec::after,.btn.one-make::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,246,214,.5) 50%,transparent 62%);transform:translateX(-110%)}
-.task.one.one.one:not(.done)::after{animation:oneIdle 9s var(--t0,0s) cubic-bezier(.4,0,.3,1) infinite}
-.task.one.one.one.born::after,.task.one.one.one:hover::after{animation:oneSheen 1.15s cubic-bezier(.3,.1,.3,1)}
-@keyframes oneIdle{0%,80%{transform:translateX(-110%)}94%,100%{transform:translateX(110%)}}
+  isolation:isolate;background:linear-gradient(100deg,var(--i1),var(--i2) 72%,color-mix(in srgb,var(--i3) 70%,var(--i2))) padding-box,var(--gold) border-box;box-shadow:0 1px 2px rgba(20,12,40,.25),0 6px 16px color-mix(in srgb,var(--i2) 30%,transparent)}
+.task.one.one.one:hover{border-color:transparent;box-shadow:0 2px 4px rgba(20,12,40,.3),0 12px 28px color-mix(in srgb,var(--i2) 44%,transparent)}
+/* Ánh xà cừ trôi không nghỉ trong thẻ: một dải nhiều màu chảy ngang, một vệt sáng lướt qua, bụi kim tuyến và vài tia lấp lánh. Nhạt ở phía có chữ, rực dần về phía dấu 1%. */
+.one-live{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.4) 38%,#000 74%,rgba(0,0,0,.42) 90%);mask-image:linear-gradient(90deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.4) 38%,#000 74%,rgba(0,0,0,.42) 90%)}
+.one-live .oa,.one-live .os{position:absolute;top:-10%;bottom:-10%}
+.one-live .oa{left:-20%;width:280%;background:repeating-linear-gradient(90deg,rgba(var(--a1),0) 0,rgba(var(--a1),.52) 7%,rgba(var(--a2),.6) 14%,rgba(var(--a3),.5) 22%,rgba(var(--a4),.46) 30%,rgba(var(--a4),0) 40%,rgba(var(--a1),0) 50%);animation:oneFlow 11s var(--t0,0s) linear infinite}
+.one-live .os{left:0;width:26%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent);animation:oneSweep 4.4s var(--t0,0s) linear infinite}
+@keyframes oneFlow{from{transform:skewX(-20deg) translateX(-50%)}to{transform:skewX(-20deg) translateX(0)}}
+@keyframes oneSweep{from{transform:skewX(-20deg) translateX(-160%)}to{transform:skewX(-20deg) translateX(520%)}}
+.one-live .one-foil{mix-blend-mode:normal;opacity:.4;-webkit-mask-image:none;mask-image:none}
+.one-live .gl{width:13px;height:13px;margin:-6px}
+/* Quầng sáng quanh thẻ thở đều */
+.task.one.one.one::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--glow) 55%,transparent),0 0 20px 2px color-mix(in srgb,var(--glow) 62%,transparent);animation:oneBreath 3.4s var(--t0,0s) ease-in-out infinite alternate}
+@keyframes oneBreath{from{opacity:.25}to{opacity:1}}
+.onec::after,.btn.one-make::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,246,214,.5) 50%,transparent 62%);transform:translateX(-110%)}
+.onec::after{animation:oneIdle 5.2s var(--t0,0s) cubic-bezier(.4,0,.3,1) infinite}
+.task.one.one.one.born{animation:oneBorn 1.6s cubic-bezier(.2,.8,.2,1)}
+@keyframes oneBorn{0%{filter:brightness(2.4) saturate(1.3);transform:scale(.97)}45%{filter:brightness(1.35)}100%{filter:none;transform:none}}
+@keyframes oneIdle{0%,40%{transform:translateX(-110%)}94%,100%{transform:translateX(110%)}}
 @keyframes oneSheen{to{transform:translateX(110%)}}
+.task.one.one.one > :is(.task-check,.task-body,.task-play){position:relative;z-index:1}
 .task.one.one.one .task-title,.task.one.one.one.done .task-title{color:#fff;text-decoration:none}
 .task.one.one.one .task-when,.task.one.one.one.done .task-when b{color:rgba(255,255,255,.76)}
 .task.one.one.one .task-when b{color:#F6DD98}
 .task.one.one.one .task-check{accent-color:#D9A21B}
-.task.one.one.one .task-play{background:rgba(255,255,255,.14);color:#fff;opacity:1}
+.task.one.one.one .task-play{background:rgba(24,8,48,.42);color:#fff;opacity:1}
+.task.one.one.one .task-title{text-shadow:0 1px 2px color-mix(in srgb,var(--i1) 80%,transparent)}
+.task.one.one.one .task-when b{text-shadow:0 1px 2px color-mix(in srgb,var(--i1) 80%,transparent)}
 .task.one.one.one .task-play:hover{background:#F3D27A;color:#2A1B00}
+/* Xong rồi: màu còn nguyên, chỉ lặng lại */
 .task.one.one.one.done{box-shadow:none}
+.task.one.one.one.done::after,.task.one.one.one.done::before{animation:none;opacity:0}
+.task.one.one.one.done .one-live :is(.oa,.os,.gl){animation:none}
+.task.one.one.one.done .one-live .os{display:none}
 /* Dấu 1% đứng trên nút giờ trong cùng một cột hẹp, để tên việc còn đủ chỗ. Số 51/53 nằm trong chú thích và trong form. */
 .task.one.one.one{--tp-w:44px;min-height:54px}
-.one-seal{position:absolute;right:10px;top:5px;width:44px;text-align:center;font-size:19px;line-height:1}
+.one-seal{position:absolute;z-index:1;right:10px;top:5px;width:44px;text-align:center;font-size:19px;line-height:1}
 .task.one.one.one .task-play{align-self:flex-end;height:22px;border-radius:11px;margin-bottom:4px}
 .task.one.one.one .task-play:not(.is-long) .tp-dur{font-size:12px}
-.task.one.one.one.o3,.task.one.one.one.o2{background:repeating-radial-gradient(circle at 100% 130%,rgba(255,255,255,.07) 0 1px,transparent 1px 7px) padding-box,linear-gradient(100deg,var(--i1),var(--i2)) padding-box,var(--gold) border-box}
+.task.one.one.one.o3,.task.one.one.one.o2{background:repeating-radial-gradient(circle at 100% 130%,rgba(255,255,255,.07) 0 1px,transparent 1px 7px) padding-box,linear-gradient(100deg,var(--i1),var(--i2) 72%,color-mix(in srgb,var(--i3) 70%,var(--i2))) padding-box,var(--gold) border-box}
 .task.one.one.one.o1{color:#2A1B00;background:repeating-radial-gradient(circle at 100% 130%,rgba(80,48,0,.13) 0 1px,transparent 1px 6px) padding-box,linear-gradient(105deg,#D9A93A,#FBE6A2 45%,#D6A231) padding-box,var(--gold) border-box}
-.task.one.one.one.o1 .task-title,.task.one.one.one.o1.done .task-title{color:#2A1B00}
-.task.one.one.one.o1 .task-when,.task.one.one.one.o1 .task-when b{color:#4A3204}
+.task.one.one.one.o1 .task-title,.task.one.one.one.o1.done .task-title{color:#2A1B00;text-shadow:none}
+.task.one.one.one.o1 .task-when,.task.one.one.one.o1 .task-when b{color:#4A3204;text-shadow:none}
 .task.one.one.one.o1 .task-play{background:rgba(42,27,0,.16);color:#2A1B00}
 
 /* Dấu “1%” ánh kim: dải vàng có đường chân trời tối như kim loại thật, vệt sáng lướt qua chữ, vài tia lấp lánh lệch nhịp nhau. */
@@ -2262,13 +2299,13 @@ textarea.ms-note{border-color:var(--line)}
 @keyframes oneGleam{0%,64%{background-position:140% 0,0 0}92%,100%{background-position:-40% 0,0 0}}
 .gl{position:absolute;left:var(--x);top:var(--y);width:max(.46em,9px);height:max(.46em,9px);margin:calc(max(.46em,9px)/-2);pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fff 30%,#FFE9A6);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);animation:oneGlint 4.6s calc(var(--t0,0s) - var(--d)) linear infinite}
 @keyframes oneGlint{0%,20%,100%{opacity:0;transform:scale(0) rotate(0)}8%{opacity:1;transform:scale(1) rotate(40deg)}}
-.o1 .g1{filter:drop-shadow(0 1px 0 rgba(255,250,224,.85))}
-.o1 .g1-t{background-image:linear-gradient(105deg,transparent 43%,rgba(255,236,170,.9) 50%,transparent 57%),linear-gradient(174deg,#6B4607 14%,#3A2400 46%,#1F1300 53%,#5A3A05 86%)}
+:is(.task.one,.onec,.onec-back).o1 .g1{filter:drop-shadow(0 1px 0 rgba(255,250,224,.85))}
+:is(.task.one,.onec,.onec-back).o1 .g1-t{background-image:linear-gradient(105deg,transparent 43%,rgba(255,236,170,.9) 50%,transparent 57%),linear-gradient(174deg,#6B4607 14%,#3A2400 46%,#1F1300 53%,#5A3A05 86%)}
 .done .g1-t,.done .gl{animation:none}
 
 /* Vì sao có việc này: việc chưa tốt → lý do → việc 1%. Đường nối đi từ đỏ sang vàng. */
 .oc{list-style:none;position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;--ci:#fff;--cd:rgba(255,255,255,.74);--bad:#FF9C86;--end:#FFD766}
-.o1 .oc,.o1.one-why .oc{--ci:#2A1B00;--cd:#4A3204;--bad:#A92D14;--end:#2A1B00}
+.onec.o1 .oc{--ci:#2A1B00;--cd:#4A3204;--bad:#A92D14;--end:#2A1B00}
 .oc li{position:relative;padding-left:23px}
 .oc li::before{content:'';position:absolute;left:2px;top:4px;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--bad)}
 .oc .oc-why::before{left:4px;top:6px;width:6px;height:6px;border:0;background:color-mix(in srgb,var(--bad) 50%,var(--end))}
@@ -2285,20 +2322,21 @@ textarea.ms-note{border-color:var(--line)}
 .one-foil,.one-holo{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
 .one-foil{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .6 13 0 0 0 -8.1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23n%29'/%3E%3C/svg%3E") 0 0/220px;mix-blend-mode:color-dodge;-webkit-mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.34) 34%,rgba(0,0,0,.1) 62%);mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.34) 34%,rgba(0,0,0,.1) 62%)}
 .one-holo{opacity:.5;mix-blend-mode:screen;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,236,178,.4),transparent 40%),linear-gradient(115deg,transparent 22%,rgba(255,92,170,.5) 36%,rgba(255,206,92,.5) 45%,rgba(92,236,222,.42) 54%,rgba(140,110,255,.5) 63%,transparent 78%) var(--mx) var(--my)/280% 280%}
-.o1 .one-foil,.o1.one-why .one-foil{opacity:.5;mix-blend-mode:soft-light}
-.o1 .one-holo,.o1.one-why .one-holo{opacity:.4;mix-blend-mode:soft-light}
-.onec,.one-why{animation:oneDrift 13s var(--t0,0s) ease-in-out infinite alternate}
-.onec3.live .onec,.one-why.live{animation:none}
+.onec.o1 .one-foil{opacity:.5;mix-blend-mode:soft-light}
+.onec.o1 .one-holo{opacity:.4;mix-blend-mode:soft-light}
+.onec{animation:oneDrift 13s var(--t0,0s) ease-in-out infinite alternate}
+.onec3.live .onec{animation:none}
 @keyframes oneDrift{0%{--mx:12%;--my:6%}38%{--mx:88%;--my:30%}70%{--mx:30%;--my:92%}100%{--mx:94%;--my:78%}}
 /* Vệt sáng chạy dọc mép trong của thẻ */
-.onec::before,.one-why::before{content:'';position:absolute;inset:0;z-index:1;padding:1.5px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--ra),transparent 0 70%,rgba(255,221,130,.55) 82%,#fff 88%,rgba(255,221,130,.5) 91%,transparent 96%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:oneRing 7s var(--t0,0s) linear infinite}
+.onec::before,.task.one.one.one::before,.task-sheet.is-1pct::before,.plot-pop.is-one .plot-t::before{content:'';position:absolute;inset:0;z-index:3;padding:1.5px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--ra),transparent 0 70%,rgba(255,221,130,.55) 82%,#fff 88%,rgba(255,221,130,.5) 91%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:oneRing 5s var(--t0,0s) linear infinite}
+.task.one.one.one::before,.task-sheet.is-1pct::before{inset:-1px;background:conic-gradient(from var(--ra),transparent 0 26%,rgba(var(--a3),.9) 34%,#fff 38%,transparent 46%,transparent 74%,rgba(var(--a1),.9) 83%,#fff 88%,rgba(var(--a2),.9) 91%,transparent 97%)}
 @keyframes oneRing{to{--ra:360deg}}
 
 .onec3{position:relative;isolation:isolate;width:min(330px,calc(100vw - 56px))}
 .onec-in{height:100%;transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .28s ease-out}
 .onec{position:relative;isolation:isolate;overflow:hidden;height:100%;min-height:196px;display:flex;flex-direction:column;gap:13px;padding:17px 19px 16px;border:1.5px solid transparent;border-radius:20px;color:#fff;-webkit-backface-visibility:hidden;backface-visibility:hidden;
-  background:linear-gradient(135deg,var(--i1),var(--i2)) padding-box,var(--gold) border-box;box-shadow:0 18px 44px color-mix(in srgb,var(--i1) 46%,transparent)}
+  background:linear-gradient(135deg,var(--i1),var(--i2) 74%,color-mix(in srgb,var(--i3) 80%,var(--i2))) padding-box,var(--gold) border-box;box-shadow:0 18px 44px color-mix(in srgb,var(--i2) 46%,transparent)}
 .onec-fx{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 88% 6%,color-mix(in srgb,var(--glow) 40%,transparent),transparent 46%)}
 .onec.o3 .onec-fx,.onec.o2 .onec-fx,.onec.o1 .onec-fx{background:repeating-radial-gradient(circle at 100% 120%,rgba(255,255,255,.09) 0 1px,transparent 1px 9px),radial-gradient(circle at 88% 6%,color-mix(in srgb,var(--glow) 44%,transparent),transparent 50%)}
 .onec-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}
@@ -2308,7 +2346,6 @@ textarea.ms-note{border-color:var(--line)}
 .onec-when{position:relative;z-index:1;margin-top:auto;padding-left:23px;font-size:12.5px;font-weight:700;color:#F6DD98;font-variant-numeric:tabular-nums}
 .onec.o1{color:#2A1B00;background:linear-gradient(120deg,#C9962A,#FCE9AC 48%,#CF9A29) padding-box,var(--gold) border-box}
 .onec.o1 .onec-no,.onec.o1 .onec-no b,.onec.o1 .onec-when{color:#4A3204}
-.onec:hover::after{animation:oneSheen 1.15s cubic-bezier(.3,.1,.3,1)}
 
 /* Lộ diện (khi vừa tạo và khi chốt buổi review): lưng thẻ nạp sáng → lấy đà → lật → nổ sáng. Mỗi thẻ chỉ có một lần nên được phép rực. */
 .onec-back{position:absolute;inset:0;display:grid;place-items:center;border:1.5px solid transparent;border-radius:20px;font-size:74px;transform:rotateY(180deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;
@@ -2338,9 +2375,9 @@ textarea.ms-note{border-color:var(--line)}
 @keyframes oneRays{0%{opacity:0;transform:scale(.35) rotate(0)}28%{opacity:1;transform:scale(1) rotate(16deg)}100%{opacity:0;transform:scale(1.12) rotate(46deg)}}
 @keyframes oneWave{0%{opacity:0;transform:scale(.4)}10%{opacity:.9}100%{opacity:0;transform:scale(4.2)}}
 @keyframes oneBit{0%{opacity:0;transform:rotate(var(--a)) translateX(30px) scale(0)}18%{opacity:1;transform:rotate(var(--a)) translateX(calc(var(--r)*.55)) scale(var(--s))}100%{opacity:0;transform:rotate(calc(var(--a) + 14deg)) translateX(calc(var(--r)*1.35)) scale(.1)}}
-.btn.one-make{border:1px solid transparent;color:#fff;background:linear-gradient(100deg,#1E1430,#3A2559) padding-box,var(--gold) border-box}
-.rv-sheet.l3 .one-make{background:linear-gradient(100deg,#0A1738,#1B3B80) padding-box,var(--gold) border-box}
-.rv-sheet.l2 .one-make{background:linear-gradient(100deg,#032725,#0A5E57) padding-box,var(--gold) border-box}
+.btn.one-make{border:1px solid transparent;color:#fff;background:linear-gradient(100deg,#25094F,#6424B4) padding-box,var(--gold) border-box}
+.rv-sheet.l3 .one-make{background:linear-gradient(100deg,#081748,#1A49BE) padding-box,var(--gold) border-box}
+.rv-sheet.l2 .one-make{background:linear-gradient(100deg,#022E2B,#067364) padding-box,var(--gold) border-box}
 .rv-sheet.l1 .one-make{color:#2A1B00;background:linear-gradient(105deg,#D9A93A,#FBE6A2 45%,#D6A231) padding-box,var(--gold) border-box}
 .btn.one-make{position:relative;overflow:hidden}
 .btn.one-make:not(.wait){box-shadow:0 0 0 3px rgba(226,170,60,.2),0 6px 20px rgba(214,154,38,.36)}
@@ -2350,18 +2387,52 @@ textarea.ms-note{border-color:var(--line)}
 .rv-q.miss textarea,.rv-q.miss.rv-box{border-color:var(--danger,#B3402E)}
 @media (prefers-reduced-motion:no-preference){.rv-q.miss{animation:rvMiss .32s ease}}
 @keyframes rvMiss{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.one-why{position:relative;isolation:isolate;overflow:hidden;padding:14px 16px 15px;border:1px solid transparent;border-radius:14px;color:#fff;background:linear-gradient(100deg,var(--i1),var(--i2)) padding-box,var(--gold) border-box}
-/* Trong form có nhiều chữ nhỏ: kim tuyến lùi về mép phải, chữ nằm trên nền phẳng */
-.one-why :is(.one-foil,.one-holo){-webkit-mask-image:linear-gradient(100deg,transparent 34%,#000 92%);mask-image:linear-gradient(100deg,transparent 34%,#000 92%)}
-.one-why .one-foil{opacity:.55}
-.one-why-h{position:relative;z-index:1;display:flex;align-items:center;gap:11px;margin-bottom:12px;font-size:32px}
-.one-why-h small{font:700 12.5px var(--font-body);color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}
-.one-why.o1,.one-why.o1 small{color:#2A1B00}
-.one-why.o1{background:linear-gradient(105deg,#D9A93A,#FBE6A2 45%,#D6A231) padding-box,var(--gold) border-box}
+/* ----- Hộp công việc 1%: cả hộp là một tấm thẻ quý. Chỉ có vì sao, việc sẽ làm, ngày giờ. ----- */
+.task-sheet > .one-live{display:none}
+.task-sheet.is-1pct{--surface:transparent;--surface-2:rgba(255,255,255,.1);--ink:#fff;--muted:rgba(255,255,255,.74);--line:rgba(255,255,255,.17);--blue:#FFE08A;--blue-soft:rgba(255,255,255,.16);--cyan:#FFE08A;--danger:#FFC2B6;--warn:#FFE08A;color-scheme:dark;
+  position:relative;isolation:isolate;max-width:500px;border:1.5px solid transparent;color:#fff;
+  background:radial-gradient(110% 62% at 88% 0,color-mix(in srgb,var(--i3) 74%,transparent),transparent 66%) padding-box,linear-gradient(168deg,var(--i2),var(--i1) 60%) padding-box,var(--gold) border-box;
+  box-shadow:0 0 80px color-mix(in srgb,var(--glow) 46%,transparent),0 30px 80px rgba(10,4,30,.5);animation:oneOpen .7s cubic-bezier(.16,1,.3,1)}
+@keyframes oneOpen{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.task-sheet.is-1pct.shake{animation:shake .3s ease}
+.task-sheet.is-1pct.o1{--i1:#2B1703;--i2:#8A5A12;--i3:#FFD46B}
+.task-sheet.is-1pct > .one-live{display:block;z-index:0;-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.5) 16%,rgba(0,0,0,.12) 40%,rgba(0,0,0,.05));mask-image:linear-gradient(#000,rgba(0,0,0,.5) 16%,rgba(0,0,0,.12) 40%,rgba(0,0,0,.05))}
+.task-sheet.is-1pct > .one-live .oa{animation-duration:19s}
+.task-sheet.is-1pct > .one-live .os{animation-duration:9s}
+.task-sheet.is-1pct > :not(.one-live){position:relative;z-index:1}
+.is-1pct .sheet-head{align-items:center;padding:22px 24px 14px}
+.is-1pct .sheet-head h2{display:flex;align-items:center;gap:14px;font-size:20px}
+.is-1pct .sheet-head h2 .g1{font-size:52px}
+.is-1pct .sheet-head h2 small{font:700 14px var(--font-body);color:rgba(255,255,255,.86);font-variant-numeric:tabular-nums}
+.is-1pct .sheet-head .icon-btn{border-color:transparent;background:rgba(255,255,255,.14);color:#fff}
+.is-1pct .sheet-head .icon-btn:hover{background:rgba(255,255,255,.26)}
+.is-1pct .sheet-body{gap:0;padding:4px 24px 22px}
+.is-1pct #fOne{order:1}.is-1pct #fTitle{order:2}.is-1pct #fDesc{order:3}.is-1pct .tf-meta{order:4}.is-1pct #fNote{order:5}.is-1pct #fSubs{order:6}
+.is-1pct .oc{gap:14px;--ci:#fff;--cd:rgba(255,255,255,.74);--bad:#FFA08A;--end:#FFE08A}
+.is-1pct .oc span{font-size:12.5px}.is-1pct .oc p{font-size:15px}
+.task-sheet.is-1pct .f-title{margin:5px 0 0 23px;width:auto;padding:12px 15px;border:1px solid rgba(255,255,255,.24);border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font:800 20px/1.36 var(--font-display)}
+.task-sheet.is-1pct .f-title:focus{border-color:#FFE08A;box-shadow:0 0 0 3px rgba(255,224,138,.26)}
+.task-sheet.is-1pct .f-desc{margin:10px 0 0 23px;width:auto;border-color:var(--line);background:rgba(255,255,255,.07);color:#fff}
+.is-1pct .tf-meta{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr) minmax(0,1fr);margin-top:20px;border-color:var(--line);border-radius:14px}
+.is-1pct .tf-row{flex-direction:column;align-items:stretch;justify-content:center;min-height:66px;padding:9px 0 8px}
+.is-1pct .tf-meta .tf-row,.is-1pct .tf-meta .tf-row + .tf-row{box-shadow:none}
+.is-1pct .tf-meta .tf-row + .tf-row{border-left:1px solid var(--line)}
+.is-1pct .tf-label{padding:0 14px;font-size:12.5px;color:var(--muted)}
+.is-1pct .tf-row .tf-value{position:static;flex:0 0 auto;width:100%;min-height:0;height:26px;padding:0 14px;text-align:left;font-size:15.5px;font-weight:700;color:#fff}
+.is-1pct .tf-row .tf-value::-webkit-date-and-time-value{text-align:left}
+.is-1pct .tf-row.is-none .tf-none{inset:auto auto 11px 14px;transform:none;font-size:15px}
+.is-1pct #fNote{margin-top:12px;color:#FFE08A}
+.is-1pct #fSubs{margin-top:14px;border-color:var(--line)}
+.is-1pct .sheet-foot{padding:14px 24px calc(18px + env(safe-area-inset-bottom));border-top-color:var(--line)}
+.is-1pct .btn-ghost{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff}
+.is-1pct .btn-ghost:hover{background:rgba(255,255,255,.18)}
+.is-1pct .btn-primary{color:#2A1B00;background:linear-gradient(174deg,#FFF3C2,#F3CB62 52%,#E3AC36);box-shadow:0 6px 20px rgba(255,206,96,.34)}
+.is-1pct .btn-primary:hover{background:linear-gradient(174deg,#FFF8DA,#F8D878 52%,#EAB848)}
+@media (max-width:760px){.is-1pct .tf-label,.is-1pct .tf-row .tf-value{padding-inline:11px}.is-1pct .tf-row .tf-value{font-size:14.5px}.task-sheet.is-1pct{max-width:none;border-width:0}.task-sheet.is-1pct::before{display:none}.is-1pct .sheet-head{padding-top:18px}.is-1pct .sheet-foot .btn{flex:1}.is-1pct .sheet-foot .spacer{display:none}}
 /* Giảm chuyển động: giữ chất vàng và vài tia đứng yên, bỏ mọi thứ tự chạy */
 @media (prefers-reduced-motion:reduce){
-  .task.one.one.one::after,.onec::after,.onec::before,.one-why::before,.btn.one-make::after,.ob-ray::before{animation:none!important}
-  .onec::before,.one-why::before,.ob,.ob-ray{display:none}
+  .task.one.one.one::after,.task.one.one.one.born,.one-live .oa,.onec::after,.btn.one-make::after,.ob-ray::before,.task-sheet.is-1pct,.plot-pop.is-one .care-note > *{animation:none!important}
+  .onec::before,.task.one.one.one::before,.task-sheet.is-1pct::before,.plot-pop.is-one .plot-t::before,.one-live .os,.ob,.ob-ray{display:none}
   .gl:nth-of-type(-n+2){opacity:.9;transform:scale(.8)}
 }
 </style>
@@ -2581,6 +2652,7 @@ textarea.ms-note{border-color:var(--line)}
 <!-- ============ FORM CÔNG VIỆC (tạo + sửa dùng chung) ============ -->
 <div class="modal-back" id="taskModal">
   <div class="sheet task-sheet" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <span class="one-live" id="fLive" aria-hidden="true"></span>
     <div class="sheet-head">
       <div class="sheet-titles"><nav class="t-crumb" id="taskCrumb" aria-label="Công việc cha" hidden></nav><h2 id="taskModalTitle">Công việc mới</h2></div>
       <button type="button" class="icon-btn" data-task-cancel aria-label="Đóng">✕</button>
@@ -2588,7 +2660,7 @@ textarea.ms-note{border-color:var(--line)}
     <form class="sheet-body" id="taskForm" autocomplete="off" novalidate>
       <textarea id="fTitle" class="f-title" rows="1" maxlength="400" placeholder="Tên công việc" aria-label="Tên công việc" enterkeyhint="done"></textarea>
       <textarea id="fDesc" class="f-desc" rows="2" placeholder="Mô tả" aria-label="Mô tả"></textarea>
-      <div class="one-why" id="fOne" hidden></div>
+      <div id="fOne" hidden></div>
       <div class="tf-meta">
         <div class="tf-row" id="fKindRow"><span class="tf-label">Loại việc</span><div class="st-seg tf-seg" id="fKind" role="group" aria-label="Loại việc"><button type="button" data-kind="plan">Kế hoạch</button><button type="button" data-kind="rep">Lặp lại</button></div></div>
         <div class="tf-row" id="fRepRow" hidden><span class="tf-label">Lặp lại</span><button type="button" class="tf-value tf-rep" id="fRepBtn" aria-label="Chọn cách lặp lại"></button></div>
@@ -6640,6 +6712,30 @@ function shade(g, st, { A, sun, gloom }) {
   const gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.12); gr.addColorStop(0, `rgba(${A.sh},${sa})`); gr.addColorStop(.55, `rgba(${A.sh},${sa * .9})`); gr.addColorStop(1, `rgba(${A.sh},0)`); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r * 1.12, 0, TAU); g.fill(); g.restore();
 }
 /* Một cây cùng mọi thứ quanh gốc nó. side: đang vẽ ra giấy riêng, bóng và khoảng sáng đã có ở ngoài. */
+/* Hào quang của việc 1%, vẽ sau tán: trời dịu xuống, quầng sáng nở ra, hai lớp nắng xoay ngược nhau rất chậm, ba vòng ngũ sắc lan dần. v: 0 → 1 là cả lượt, o: cấp của việc 1%. */
+const HAO = { 4: ['#FFF0C4', '#FF9FD6', '#B78CFF', '#8FEBFF'], 3: ['#FFF3CC', '#8ED2FF', '#7F95FF', '#96F7E8'], 2: ['#FFF6C6', '#A6F7BE', '#5FE6CF', '#A4DDFF'], 1: ['#FFFBE6', '#FFDB78', '#FFB25C', '#FFC9DD'] }, haoDots = {};
+function haoDot(o, c) {                                     // một đốm phấn sáng, vẽ sẵn
+  const id = `${o}${c}`; if (haoDots[id]) return haoDots[id]; const cv = canvas(48, 48), q = cv.getContext('2d'), k = hex(HAO[o][c]), h = q.createRadialGradient(24, 24, 0, 24, 24, 24);
+  h.addColorStop(0, 'rgba(255,255,255,1)'); h.addColorStop(.14, rgb(mixc(k, [255, 255, 255], .55), .95)); h.addColorStop(.36, rgb(k, .42)); h.addColorStop(1, rgb(k, 0)); q.fillStyle = h; q.fillRect(0, 0, 48, 48); return haoDots[id] = cv;
+}
+function haoQuang(g, st, x, y, r, { v, o }) {
+  const { W, H } = st, a = smooth(0, .15, v) * (1 - smooth(.84, 1, v)), mo = 1 - Math.pow(1 - smooth(.04, .5, v), 2), tho = 1 + .03 * Math.sin(v * 24), C = HAO[o].map(hex), big = Math.hypot(W, H); if (a <= .002) return;
+  g.save();
+  let q = g.createRadialGradient(x, y, r * .8, x, y, big * .8); { const N = { 4: ['74,28,132', '26,8,62'], 3: ['24,58,150', '6,16,58'], 2: ['6,98,92', '2,34,40'], 1: ['140,78,22', '48,22,10'] }[o]; q.addColorStop(0, `rgba(${N[0]},${.9 * a})`); q.addColorStop(1, `rgba(${N[1]},${.96 * a})`); } g.fillStyle = q; g.fillRect(0, 0, W, H);      // trời dịu xuống để ánh sáng nổi lên
+  g.globalCompositeOperation = 'screen';
+  const R = r * mix(1.5, 3.5, mo) * tho; q = g.createRadialGradient(x, y, 0, x, y, R); [[0, C[0], .9], [.24, C[0], .78], [.4, C[1], .56], [.6, C[2], .42], [.8, C[3], .16], [1, C[3], 0]].forEach(([p, c, w]) => q.addColorStop(p, rgb(c, w * a))); g.fillStyle = q; g.fillRect(x - R, y - R, R * 2, R * 2);
+  g.translate(x, y);
+  for (const [n, way, len, wide, w] of [[14, 1, 5.2, .1, .13], [9, -1, 4.2, .15, .1]]) for (let i = 0; i < n; i++) {
+    const l = r * len * mix(.55, 1, mo) * (i % 2 ? 1 : .8), c = C[i % 3 ? 0 : 1 + (i / 3 | 0) % 3], h = g.createLinearGradient(r * .6, 0, l, 0); h.addColorStop(0, rgb(c, w * a)); h.addColorStop(.5, rgb(c, w * .55 * a)); h.addColorStop(1, rgb(c, 0)); g.fillStyle = h;
+    g.save(); g.rotate(i / n * TAU + way * v * .62 + (way < 0 ? .3 : 0)); for (const u of [1, .66, .36, .14]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(l, -l * wide * u); g.lineTo(l, l * wide * u); g.closePath(); g.fill(); } g.restore();
+  }
+  for (let j = 0; j < 3; j++) {                             // vòng ngũ sắc: mở ra lần lượt, vòng ngoài mảnh và nhạt hơn
+    const p = smooth(.08 + j * .09, .52 + j * .13, v), rad = r * mix(.8, 1.24 + j * .27, 1 - Math.pow(1 - p, 2)) * tho, w = a * p * [1, .8, .55][j]; if (p <= 0) continue;
+    if (g.createConicGradient) { q = g.createConicGradient(v * 2.2 * (j % 2 ? -1 : 1) + j, 0, 0); [...C, C[0]].forEach((c, i) => q.addColorStop(i / 4, rgb(c, w))); } else q = rgb(C[j], w);
+    g.strokeStyle = q; for (const [b, f] of [[9 - j * 2, .16], [4.2 - j, .34], [1.7 - j * .3, 1]]) { g.globalAlpha = f; g.lineWidth = Math.max(.8, b * Math.max(st.k * 1.5, .7)); g.beginPath(); g.arc(0, 0, rad, 0, TAU); g.stroke(); } g.globalAlpha = 1;
+  }
+  g.restore();
+}
 function stand(g, st, { A, sun, gloom, dust }, side) {
   const name = A.name, S = A.S, { W, H, dpr, gy, ox, k, s, L, t } = st;
   const seedU = st.seed ? -1 : Math.sqrt(Math.max(0, L) / SPROUT);      // căn bậc hai: mấy việc đầu tiên cũng thấy vỏ nứt thêm
@@ -6648,6 +6744,7 @@ function stand(g, st, { A, sun, gloom, dust }, side) {
   ring(true);
   if (seedU < 1) { seedling(g, ox, gy + 4 * s, s * 1.25, .9, A, seedU, st.sow, st.tree?.kind); ring(false); return rest(); }
   if (seedU < 4.5) seedling(g, ox, gy + 4 * s, s * 1.25, .9, A, seedU, 0, st.tree.kind);
+  if (!side && st.hao) haoQuang(g, st, ox, gy - (at(DIM.H, L) + at(DIM.P, L) * .6) * s, Math.max(at(DIM.P, L) * 1.12 * s, 40 * k), st.hao);
   if (!side) { // khoảng sáng sau lưng tán: cây luôn tách khỏi nền, kể cả ban đêm và khi mưa
     const K = s * at(DIM.P, L), y = gy - (at(DIM.H, L) + at(DIM.P, L) * .6) * s, r = Math.max(K * 1.42, 46 * s), h = g.createRadialGradient(ox, y, r * .25, ox, y, r), c = S.dark ? '150,186,240' : dust > .5 ? '255,240,206' : sun.low > .7 ? S.glow : '255,255,248', a = (S.dark ? .34 : mix(.62, .5, gloom) * mix(1, .7, smooth(.6, 1, sun.low))) * mix(.12, 1, smooth(.08, .55, L));
     for (const [q, v] of [[0, 1], [.35, .8], [.55, .5], [.75, .2], [.9, .05], [1, 0]]) h.addColorStop(q, `rgba(${c},${a * v})`); g.fillStyle = h; g.fillRect(ox - r, y - r, r * 2, r * 2);
@@ -6910,7 +7007,7 @@ function rain(g, st, T, area) {
   if (n > .25) { const q = g.createLinearGradient(0, gy - 26 * k, 0, gy + 30 * k); q.addColorStop(0, 'rgba(230,240,248,0)'); q.addColorStop(.6, ink(.2 * n)); q.addColorStop(1, 'rgba(230,240,248,0)'); g.fillStyle = q; g.fillRect(0, gy - 26 * k, W, 56 * k); }      // hơi nước bốc lên từ mặt đất
   g.restore();
 }
-return {DAU, clamp, mix, smooth, at, rng, canvas, DIM, THEMES, KINDS, themeOf, SPOTS, openest, BED, SOIL, clock, air, mood, breeze, weather, restless, bee, lens, growTree, seat, plant, drawTree, blossom, orange, zoomAt, aim, scene, frame, leafSprites, lac, drum(g, size){ g.save(); g.translate(size / 2, size / 2); const k = size / 720; g.scale(k, k); for (const i of [0, 1, 2, 3]) g.drawImage(drumArt(i, true), -360, -360); g.restore(); }};
+return {DAU, clamp, mix, smooth, at, rng, canvas, DIM, THEMES, KINDS, themeOf, SPOTS, openest, BED, SOIL, clock, air, mood, breeze, weather, restless, bee, haoDot, lens, growTree, seat, plant, drawTree, blossom, orange, zoomAt, aim, scene, frame, leafSprites, lac, drum(g, size){ g.save(); g.translate(size / 2, size / 2); const k = size / 720; g.scale(k, k); for (const i of [0, 1, 2, 3]) g.drawImage(drumArt(i, true), -360, -360); g.restore(); }};
 })();
 
 // =====================================================
@@ -8137,8 +8234,10 @@ const CARE = [
 const SOWING = {name:'Gieo hạt', go:2100, glow:1700, stay:2100, pow:.8, leaf:0, petal:0};          // mục tiêu đầu tiên của một cây
 // Xong một việc: động tác theo thứ vườn đang cần và theo tuổi cây, mỗi động tác dài ngắn khác nhau. bug = bắt sâu (cây non) hoặc tỉa cành khô (cây lớn) · bee = ong thụ phấn · pick = hái một quả cam
 const TENDING = Object.fromEntries([['bug', 1150], ['bee', 2000], ['pick', 1500]].map(([k, go]) => [k, {...CARE[0], go}]));
-const careOfCheer = cheer => cheer?.sow ? SOWING : !cheer?.lvl && TENDING[cheer?.tool] || CARE[cheer?.lvl || 0];
-const glowMs = cheer => Math.max(cheer?.gold ? 2900 : cheer?.ring ? 5200 : 0, careOfCheer(cheer).glow);
+// Việc 1% diễn chậm hẳn lại để kịp ngắm: trời dịu xuống, hào quang mở ra sau tán, phấn sáng bay lên rồi mới tan.
+const SLOW = CARE.map(c => ({...c, go:Math.round(c.go * 1.45), glow:Math.max(9200, c.glow * 2), stay:Math.max(2400, c.stay)}));
+const careOfCheer = cheer => cheer?.gold ? SLOW[cheer.lvl || 0] : cheer?.sow ? SOWING : !cheer?.lvl && TENDING[cheer?.tool] || CARE[cheer?.lvl || 0];
+const glowMs = cheer => Math.max(cheer?.ring ? 5200 : 0, careOfCheer(cheer).glow);
 // Khép một động tác: cỏ vừa nhổ và sâu vừa bắt thì mất hẳn, không mọc lại.
 // Chạm xuống đất: vài hạt đất tơi lên rồi rơi lại.
 function dig(bits, st, x, y){
@@ -8346,17 +8445,17 @@ function drawSap(g, st, L, u, gold=false){              // nhựa sáng chạy t
 function careBurst(bits, st, area, cheer){
   const {mix} = GARDEN, c = careOfCheer(cheer);
   if(st.L > .03){ burstBits(bits, st, area.x, area.y, c.leaf, 'leaf'); if(st.L >= .36) burstBits(bits, st, area.x, area.y, c.petal, 'petal'); }
-  const n = cheer?.gold ? cheer.n : cheer?.lvl === 4 ? 26 : 0;
+  const n = cheer?.gold ? cheer.n : cheer?.lvl === 4 ? 26 : 0, late = cheer?.gold ? 5.2 : .7;      // việc 1%: tia sáng nở rải rác suốt lúc hào quang mở
   for(let i = 0; i < n; i++){
     const a = Math.random() * 6.283, r = Math.max(area.r, 60 * st.s) * mix(.35, 1.25, Math.random()), v = mix(10, 60, Math.random()) * st.s;
-    bits.push({kind:'star', x:area.x + Math.cos(a) * r, y:area.y + Math.sin(a) * r * .9, vx:Math.cos(a) * v, vy:Math.sin(a) * v, a:Math.random() * 6.283, life:-Math.random() * .7, max:mix(1.5, 2.9, Math.random()), s:mix(.4, 1.15, Math.random() ** 1.6)});
+    bits.push({kind:'star', x:area.x + Math.cos(a) * r, y:area.y + Math.sin(a) * r * .9, vx:Math.cos(a) * v, vy:Math.sin(a) * v, a:Math.random() * 6.283, life:-Math.random() * late, max:mix(1.5, 2.9, Math.random()), s:mix(.4, 1.15, Math.random() ** 1.6)});
   }
 }
 // Vẽ phần chăm cây của một khung hình. o = {care, sip, bloom: mốc bắt đầu từng đoạn, 0 hoặc -1 là không có}
 function careFrame(g, st, area, now, dt, o, cheer, bits){
-  const lvl = cheer?.lvl || 0;
+  const lvl = cheer?.lvl || 0; st.hao = null;
   if(o.care >= 0) careGesture(g, st, area, Math.min(1, (now - o.care) / careOfCheer(cheer).go), cheer, bits, dt);
-  const q = o.sip ? (now - o.sip) / 1000 : -1; if(q >= 0 && q < 1.5 && st.L > .008) drawSap(g, st, st.L, q / (lvl ? 1.3 : .9), cheer?.gold);
+  const q = o.sip ? (now - o.sip) / 1000 : -1, sap = cheer?.gold ? 2.6 : lvl ? 1.3 : .9; if(q >= 0 && q < sap * 1.2 && st.L > .008) drawSap(g, st, st.L, q / sap, cheer?.gold);
   if(!o.bloom) return;
   const v = Math.min(1, (now - o.bloom) / glowMs(cheer)), {smooth} = GARDEN;
   if(lvl === 1) drawRoots(g, st, 1, 1 - smooth(.35, .8, v));
@@ -8364,7 +8463,7 @@ function careFrame(g, st, area, now, dt, o, cheer, bits){
   if(lvl >= 3) drawBlooms(g, st, area, .62 + v * 1.4, lvl === 3 ? 30 : 22, 1 - smooth(.72, 1, v));
   if(lvl >= 2) drawShine(g, area, st, v, cheer.ids);
   if(cheer?.ring) drawRing(g, st, area, v, cheer.ring);
-  drawCare(g, st, area, v, cheer?.gold, careOfCheer(cheer).pow);
+  if(cheer?.gold){ st.hao = {v, o:cheer.one || 4}; drawHao(g, st, area, v, cheer.one || 4); } else drawCare(g, st, area, v, false, careOfCheer(cheer).pow);
 }
 // Vòng gỗ của năm: mỗi nấc là một kỳ. Vòng hiện trên đất quanh gốc, dựng lên ôm lấy tán cho thấy đủ số nấc, ánh sáng chạy qua các kỳ đã review tới nấc vừa xong,
 // nấc đó bật sáng, rồi vòng hạ xuống và vân gỗ chảy vào gốc: những gì vừa nhìn lại đã thành thân cây.
@@ -8389,6 +8488,21 @@ function drawRing(g, st, area, u, ring){
     const t = -1.571 + (no - .5) * step, X = x + Math.cos(t) * R, Y = y + Math.sin(t) * R * k, r = R * mix(.62, .3, smooth(.59, .72, u)) * pop, h = g.createRadialGradient(X, Y, 0, X, Y, r);
     h.addColorStop(0, `rgba(255,252,232,${.98 * a})`); h.addColorStop(.22, `rgba(255,224,136,${.7 * a})`); h.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = h; g.fillRect(X - r, Y - r, r * 2, r * 2);
   }
+}
+// Phần hào quang phía trước cây: nắng ấm dâng từ gốc lên ngọn, phấn sáng nhiều màu bay lên chậm rãi. Phần sau tán là haoQuang trong GARDEN.
+function drawHao(g, st, area, v, o){
+  const {smooth, mix, rng, haoDot} = GARDEN, a = smooth(0, .14, v) * (1 - smooth(.8, 1, v)); if(a <= 0) return;
+  const r = Math.max(area.r, mix(32, 70, smooth(0, .1, st.L)) * st.s), up = smooth(0, .4, v), x = area.x, y = mix(st.gy, area.y, up), R = rng(83), W = st.W;
+  g.save(); g.globalCompositeOperation = 'soft-light';
+  const h = g.createRadialGradient(x, y, 0, x, y, r * 1.5), w = a * (.86 + .14 * Math.sin(v * 26)); h.addColorStop(0, `rgba(255,214,120,${w})`); h.addColorStop(.55, `rgba(255,196,110,${.6 * w})`); h.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = h; g.fillRect(x - r * 1.5, y - r * 1.5, r * 3, r * 3);
+  g.restore(); g.save(); g.globalCompositeOperation = 'lighter';
+  const foot = st.gy + 26 * st.s, rise = Math.max(r * 3.1, foot * .9), n = Math.round(mix(34, 64, smooth(300, 700, W)));
+  for(let i = 0; i < n; i++){
+    const p0 = R(), q = R(), sp = mix(.75, 1.5, R()), s = mix(.35, 1.25, Math.pow(R(), 2)), c = i % 4, p = v * sp + p0 - .28; if(p <= 0) continue;
+    const u = p % 1, fade = Math.sin(Math.min(1, u) * Math.PI), X = x + (q - .5) * Math.max(r * 3.4, W * .8) * mix(.5, 1, u) + Math.sin(u * 7 + i) * 13 * s, Y = foot - u * rise, d = (11 + 6 * Math.sin(v * 60 + i * 2.1)) * s;
+    g.globalAlpha = a * fade * mix(.55, 1, R()); g.drawImage(haoDot(o, c), X - d, Y - d, d * 2, d * 2);
+  }
+  g.restore();
 }
 function drawCare(g, st, area, u, gold, pow=1){           // cây bừng lên: tia nắng, vòng sáng, nắng ấm phủ lên lá. u: 0 → 1
   const {smooth, mix} = GARDEN, P = gold ? Math.max(1, pow) : pow, a = Math.min(1, smooth(0, .1, u) * (1 - smooth(.5, 1, u)) * P), r = Math.max(area.r, mix(32, 70, smooth(0, .1, st.L)) * st.s), x = area.x, y = area.y, c = gold ? '255,205,84' : '255,240,176';
@@ -8835,7 +8949,7 @@ const PLOT = (() => {
       const W = el.clientWidth, H = el.clientHeight, D = Math.min(3, window.devicePixelRatio || 1), night = skin();
       if(!W || !H) return false;
       if(st.back && st.W === W && st.H === H && st.dpr === D && st.name === night && st.named === !name.hidden) return true;
-      const wide = W > H * 1.7, cta = el.classList.contains('is-seed'), foot = mini ? 1 : kind ? (cta ? 92 : 34) : cheer ? 108 : cta && !wide ? 62 : name.hidden ? 5 : 24, sky = mini ? 2 : wide ? 6 : 12;
+      const wide = W > H * 1.7, cta = el.classList.contains('is-seed'), foot = mini ? 1 : kind ? (cta ? 92 : 34) : cheer?.gold ? 176 : cheer ? 108 : cta && !wide ? 62 : name.hidden ? 5 : 24, sky = mini ? 2 : wide ? 6 : 12;
       const k = Math.min((H - foot - sky) / 704, W * .95 / 612);
       let gy = H - foot - 42 * k; gy -= Math.max(0, gy - sky - 660 * k) * .3;
       Object.assign(st, {W, H, dpr:D, name:night, named:!name.hidden, k, gy0:gy, ox0:cta && wide && !kind ? W * .74 : W / 2, vw:W, sky, floor:H - foot, shot:null});
@@ -9003,8 +9117,8 @@ const PLOT = (() => {
     if(chain && (pop.lvl || pop.gold)){ pop.t.load(r, false); pop.bye = 0; return true; }       // đang mừng một mục tiêu thì việc nhỏ nối theo chỉ góp thêm vào cây
     if(!same){ if(pop) hidePop(); popNew(r, 'is-care'); }
     Object.assign(pop, {n:chain ? pop.n + 1 : 1, sow:!!o.sow, lvl:o.lvl, gold:o.gold, ring:o.ring, ok:o.ok, end:0, bye:0});
-    popEl.className = `plot-pop is-care lv${o.lvl}${o.gold ? ' is-one' : o.ring ? ' is-ring' : ''}${o.sow ? ' is-sow' : ''}${pop.on ? ' show' : ''}`;
-    dim.classList.toggle('on', o.lvl > 2 || !!o.gold);
+    popEl.className = `plot-pop is-care lv${o.lvl}${o.gold ? ` is-one o${o.one || 4}` : o.ring ? ' is-ring' : ''}${o.sow ? ' is-sow' : ''}${pop.on ? ' show' : ''}`;
+    dim.className = `plot-dim${o.gold ? ` is-one o${o.one || 4}` : ''}${o.lvl > 2 || o.gold ? ' on' : ''}`;
     const note = popEl.querySelector('.care-note'), p = pop;
     p.t.cheer({...o, say(){ note.innerHTML = o.note(p.n); note.classList.add('on'); }});
     mood.hold(performance.now() + 300);
@@ -9029,7 +9143,7 @@ const PLOT = (() => {
     tellWhy(r); openWhy(false);
     const a = el.getBoundingClientRect(), b = popEl.getBoundingClientRect();
     popEl.setAttribute('role', 'dialog'); popEl.setAttribute('aria-label', `Cây “${nodeName(r)}”`); popEl.tabIndex = -1;
-    popEl.classList.add('show'); dim.classList.add('on', 'is-shut'); popEl.focus({preventScroll:true});
+    popEl.classList.add('show'); dim.className = 'plot-dim on is-shut'; popEl.focus({preventScroll:true});
     if(!calm.matches) popEl.animate([{transform:`translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width},${a.height / b.height})`, opacity:.5}, {transform:'none', opacity:1}], {duration:460, easing:'cubic-bezier(.2,.85,.25,1)'});
     last = 0; wake();
   }
@@ -9061,7 +9175,7 @@ const PLOT = (() => {
       if(!pop.on && !covered()){ pop.on = true; popEl.classList.add('show'); }
       pop.t.step(now, dt, pop.on && !calm.matches ? GARDEN.breeze(pop.t.st.t) : 0); pop.t.drift(now);
       if(!pop.view){
-        if(!pop.t.idle()) pop.end = 0; else if(pop.on && !pop.end) pop.end = now + (calm.matches ? 2600 + 700 * pop.lvl : (pop.sow ? SOWING : CARE[pop.lvl]).stay + (pop.gold ? 900 : pop.ring ? 1200 : 0));
+        if(!pop.t.idle()) pop.end = 0; else if(pop.on && !pop.end) pop.end = now + (calm.matches ? 2600 + 700 * pop.lvl : careOfCheer(pop).stay + (pop.ring ? 1200 : 0));
         if(pop.bye && now > pop.bye || pop.end && now > pop.end && !(pop.lvl && popEl.matches(':hover'))) hidePop();
       }
       busy = true;
@@ -9770,7 +9884,7 @@ function taskCardHtml(a){
   if(a.rv) return rvCardHtml(a);
   const done = isCompleted(a), nx = done ? null : nextSub(a), one = a.one ? oneLvl(a) : 0;
   const name = `<span class="task-title">${a.occ ? `<span class="task-rep" title="Lặp lại: ${esc(whenText(a.base))}">${REP_ICON}</span>` : ''}${esc(a.title)}</span>`;
-  return `<div class="task ${done ? 'done' : ''}${nx ? ' has-sub' : ''}${one ? ` one o${one}${oneFresh === a.id ? ' born' : ''}` : ''}"${one ? ` style="${onePhase()}"` : ''} data-id="${esc(a.id)}">
+  return `<div class="task ${done ? 'done' : ''}${nx ? ' has-sub' : ''}${one ? ` one o${one}${oneFresh === a.id ? ' born' : ''}` : ''}"${one ? ` style="${onePhase()}"` : ''} data-id="${esc(a.id)}">${one ? `<span class="one-live" aria-hidden="true">${oneLive(one)}</span>` : ''}
     <input type="checkbox" class="task-check" data-complete ${done ? 'checked' : ''} aria-label="Hoàn thành">
     <div class="task-body" title="${esc(taskTip(a))}">${nx ? `<span class="task-main">${name}${taskNextHtml(nx)}</span>` : name}${taskWhenHtml(a)}</div>
     ${one ? `<span class="one-seal" title="${esc(`Công việc 1% · ${PER_NAME[one]} ${oneNo(a)}`)}">${oneMark(one)}</span>` : krPickHtml(a)}
@@ -10512,7 +10626,7 @@ const isRepForm = () => editor?.kind === 'rep';
 const repFree = () => editor.free || !nodeById(fKr.value);
 function refreshKind(){
   const inSub = editor.path.length > 0, kr = inSub ? null : nodeById(fKr.value), rep = !inSub && isRepForm();
-  $('fKindRow').hidden = inSub || (!editor.free && !!kr && levelOf(kr) !== MAX_LEVEL);      // việc của tháng, quý: loại việc đã cố định
+  $('fKindRow').hidden = inSub || !!editor.one || (!editor.free && !!kr && levelOf(kr) !== MAX_LEVEL);      // việc của tháng, quý: loại việc đã cố định
   $('fKind').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === editor.kind)));
   $('fRepRow').hidden = !rep;
   $('fDateRow').hidden = rep;
@@ -10646,7 +10760,7 @@ function refreshEditorInfo(){
   note.hidden = !hit;
   if(hit) note.textContent = `⚠ Trùng giờ với “${hit.a.title}” (${minutesToClock(hit.s)}–${minutesToClock(Math.min(hit.e, MINUTES_PER_DAY))}).`;
   // Chưa có ngày thì nút chính chính là "Đưa vào hàng chờ"; có ngày thì nút đó đứng cạnh nút Lưu.
-  $('taskToQueue').hidden = queued || rep || !!(act && isCompleted(act));
+  $('taskToQueue').hidden = queued || rep || !!editor.one || !!(act && isCompleted(act));
   $('taskSave').textContent = rep ? (act ? 'Lưu' : 'Tạo công việc') : queued && !(act && (!act.date || isCompleted(act))) ? 'Đưa vào hàng chờ' : act ? 'Lưu' : 'Tạo công việc';
   editor.wasQueued = queued;
 }
@@ -10732,10 +10846,15 @@ function openTaskEditor({id=null, date=null, daypart=null, krId=null, mode=null,
   editor.startShown = editor.nightAt = parseClock(fStart.value) || '';
   durCombo.set(act?.durationMinutes || '');
   if(!act && m === 'date') autoFillStart();
-  const one = act?.one;
+  // Việc 1% luôn là việc cải tiến: không có loại lặp lại, không chọn mục tiêu, không hàng chờ; mô tả và việc con chỉ hiện khi đã có.
+  const one = act?.one, lv1 = one ? oneLvl(act) : 0, sheet = taskModal.querySelector('.task-sheet');
+  editor.one = lv1;
+  sheet.classList.toggle('is-1pct', !!one); sheet.classList.remove('o1', 'o2', 'o3', 'o4'); if(one) sheet.classList.add('o' + lv1);
+  sheet.style.setProperty('--t0', onePhase().slice(5));
+  $('fLive').innerHTML = one ? oneLive(lv1) : '';
   $('fOne').hidden = !one;
-  $('fOne').className = `one-why o${one ? oneLvl(act) : 4}`;
-  $('fOne').innerHTML = one ? `<span class="one-foil" aria-hidden="true"></span><span class="one-holo" aria-hidden="true"></span><div class="one-why-h">${oneMark(oneLvl(act))}<small>${esc(PER_NAME[oneLvl(act)])} ${oneNo(act)}</small></div>${oneChainHtml(one, 'Việc này, để tốt hơn 1%')}` : '';
+  $('fOne').innerHTML = one ? oneChainHtml(one, '') : '';
+  fDesc.hidden = !!one && !act.description;
   editor.levelInitial = JSON.stringify(readInputs());
   if(restore){ applyEditorFields(restore); editor.autoStart = false; }
   editor.subBase = parseClock(fStart.value) || null;     // giờ của việc gốc mà giờ các việc con đang khớp theo
@@ -10784,14 +10903,17 @@ function editorSiblings(){
 }
 function showEditorLevel(){
   const L = editor.path.length, act = editor.id ? findAct(editor.id) : null;
-  $('taskModalTitle').textContent = L ? 'Công việc con' : act ? 'Công việc' : 'Công việc mới';
+  if(editor.one && !L) $('taskModalTitle').innerHTML = `${oneMark(editor.one)}<small>${esc(`${PER_NAME[editor.one]} ${oneNo(act)}`)}</small>`;
+  else $('taskModalTitle').textContent = L ? 'Công việc con' : act ? 'Công việc' : 'Công việc mới';
+  $('fOne').hidden = !editor.one || L > 0;
+  fDesc.hidden = !!editor.one && !fDesc.value;
   const crumb = $('taskCrumb');
   crumb.hidden = !L;
   crumb.innerHTML = editor.frames.map((f, k) => {
     const n = String(f.fields.title || '').replace(/\s+/g, ' ').trim() || (k ? 'Công việc con' : 'Công việc mới');
     return `${k ? '<span class="sep" aria-hidden="true">›</span>' : '<span class="back" aria-hidden="true">‹</span>'}<button type="button" data-up="${k}" title="${esc(n)}">${esc(n)}</button>`;
   }).join('');
-  $('fKrRow').hidden = L > 0;
+  $('fKrRow').hidden = L > 0 || !!editor.one;
   $('taskDelete').hidden = L ? false : !act;
   [fTitle, fDesc, fDate, fStart, fDur].forEach(t => t.classList.remove('invalid'));
   renderSubRows();
@@ -10801,7 +10923,7 @@ function showEditorLevel(){
 }
 function renderSubRows(flashId){
   const box = $('fSubs');
-  box.hidden = editor.path.length >= SUB_MAX_DEPTH;      // cấp thứ 5 là cấp cuối
+  box.hidden = editor.path.length >= SUB_MAX_DEPTH || !!editor.one && !editorKids().length;      // cấp thứ 5 là cấp cuối
   if(box.hidden) return;
   const inh = editorQueued() && !editor.path.length ? '' : fDate.value;
   const kids = sortSubs(editorKids(), inh);
@@ -11120,12 +11242,13 @@ function oneLinks(o){
 const oneTip = o => { const {from, head} = oneLinks(o); return `${from.length ? `${head}: ${from.join(', ')}\n` : ''}Lý do: ${o.why || ''}\nNên làm việc này để tốt hơn 1%`; };
 function oneChainHtml(o, doing, end='Nên làm'){
   const {from, head} = oneLinks(o), row = (k, label, body) => `<li class="oc-${k}"><span>${label}</span>${body}</li>`;
-  return `<ol class="oc">${from.length ? row('bad', head, from.map(t => `<p>${esc(clip(t, 120))}</p>`).join('')) : ''}${o.why ? row('why', 'Lý do', `<p>${esc(o.why)}</p>`) : ''}${row('do', end, `<p>${esc(doing)}</p>`)}</ol>`;
+  return `<ol class="oc">${from.length ? row('bad', head, from.map(t => `<p>${esc(clip(t, 120))}</p>`).join('')) : ''}${o.why ? row('why', 'Lý do', `<p>${esc(o.why)}</p>`) : ''}${row('do', end, doing ? `<p>${esc(doing)}</p>` : '')}</ol>`;
 }
 // Dấu “1%” ánh kim dùng chung. Càng hiếm (tháng, quý, năm) càng nhiều tia lấp lánh.
 const ONE_GLINTS = [[94, 8], [6, 78], [56, -4], [104, 62], [28, 4], [74, 98], [-4, 26]], ONE_GN = {4:3, 3:4, 2:5, 1:7};
 const oneMark = lvl => `<span class="g1"><span class="g1-t">1%</span>${ONE_GLINTS.slice(0, ONE_GN[lvl]).map(([x, y], i) => `<i class="gl" style="--x:${x}%;--y:${y}%;--d:${(i * 1.13 % 4.6).toFixed(2)}s" aria-hidden="true"></i>`).join('')}</span>`;
 // Bảng vẽ lại nhiều lần trong ngày: nhịp lấp lánh tính theo đồng hồ nên vẽ lại không làm nó chạy lại từ đầu.
+const oneLive = lvl => `<i class="oa"></i><i class="one-foil"></i><i class="os"></i>${[[17, 14], [46, 88], [67, 12], [83, 80], [95, 30]].slice(0, ONE_GN[lvl]).map(([x, y], i) => `<i class="gl" style="--x:${x}%;--y:${y}%;--d:${(i * 1.7 % 4.6).toFixed(2)}s"></i>`).join('')}`;      // ánh xà cừ, kim tuyến, tia lấp lánh trong thẻ
 const onePhase = () => `--t0:-${(Date.now() % 1196000 / 1000).toFixed(2)}s`;
 const ONE_BITS = {4:18, 3:22, 2:28, 1:36};
 const oneRays = '<span class="ob-ray" aria-hidden="true"></span>';
@@ -11143,7 +11266,7 @@ const calmMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 let oneLit = null, oneLitRaf = 0;
 function oneUnlit(){ if(!oneLit) return; oneLit.classList.remove('live'); ['--mx', '--my', '--rx', '--ry'].forEach(k => oneLit.style.removeProperty(k)); oneLit = null; }
 document.addEventListener('pointermove', e => {
-  const el = e.pointerType === 'touch' || calmMQ.matches ? null : e.target.closest?.('.onec3, .one-why');
+  const el = e.pointerType === 'touch' || calmMQ.matches ? null : e.target.closest?.('.onec3');
   if(el !== oneLit){ oneUnlit(); oneLit = el; }
   if(!el || oneLitRaf) return;
   const {clientX:cx, clientY:cy} = e;
@@ -11159,7 +11282,7 @@ document.documentElement.addEventListener('pointerleave', oneUnlit);
 let oneFresh = null;                             // thẻ vừa tạo: vệt sáng quét một lần khi nó hiện ở bảng ngày
 function showOneWin(a, ids, before, after, ok){
   const o = oneLvl(a), left = onesOf(a.one.src).filter(x => !isCompleted(x)).length, all = state.activities.filter(x => x.one && isCompleted(x)).length, w = ids.includes(a.krId) ? winOf(ids, before, after) : null, lvl = w ? w.lvl : CARE_BY_LVL[o] ?? 1;
-  PLOT.honor(rootIdOf(a.krId), {lvl, gold:true, n:ONE_BITS[o], ids:w?.ids, ok, note:() => careNote(lvl, `${oneMark(o)}Đã tốt hơn 1%`, w ? `${a.title}. Xong ${codeName(w.top)}: ${nodeName(w.named)}` : a.title, w?.bar || `<span>${all} lần tốt hơn 1%${left ? ` · còn ${left} thẻ của buổi này` : ''}</span>`)});
+  PLOT.honor(rootIdOf(a.krId), {lvl, gold:true, one:o, n:ONE_BITS[o], ids:w?.ids, ok, note:() => careNote(lvl, `${oneMark(o)}Đã tốt hơn 1%`, w ? `${a.title}. Xong ${codeName(w.top)}: ${nodeName(w.named)}` : a.title, w?.bar || `<span>${all} lần tốt hơn 1%${left ? ` · còn ${left} thẻ của buổi này` : ''}</span>`)});
 }
 // Buổi check-in & review vừa xong: cây thêm một nấc trên vòng gỗ của năm. Vòng có đủ số kỳ trong năm (53 tuần, 12 tháng, 4 quý), nấc nào đã review thì sáng.
 //   Lời ghi nhận nói vừa khép lại kỳ nào và kỳ sau có gì. Làm liền mấy buổi thì ghi nhận một lần, theo buổi lớn nhất.
