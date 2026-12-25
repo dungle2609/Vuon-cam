@@ -11548,7 +11548,7 @@ function oneWhyText(o){
 }
 // Vì sao có việc 1% này: việc chưa tốt → lý do → việc sẽ làm. Một cách đọc cho mọi chỗ: thẻ lớn, form công việc, pop-up khi xong, dòng chú thích.
 // Kỳ đã ổn hoặc đã đạt hết thì cơ sở là lời nhắc nâng lên, không gọi là “chưa tốt”.
-const ONE_UP = /^(Kỳ này ổn|Đã đạt hết|@@UP@@)/;      // cơ sở lưu vào thẻ theo tiếng lúc tạo, nên nhận cả bảy thứ tiếng
+const ONE_UP = /^(Kỳ này ổn|Đã đạt hết|A good period|All reached|这一期不错|全部达成|今期は順調|すべて達成|이번 기간은 좋음|모두 달성|Buen periodo|Todo cumplido|Bonne période|Tout est atteint)/;      // cơ sở lưu vào thẻ theo tiếng lúc tạo, nên nhận cả bảy thứ tiếng
 function oneLinks(o){
   const lvl = inRange(o.lvl, 1, 4, 4), c = cycByKey(o.src), from = oneWhyText(o);
   const per = lvl === 1 ? c ? yearLow(c.y) : TX`#level.year|năm` : lvl === 4 && c ? TR ? FM('period.week_dates', {span:cycSpan(c)}) : `tuần ${cycSpan(c)}` : Array.isArray(o.n) ? lvl === 2 ? quarterLow(o.n[0]) : lvl === 3 ? monthLow(o.n[0]) : weekLow(o.n[0]) : TX`kỳ trước`;
