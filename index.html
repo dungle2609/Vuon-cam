@@ -2026,7 +2026,7 @@ textarea.ms-note{border-color:var(--line)}
   .rv-pair,.rv-pair.fill{grid-template-columns:1fr;grid-template-rows:none;flex:0 0 auto;min-height:0;gap:14px}
   .rv-pair.fill .rv-rows,.rv-opts{overflow:visible}
   .rv-box,.rv-goal,.rv-pl{padding:14px}
-  .rv-goal{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+  .rv-goal{grid-template-columns:minmax(0,1fr) auto;gap:12px}.rv-goal .ms.ci:empty{display:none}
   .rg-n{order:0}.rv-goal .rv-pct{order:1}.rv-goal .ms.ci,.rv-goal > .ms-note,.rv-goal .rv-ups{grid-column:1/-1;order:2}.rv-goal > .ms-note{order:3}.rv-goal .rv-ups{order:4}
   .rv-pl{grid-template-columns:1fr}.rv-par{flex-direction:row;justify-content:space-between;gap:12px;padding:0}
   .rv-when{margin:0}
@@ -4328,7 +4328,8 @@ function tickRep(a){
 //     định lượng  n.num = {to, unit, how?, from?, a?} — đích và đơn vị. how 'sum' = cộng dồn, 'last' = lấy mức mới nhất (cân nặng, điểm, %);
 //                 a = 1 khi app tự nhận từ tên, đổi tên thì nhận lại. n.num = null: người dùng đã chọn định tính.
 //     định tính   không có n.num — tự đánh giá bằng lời: n.ci.note và n.ci.rate (0 chưa đạt · 1 một phần · 2 đã đạt).
-//   n.ci = {at, v?, rate?, note?} = lần check-in gần nhất ở chính mục đó. Số của cấp trên không lưu: luôn cộng từ các mục bên dưới
+//                 Đạt hay chưa là kết quả của một kỳ: chỉ chấm trong buổi check-in của đúng kỳ đó, hoặc khi kỳ đã qua (xem rateOf).
+//   n.ci = {at, v?, rate?, rk?, note?} = lần check-in gần nhất ở chính mục đó. Số của cấp trên không lưu: luôn cộng từ các mục bên dưới
 //   có cùng đơn vị (khác đơn vị thì nhìn xuyên qua), cộng thêm phần ghi thẳng ở cấp đó.
 // =====================================================
 const DUE_H = '23:59';
@@ -4466,9 +4467,17 @@ function valuePct(n, x=numOf(n)){
 const valueText = n => { const x = numOf(n); return x && valueOf(n).v !== null ? `${fmtNum(valueOf(n).v)}/${fmtNum(x.to)}${x.unit === '%' ? '%' : x.unit ? ' ' + x.unit : ''}` : ''; };
 // Định lượng: phần trăm đi theo con số, không theo số việc đã tick. Chưa có số nào thì tạm theo việc và mục con, tối đa 90%: tick hết việc chưa phải là đạt con số. Định tính: theo việc và mục con, lời tự đánh giá chỉnh lại
 // (đã đạt = 100% · một phần = 50–90% · chưa đạt = tối đa 50%).
+const cycOfNode = n => { const p = perOf(n); return cycOf(Math.max(1, p.lvl), p.lvl >= 4 ? p.from : p.to); };
+const isOver = n => perOf(n).to < todayStr();         // kỳ của mục tiêu đã qua hẳn
+// Lời tự chấm chỉ có giá trị cho đúng kỳ đã chấm: ci.rk = khoá của kỳ đó. Dời mục tiêu sang kỳ khác, hoặc bản cũ chấm khi kỳ còn đang chạy, thì coi như chưa chấm.
+function rateOf(n){
+  const c = n.ci;
+  if(c?.rate === undefined) return undefined;
+  return (c.rk ? c.rk === cycOfNode(n).key : localDateFromTime(c.at) > perOf(n).to) ? c.rate : undefined;
+}
 function judgedPct(n, calc, any){
   if(isQty(n)){ const x = numOf(n); return !x ? calc : valueOf(n).v === null ? Math.min(90, calc) : valuePct(n, x); }
-  const r = n.ci?.rate;
+  const r = rateOf(n);
   if(r === undefined) return calc;
   return r === 2 ? 100 : !any ? r * 50 : r ? Math.min(90, Math.max(50, calc)) : Math.min(50, calc);
 }
@@ -6951,7 +6960,7 @@ function kidsByTimeHtml(n, lvl, addBox){
   const sec = s => `<div class="smp-sec per-sec l${s.year ? 1 : lvl + 1}${s.own.length ? '' : ' is-none'}"><b>${esc(s.year ? `Năm ${s.t}` : s.name)}</b><span>${esc(s.sub)}</span><button type="button" class="per-hide" data-hide="${s.t}" title="Ẩn ${esc(slotName(s))}" aria-label="Ẩn ${esc(slotName(s))}">${ICON_HIDE}</button></div>${s.own.map(k => kidRowHtml(k, levelOf(k), s.year ? 'link' : '')).join('')}${addBox('node', `Thêm mục tiêu ${slotName(s)}`, s.t)}`;
   return br.shown.map(sec).join('') + (br.off.length ? `<button type="button" class="per-more" data-more="${esc(n.id)}">+${br.off.length} ${moreWord(n, br.off)}</button>` : '');
 }
-// ----- Kết quả của một mục tiêu: chọn định lượng / định tính, ghi số hoặc lời, ngay tại chỗ -----
+// ----- Kết quả của một mục tiêu: chọn định lượng / định tính, ghi số hoặc lời, ngay tại chỗ. Chưa đạt / Một phần / Đã đạt chỉ hiện khi kỳ đã qua -----
 // Dùng chung cho box bên phải và màn Check-in & Review. full = có thêm ô ghi lời cho cả mục tiêu định lượng.
 const MS_RATE = ['Chưa đạt', 'Một phần', 'Đã đạt'];
 function measureHtml(n){
@@ -6965,15 +6974,16 @@ function measureHtml(n){
     const got = r.fed ? `<b class="ms-sum" data-ms-sum>${r.v === null ? '–' : fmtNum(r.v)}</b>` : box('v', num(n.ci?.v), 'Đã đạt');
     h = `<div class="ms-num">${got}<span class="ms-sl">/</span>${box('to', num(n.num.to), 'Đích', 'đích')}${unit}${x && lvl < MAX_LEVEL ? `<button type="button" class="ms-how" data-ms-how data-node="${id}" title="${last ? 'Lấy số mới nhất. Bấm để cộng dồn' : 'Cộng các số bên dưới. Bấm để lấy số mới nhất'}">${last ? 'Số mới nhất' : 'Cộng dồn'}</button>` : ''}</div>`
       + (last || r.fed ? `<div class="ms-num ms-more">${last ? `<label>Từ ${box('from', num(n.num.from), 'Mức ban đầu')}</label>` : ''}${r.fed ? `<label>${last ? 'Ghi số mới' : 'Ghi thêm'} ${box('v', num(n.ci?.v), 'Ghi thẳng ở mục tiêu này')}</label>` : ''}</div>` : '');
-  }else h = rateBox(n);
+  }else if(isOver(n)) h = rateBox(n);
   return `<div class="ms" data-ms-box="${id}">${seg}${h}${q ? '' : noteBox(n)}</div>`;
 }
 const ciBox = (n, k, v, label, ph='–') => `<input class="ms-in" data-ms="${k}" data-node="${esc(n.id)}" value="${esc(v)}" size="${Math.max(2, String(v).length || ph.length)}" placeholder="${ph}" inputmode="decimal" autocomplete="off" aria-label="${label}">`;
-const rateBox = n => `<div class="ms-rate" role="group" aria-label="Tự đánh giá">${MS_RATE.map((t, i) => `<button type="button" class="r${i}" data-ms-rate="${i}" data-node="${esc(n.id)}" aria-pressed="${n.ci?.rate === i}">${t}</button>`).join('')}</div>`;
+const rateBox = n => `<div class="ms-rate" role="group" aria-label="Tự đánh giá">${MS_RATE.map((t, i) => `<button type="button" class="r${i}" data-ms-rate="${i}" data-node="${esc(n.id)}" aria-pressed="${rateOf(n) === i}">${t}</button>`).join('')}</div>`;
 const noteBox = n => `<textarea class="smp-in ms-note" data-ms="note" data-node="${esc(n.id)}" rows="1" placeholder="Kết quả thế nào?" aria-label="Kết quả">${esc(n.ci?.note || '')}</textarea>`;
 // Check-in: chỉ ghi kết quả. Loại mục tiêu, đích, đơn vị, cách cộng đã chốt lúc thiết lập (sửa ở Sơ đồ); chỉ hỏi đích khi mục tiêu chưa có.
+// Mục tiêu của cấp trên hiện kèm (kỳ này chưa có mục tiêu riêng) thì kỳ của nó chưa xong: chỉ ghi lời, không chấm đạt.
 function checkinHtml(n){
-  if(!isQty(n)) return `<div class="ms ci" data-ms-box="${esc(n.id)}">${rateBox(n)}</div>`;
+  if(!isQty(n)) return `<div class="ms ci" data-ms-box="${esc(n.id)}">${cycOfNode(n).key === rv?.c.key || isOver(n) ? rateBox(n) : ''}</div>`;
   const x = numOf(n), r = valueOf(n), last = !!x && howOf(n, x) === 'last', own = ciBox(n, 'v', Number.isFinite(n.ci?.v) ? fmtNum(n.ci.v) : '', 'Đã đạt'), from = last && Number.isFinite(n.num.from) ? `, từ ${fmtNum(n.num.from)}` : '';
   return `<div class="ms ci" data-ms-box="${esc(n.id)}"><div class="ms-num">${r.fed ? `<b class="ms-sum" data-ms-sum>${r.v === null ? '–' : fmtNum(r.v)}</b>` : own}<span class="ms-sl">/</span>${Number.isFinite(n.num.to) ? `<b class="ci-to">${fmtNum(n.num.to)}</b>` : ciBox(n, 'to', '', 'Đích', 'đích')}<span class="ci-u">${esc((n.num.unit || '') + from)}</span>${r.fed ? `<label class="ci-add">${last ? 'Số mới' : 'Ghi thêm'}${own}</label>` : ''}</div></div>`;
 }
@@ -7014,7 +7024,8 @@ document.addEventListener('compositionend', e => { const el = numBox(e); if(!el)
 document.addEventListener('change', e => { const el = numBox(e); if(el) delete el.dataset.fixed; }, true);
 document.addEventListener('focusout', e => { const el = numBox(e); if(el?.dataset.fixed) el.dispatchEvent(new Event('change', {bubbles:true})); }, true);
 function setCi(n, part){
-  const ci = {...n.ci, ...part, at:new Date().toISOString()};
+  const ci = {...n.ci, rate:rateOf(n), ...part, at:new Date().toISOString()};
+  if(ci.rate === undefined) delete ci.rk; else ci.rk = cycOfNode(n).key;
   ['v', 'rate', 'note'].forEach(k => { if(ci[k] === undefined || ci[k] === '') delete ci[k]; });
   if('v' in ci || 'rate' in ci || 'note' in ci) n.ci = ci; else delete n.ci;
 }
@@ -7056,12 +7067,11 @@ function tapMeasure(t){
     const up = numAbove(n), x = parseGoalNum(n.title, up?.unit);
     n.num = {to:x ? x.to : null, unit:x ? x.unit : up?.unit || '', ...(x?.how ? {how:x.how} : {})};
   }else if(b.dataset.msKind === '0'){ if(!isQty(n)) return false; n.num = null; }
-  else if(b.dataset.msRate !== undefined){ const r = Number(b.dataset.msRate); setCi(n, {rate:n.ci?.rate === r ? undefined : r}); }
+  else if(b.dataset.msRate !== undefined){ const r = Number(b.dataset.msRate); setCi(n, {rate:rateOf(n) === r ? undefined : r}); }
   else n.num = {...n.num, how:howOf(n) === 'last' ? 'sum' : 'last'};
   return true;
 }
 const dueNodeKeys = () => new Set(dueRounds().map(c => c.key));
-const cycOfNode = n => { const p = perOf(n); return cycOf(Math.max(1, p.lvl), p.lvl >= 4 ? p.from : p.to); };
 function renderMapPanel(){
   const panel = $('stPanel');
   const n = nodeById(MAPV.sel);
@@ -11156,7 +11166,7 @@ function openRound(c, {goal=null}={}){
   if(goal) requestAnimationFrame(() => {
     const el = $('rvBody').querySelector(`[data-rv-goal="${CSS.escape(goal)}"]`);
     el?.scrollIntoView({block:'center'});
-    if(!touchUI.matches) el?.querySelector('[data-ms="v"], [data-ms-rate]')?.focus();
+    if(!touchUI.matches) el?.querySelector('[data-ms="v"], [data-ms-rate], [data-ms="note"]')?.focus();
   });
 }
 function closeRound(more=false){                  // more: mở tiếp buổi khác ngay, để dành phần ghi nhận tới lúc đóng hẳn
