@@ -1160,8 +1160,6 @@ button.gs[aria-pressed="true"] canvas{box-shadow:0 0 0 2px var(--surface),0 0 0 
 .breed-s{margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted)}
 .breed ul{list-style:none;margin:8px 0 6px;padding:0}
 .breed li{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}
-.breed a{color:var(--muted);font-size:12px;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
-.breed a:hover{color:var(--blue)}
 .gd-calm{font-size:13.5px;color:var(--muted)}
 #stTree,#yardCv,.yard-shot{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline:0;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #stTree{cursor:default}
@@ -2642,10 +2640,6 @@ textarea.ms-note{border-color:var(--line)}
             <div class="set-row">
               <span class="lbl">Chế độ tối</span>
               <label class="switch"><input type="checkbox" id="setDark" aria-label="Chế độ tối"><span></span></label>
-            </div>
-            <div class="set-row" title="Bật: làm đều thì vườn nắng đẹp, nghỉ nhiều ngày thì mây, mưa, giông, cỏ dại, sâu, cành khô và cây héo dần, làm lại vài việc là quang ngay. Tắt: vườn luôn đẹp trời.">
-              <span class="lbl">Thời tiết theo nhịp làm việc</span>
-              <label class="switch"><input type="checkbox" id="setMood" aria-label="Thời tiết, cỏ dại, sâu, cành khô theo nhịp làm việc"><span></span></label>
             </div>
             <div class="set-row">
               <span class="lbl">Hướng dẫn từng bước</span>
@@ -4929,23 +4923,22 @@ function habitOf(today = todayStr()){
   let week = 0; for(let i = 0; i < 7; i++) if(days.get(addDays(today, -i))?.done > 0) week++;
   return {...g, was, idle, lapse, slip, late, owed:cloudy && late >= LAW.lateFrom && !g.dry, goals, week, done:now.done, made:now.made};
 }
-const gardenOn = () => state.prefs?.gardenMood !== false;
 function feelGarden(){
-  const h = habitOf(), on = h.goals && gardenOn();
+  const h = habitOf(), on = h.goals;                          // thời tiết là thưởng phạt theo nhịp làm việc, luôn chạy, không có chỗ tắt
   GARDEN.mood.aim(on ? {s:h.sky, d:h.dry, w:h.wilt, weed:h.weeds, moist:h.done ? 1 : 0, bow:(h.was.sky >= 1.6 || h.was.dry) && h.sky < 1.3 && !h.dry && h.done ? 1 : 0, joy:h.sky < .9 && !h.dry && h.week >= LAW.flutter ? 1 : 0} : {s:0, d:0, w:0, weed:0, moist:h.done ? 1 : 0, bow:0, joy:0}, calmMQ.matches);
   return h;
 }
 // Khách của riêng một cây: sâu = việc quá hạn của cây đó (việc không gắn mục tiêu thì tính vào cây đứng đầu vườn), hoa = mục tiêu tuần đã xong trong tháng này.
 function guestsOf(root){
   if(!root) return {bugs:0, late:0, flora:0};
-  const today = todayStr(), first = PLOT.first()?.id, bugs = gardenOn() && treeSize(root) >= LAW.bugFrom ? lateTasks().filter(a => (rootIdOf(a.krId) || first) === root.id).length : 0;
+  const today = todayStr(), first = PLOT.first()?.id, bugs = treeSize(root) >= LAW.bugFrom ? lateTasks().filter(a => (rootIdOf(a.krId) || first) === root.id).length : 0;
   const now = [...treeIds(root.id)].map(nodeById).filter(n => n && levelOf(n) === 3 && perOf(n).from <= today && perOf(n).to >= today);
   return {bugs:Math.min(LAW.bugMax, bugs), late:bugs, flora:Math.min(LAW.flowerMax, now.reduce((s, m) => s + childrenOf(m.id).filter(w => progressOf(w).pct >= 100).length, 0))};
 }
 // Việc vừa xong thì vườn cần gì nhất: chính việc này quá hạn thì bắt sâu hoặc tỉa cành khô, còn cỏ thì nhổ cỏ, đất chưa có nước trong ngày thì tưới, còn lại tuỳ tuổi cây.
 const oldTree = root => !!root && treeSize(root) >= LAW.beeFrom;
 function careTool(a, k=1, root=null){                         // k: lần này tính là mấy việc (một buổi review bằng hai việc)
-  const h = habitOf(), today = todayStr(), on = h.goals && gardenOn(), had = Math.max(0, h.was.weeds - LAW.weedDone * Math.max(0, h.done - k)), pulled = on ? had - h.weeds : 0;
+  const h = habitOf(), today = todayStr(), on = h.goals, had = Math.max(0, h.was.weeds - LAW.weedDone * Math.max(0, h.done - k)), pulled = on ? had - h.weeds : 0;
   const before = {...h.was}; nurse(before, h.made, Math.max(0, h.done - k)); veil(before, h.late + (a && isLate(a, today, weekOf(today).from) ? 1 : 0));
   const from = skyName(before), to = skyName(h), turn = on && from !== to ? `${from} → ${to.toLowerCase()}` : '';
   return {tool:on && a && treeSize(root) >= LAW.bugFrom && isLate(a, today, weekOf(today).from) ? 'bug' : pulled > 0 ? 'weed' : h.done <= 1 ? 'water' : !oldTree(root) ? 'mound' : treeSize(root) >= LAW.pickFrom ? 'pick' : 'bee', pulled, left:h.weeds, turn, h};
@@ -4958,53 +4951,51 @@ function kindOf(root){
   return BREED_BY.find(([n]) => y - born >= n)?.[1] || 'valencia';
 }
 const TIERS = ['Thường', 'Đặc sản', 'Quý', 'Hiếm', 'Huyền thoại'];
-// Chuyện của từng giống. facts: [cây lớn tới đâu thì mở, chuyện, tên nguồn, đường dẫn]. Mỗi dòng đã đọc lại đúng trang nguồn.
+// Chuyện của từng giống. facts: [cây lớn tới đâu thì mở, chuyện]. Không ghi nguồn, không dẫn sang trang khác; nguồn để kiểm lại nằm trong xưởng giống cam.
 const BREEDS = {
   valencia: {name:'Cam Valencia', from:'Từ vườn ươm ở Anh, 1865', look:'Tán tròn, quả tròn vỏ mịn', facts:[
-    [0, 'Cây sang California năm 1876. Tên Valencia là do một vị khách Tây Ban Nha gợi ý.', 'Đại học California, Riverside', 'https://citrusvariety.ucr.edu/crc4077'],
-    [.15, 'Trước đó giống này tên là Excelsior. Vườn ươm Rivers ở Anh đưa về từ quần đảo Azores và ghi vào danh mục năm 1865.', 'Đại học California, Riverside', 'https://citrusvariety.ucr.edu/crc4077'],
-    [.47, 'Mẹo: quả chín để trên cây sang hè có thể xanh vỏ trở lại, ruột vẫn ngọt và mọng nước.', 'UC IPM', 'https://ipm.ucanr.edu/home-and-landscape/regreening/']]},
+    [0, 'Cây sang California năm 1876. Tên Valencia là do một vị khách Tây Ban Nha gợi ý.'],
+    [.15, 'Trước đó giống này tên là Excelsior. Vườn ươm Rivers ở Anh đưa về từ quần đảo Azores và ghi vào danh mục năm 1865.'],
+    [.47, 'Mẹo: quả chín để trên cây sang hè có thể xanh vỏ trở lại, ruột vẫn ngọt và mọng nước.']]},
   canh: {name:'Cam Canh', from:'Hà Nội', look:'Quả dẹt, vỏ đỏ, lần lượt loé nắng', facts:[
-    [0, 'Người Hà Nội có câu: “Cam Canh, bưởi Diễn, hồng Xuân Đỉnh”.', '2sao', 'https://2sao.vn/cach-phan-biet-cam-canh-chuan-voi-cam-canh-trung-quoc-144073.html'],
-    [.15, 'Ở Phú Diễn, từ tháng 9 âm lịch người trồng ghép quả cam nhỏ bằng đầu ngón tay lên cành bưởi. Mười quả ghép, nhiều nhất bốn quả sống.', 'Thanh Niên', 'https://thanhnien.vn/doc-dao-cay-buoi-dien-cho-trai-cam-canh-185415004.htm'],
-    [.47, 'Mẹo chọn quả: cỡ nắm tay, vỏ mỏng và mịn, còn nguyên cuống.', '2sao', 'https://2sao.vn/cach-phan-biet-cam-canh-chuan-voi-cam-canh-trung-quoc-144073.html'],
-    [.66, 'Khách đặt giữ cây từ tháng 10, 11 âm lịch. Đầu năm 2018, một cây lớn giá 7 đến 8 triệu đồng.', 'Nông nghiệp và Môi trường', 'https://nongnghiepmoitruong.vn/vo-gia-cam-canh-buoi-dien-chinh-goc-d211838.html']]},
+    [0, 'Người Hà Nội có câu: “Cam Canh, bưởi Diễn, hồng Xuân Đỉnh”.'],
+    [.15, 'Ở Phú Diễn, từ tháng 9 âm lịch người trồng ghép quả cam nhỏ bằng đầu ngón tay lên cành bưởi. Mười quả ghép, nhiều nhất bốn quả sống.'],
+    [.47, 'Mẹo chọn quả: cỡ nắm tay, vỏ mỏng và mịn, còn nguyên cuống.'],
+    [.66, 'Khách đặt giữ cây từ tháng 10, 11 âm lịch. Đầu năm 2018, một cây lớn giá 7 đến 8 triệu đồng.']]},
   xadoai: {name:'Cam Xã Đoài', from:'Nghệ An', look:'Tán thon, lá viền vàng, dải nắng lướt qua tán', facts:[
-    [0, 'Khoảng năm 1935, ông Đậu Đình Văn dâng vua một cành cam năm quả và được phong hàm cửu phẩm. Sách Lịch sử xã Nghi Diên còn ghi chuyện này.', 'VnExpress', 'https://vnexpress.net/nguon-goc-cam-tien-vua-xa-doai-4708305.html'],
-    [.15, 'Mẹo: bóc bằng tay, đừng bổ dao.', 'VietNamNet', 'https://vietnamnet.vn/en/red-alert-sounded-for-special-orange-E115283.html'],
-    [.47, 'Cam bán theo quả. Tháng 12/2024 mỗi quả khoảng 80 nghìn đồng, gần bằng một yến lúa.', 'Nhân Dân', 'https://nhandan.vn/gia-mot-qua-cam-xa-doai-bang-ca-yen-lua-post852933.html']]},
+    [0, 'Khoảng năm 1935, ông Đậu Đình Văn dâng vua một cành cam năm quả và được phong hàm cửu phẩm. Sách Lịch sử xã Nghi Diên còn ghi chuyện này.'],
+    [.15, 'Mẹo: bóc bằng tay, đừng bổ dao.'],
+    [.47, 'Cam bán theo quả. Tháng 12/2024 mỗi quả khoảng 80 nghìn đồng, gần bằng một yến lúa.']]},
   moro: {name:'Cam máu Moro', from:'Sicilia, Ý', look:'Vỏ ửng đỏ rượu vang, nhựa sáng chạy trong thân', facts:[
-    [0, 'Ruột đỏ sẫm nhất trong các giống cam máu, nhờ sắc tố anthocyanin.', 'Đại học California, Riverside', 'https://citrusvariety.ucr.edu/crc3811'],
-    [.15, 'Phải có trời lạnh thì ruột mới đỏ. Gene lo việc tạo màu tên là Ruby.', 'John Innes Centre', 'https://jic.ac.uk/news/new-research-could-make-it-easier-to-grow-health-promoting-blood-oranges/'],
-    [.47, 'Chín từ tháng 12 đến tháng 3, phần lớn dùng để vắt nước.', 'Slow Food', 'https://www.fondazioneslowfood.com/it/arca-del-gusto-slow-food/arancia-moro/'],
-    [.66, 'Theo Slow Food, một nhà truyền giáo người Genova đã mang giống này từ Philippines về.', 'Slow Food', 'https://www.fondazioneslowfood.com/it/arca-del-gusto-slow-food/arancia-moro/']]},
+    [0, 'Ruột đỏ sẫm nhất trong các giống cam máu, nhờ sắc tố anthocyanin.'],
+    [.15, 'Phải có trời lạnh thì ruột mới đỏ. Gene lo việc tạo màu tên là Ruby.'],
+    [.47, 'Chín từ tháng 12 đến tháng 3, phần lớn dùng để vắt nước.'],
+    [.66, 'Tương truyền một nhà truyền giáo người Genova đã mang giống này từ Philippines về.']]},
   dongdu: {name:'Cam Đồng Dụ', from:'Hải Phòng', look:'Cổ thụ lá vàng, ánh sáng đi từ rễ lên khắp tán', facts:[
-    [0, 'Ca dao: “Đồng Dụ có cam tiến vua, đình thờ Đại Phạm, có chùa Phúc Linh”.', 'Báo Văn Hóa', 'https://baovanhoa.vn/doi-song/song-nhu-nhung-doa-hoa-119873.html'],
-    [.15, 'Đáy quả lõm tròn như đồng xu, vỏ dày, chín thì ngả vàng.', 'VnExpress', 'https://vnexpress.net/khoi-phuc-giong-cam-tien-vua-4540964.html'],
-    [.36, 'Giống này được kể là có từ thời Trần, khoảng 800 năm trước.', 'VnExpress', 'https://vnexpress.net/khoi-phuc-giong-cam-tien-vua-4540964.html'],
-    [.66, 'Năm 2020 chỉ còn đếm được ba cây trong vườn ông Nguyễn Sinh Suý. Cành của chúng được ghép lên 40 gốc bưởi để giữ giống.', 'VnExpress', 'https://vnexpress.net/khoi-phuc-giong-cam-tien-vua-4540964.html']]}
+    [0, 'Ca dao: “Đồng Dụ có cam tiến vua, đình thờ Đại Phạm, có chùa Phúc Linh”.'],
+    [.15, 'Đáy quả lõm tròn như đồng xu, vỏ dày, chín thì ngả vàng.'],
+    [.36, 'Giống này được kể là có từ thời Trần, khoảng 800 năm trước.'],
+    [.66, 'Năm 2020 chỉ còn đếm được ba cây trong vườn ông Nguyễn Sinh Suý. Cành của chúng được ghép lên 40 gốc bưởi để giữ giống.']]}
 };
 function breedCard(root, size){
   const id = kindOf(root), b = BREEDS[id], open = b.facts.filter(f => isAdmin() || size >= f[0]), left = b.facts.length - open.length;
-  return `<section class="breed" data-tier="${GARDEN.KINDS[id].tier}"><p class="breed-h"><b>${b.name}</b><i>${TIERS[GARDEN.KINDS[id].tier]}</i></p><p class="breed-s">${b.from}. ${b.look}.</p><ul>${open.map(([, t, n, u]) => `<li>${t} <a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul>${left ? `<p class="breed-s">Còn ${left} chuyện nữa, mở dần khi cây lớn thêm.</p>` : ''}</section>`;
+  return `<section class="breed" data-tier="${GARDEN.KINDS[id].tier}"><p class="breed-h"><b>${b.name}</b><i>${TIERS[GARDEN.KINDS[id].tier]}</i></p><p class="breed-s">${b.from}. ${b.look}.</p><ul>${open.map(([, t]) => `<li>${t}</li>`).join('')}</ul>${left ? `<p class="breed-s">Còn ${left} chuyện nữa, mở dần khi cây lớn thêm.</p>` : ''}</section>`;
 }
 // Vì sao trong khung có thứ này: mỗi dòng [vật, lý do, làm gì thì đổi]. all: tính gộp cho cả vườn.
 function gardenWhy(root, all = [root]){
   const h = habitOf(), out = [], slip = h.slip, days = n => slip ? `${slip.d === addDays(todayStr(), -1) ? 'hôm qua' : fmtShort(slip.d)} còn ${slip.miss}/${slip.n} việc chưa xong` : `${n} ngày bỏ trống`, night = GARDEN.air().name === 'night';
   if(!root || !h.goals) return out;
   const each = all.map(r => ({r, ...guestsOf(r)})), sum = (k, on = () => true) => each.reduce((n, q) => n + (on(q.r) ? q[k] : 0), 0), v = {flora:sum('flora'), late:sum('late')}, clear = Math.ceil((h.sky - .59) / LAW.skyDone), stop = Math.ceil((h.sky - 1.49) / LAW.skyDone);
-  if(gardenOn()){
-    if(h.dry) out.push(['Nắng hạn', days(h.idle), 'xong 1 việc là có mưa', 'day']);
-    else if(h.sky >= 1.5) out.push([skyName(h), days(h.lapse), `xong ${stop} việc nữa là tạnh`, 'day']);
-    else if(h.owed) out.push(['Có mây', `${h.late} việc quá hạn`, `còn dưới ${LAW.lateFrom} việc là quang`, 'late']);
-    else if(h.sky >= .6) out.push(['Có mây', days(h.lapse), `xong ${clear} việc nữa là quang`, 'day']);
-    if(h.weeds) out.push([`${h.weeds} cụm cỏ dại`, days(h.lapse), `mỗi việc xong nhổ ${LAW.weedDone} cụm`, 'day']);
-    for(const [n, name, on] of [['bugs', 'con sâu', r => !oldTree(r)], ['bugs', 'cành khô', oldTree]]) if(sum(n, on)) out.push([`${sum(n, on)} ${name}`, `${sum('late', on)} việc quá hạn`, 'xong hoặc dời ngày là hết', 'late']);
-    if(h.wilt > .12) out.push(['Lá héo', days(h.lapse), 'mỗi việc xong lá tươi lại', 'day']);
-    if(GARDEN.mood.to.bow) out.push(['Cầu vồng', `trời vừa tạnh nhờ ${h.done} việc hôm nay`]);
-  }
+  if(h.dry) out.push(['Nắng hạn', days(h.idle), 'xong 1 việc là có mưa', 'day']);
+  else if(h.sky >= 1.5) out.push([skyName(h), days(h.lapse), `xong ${stop} việc nữa là tạnh`, 'day']);
+  else if(h.owed) out.push(['Có mây', `${h.late} việc quá hạn`, `còn dưới ${LAW.lateFrom} việc là quang`, 'late']);
+  else if(h.sky >= .6) out.push(['Có mây', days(h.lapse), `xong ${clear} việc nữa là quang`, 'day']);
+  if(h.weeds) out.push([`${h.weeds} cụm cỏ dại`, days(h.lapse), `mỗi việc xong nhổ ${LAW.weedDone} cụm`, 'day']);
+  for(const [n, name, on] of [['bugs', 'con sâu', r => !oldTree(r)], ['bugs', 'cành khô', oldTree]]) if(sum(n, on)) out.push([`${sum(n, on)} ${name}`, `${sum('late', on)} việc quá hạn`, 'xong hoặc dời ngày là hết', 'late']);
+  if(h.wilt > .12) out.push(['Lá héo', days(h.lapse), 'mỗi việc xong lá tươi lại', 'day']);
+  if(GARDEN.mood.to.bow && GARDEN.air().alt > 0) out.push(['Cầu vồng', `trời vừa tạnh nhờ ${h.done} việc hôm nay`]);
   if(v.flora) out.push([`${v.flora} khóm hoa`, `${v.flora} mục tiêu tuần xong tháng này`]);
-  if(gardenOn() && GARDEN.mood.to.joy && (v.flora || all.some(r => treeSize(r) >= .36))) out.push([night ? 'Đom đóm' : 'Bướm', `${h.week}/7 ngày có việc xong`]);
+  if(GARDEN.mood.to.joy && (v.flora || all.some(r => treeSize(r) >= .36))) out.push([night ? 'Đom đóm' : 'Bướm', `${h.week}/7 ngày có việc xong`]);
   return out;
 }
 // Gộp theo nguyên nhân để mỗi nguyên nhân có đúng một chỗ xử lý: việc quá hạn (xong luôn hoặc dời sang hôm nay), việc của hôm nay (làm ngay hoặc thêm việc). Tin vui đứng dưới cùng, không có nút.
@@ -6272,7 +6263,7 @@ function light(st, A = air()) {
   let X = x, y = y0;
   if (st.L > .2 && !st.seed && st.s) {                      // tán đã lớn mà che mất thì né ra ngay mép trên của tán
     const r = (day ? 34 : 40) * k, P = at(DIM.P, st.L) * st.s, cy = st.gy - (at(DIM.H, st.L) * mix(1, KINDS[st.tree?.kind]?.mass?.[0] || 1, smooth(.1, .5, st.L)) + at(DIM.P, st.L) * .6) * st.s, rx = P * 1.12 * Math.max(1, st.tree?.wide || 1) + r, ry = P * 1.1 * Math.max(1, st.tree?.tall || 1) + r, on = (a, b) => Math.hypot((a - ox) / rx, (b - cy) / ry);
-    if (on(x, y) < 1) { const way = x < ox ? -1 : 1, edge = way < 0 ? r * 1.25 : W - r * 1.25; y = Math.max(r * 1.3, Math.min(y, cy - ry * .5)); X = ox + way * rx * Math.sqrt(Math.max(0, 1 - Math.pow((y - cy) / ry, 2))); if ((X - edge) * way > 0) { X = edge; const q = 1 - Math.pow((X - ox) / rx, 2); if (q > 0) y = Math.max(r * 1.3, Math.min(y, cy - ry * Math.sqrt(q))); } }
+    if (on(x, y) < 1) { const way = x < W / 2 ? -1 : 1, edge = way < 0 ? r * 1.25 : W - r * 1.25; y = Math.max(r * 1.3, Math.min(y, cy - ry * .5)); X = ox + way * rx * Math.sqrt(Math.max(0, 1 - Math.pow((y - cy) / ry, 2))); if ((X - edge) * way > 0) { X = edge; const q = 1 - Math.pow((X - ox) / rx, 2); if (q > 0) y = Math.max(r * 1.3, Math.min(y, cy - ry * Math.sqrt(q))); } }
   }
   if (st.yaw === undefined) return { x: X, y, day, low: 1 - clamp(h), dir: clamp((X - ox) / (W * .42), -1, 1), back: 1 };
   const a = wrapPi((X - ox) / lens(st) - st.yaw);
@@ -6690,6 +6681,29 @@ function aura(g, st, q, { A, gloom }, phase) {
   quyQuanhCay(o, K, st); K.hieuUng?.(o);
   g.restore();
 }
+/* Cầu vồng: ánh sáng chứ không phải dải sơn. Vẽ sẵn một lần: nền sáng mờ, phổ màu liền mạch hai mép tan vào trời, chân tan dần vào chân trời.
+   Tâm vòng nằm dưới chân trời (sink) nên là một cung thoải. Mọi số đều tính theo bán kính. */
+const BOW = { sink: .24, wide: 1.11, px: 520 };
+const PHO = [[0, 168, 112, 246, 0], [.1, 160, 116, 248, .34], [.24, 112, 132, 255, .62], [.37, 84, 190, 255, .72], [.5, 104, 232, 164, .8], [.62, 214, 246, 112, .86], [.72, 255, 230, 96, .9], [.83, 255, 168, 78, .86], [.92, 255, 104, 98, .66], [1, 255, 92, 112, 0]];      // từ mép trong ra mép ngoài
+function bowArt() {
+  if (art.bow) return art.bow;
+  const R = BOW.px, w = Math.ceil(R * BOW.wide * 2), h = Math.ceil(R * (BOW.wide - BOW.sink)), c = canvas(w, h), g = c.getContext('2d'), x = w / 2, y = R * BOW.wide;
+  const ring = (a, b, stops) => { const q = g.createRadialGradient(x, y, R * a, x, y, R * b); stops.forEach(([u, r, v, l, o]) => q.addColorStop(u, `rgba(${r},${v},${l},${o})`)); g.fillStyle = q; g.beginPath(); g.arc(x, y, R * b, 0, TAU); g.arc(x, y, R * a, 0, TAU, true); g.fill(); };
+  ring(.3, 1, [[0, 255, 255, 255, 0], [.55, 255, 255, 255, .05], [.82, 255, 255, 255, .15], [1, 255, 255, 255, 0]]);      // trời phía trong vòng sáng hơn một chút
+  ring(.8, 1.1, [[0, 255, 255, 255, 0], [.33, 255, 253, 246, .3], [.62, 255, 251, 240, .42], [1, 255, 250, 244, 0]]);
+  ring(.855, 1.01, PHO);
+  g.globalCompositeOperation = 'destination-in'; const f = g.createLinearGradient(0, 0, 0, h); for (const [u, o] of [[0, 1], [.42, 1], [.66, .8], [.84, .42], [.95, .12], [1, 0]]) f.addColorStop(u, `rgba(0,0,0,${o})`); g.fillStyle = f; g.fillRect(0, 0, w, h);
+  return art.bow = c;
+}
+function bow(g, x, foot, R, t, a, k) {
+  if (a <= .01) return; const w = R * BOW.wide * 2, h = R * (BOW.wide - BOW.sink), y = foot + R * BOW.sink;
+  g.save(); g.globalAlpha = a; g.drawImage(bowArt(), x - w / 2, foot - h, w, h);
+  for (let i = 0; i < 11; i++) {                            // hạt mưa còn sót bắt nắng, lấp lánh rải rác trên vòng
+    const u = Math.PI * (1.12 + .76 * (i + rnd(i + 3) * .8) / 11), r = R * mix(.86, 1.02, rnd(i + 40)), v = Math.pow(Math.max(0, Math.sin(t * mix(.7, 1.3, rnd(i + 9)) + i * 2.4)), 3);
+    glint(g, x + Math.cos(u) * r, y + Math.sin(u) * r, mix(2.6, 5.4, rnd(i + 21)) * Math.max(.7, k), '#FFFFFF', v * .85);
+  }
+  g.restore();
+}
 /* Một khung hình hoàn chỉnh. st: { W, H, dpr, gy, ox, k, tree, seats, L, t, wind, touch, back, layer, squash, seed, live } */
 function frame(g, st) {
   aim(st, st.L); if (!(st.fade > 0)) scene(st);
@@ -6701,10 +6715,10 @@ function frame(g, st) {
     gr.addColorStop(0, rgb(q, .9 * haze)); gr.addColorStop(.7, rgb(mixc(q, [255, 255, 255], S.dark ? .06 : .3), .74 * haze)); gr.addColorStop(1, rgb(q, .2 * haze)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   }
   if (mood.bow > .01 && sun.day && !st.seed) {              // cầu vồng sau mưa, mọc ở phía đối diện mặt trời
-    const cx = st.yaw === undefined ? W * (sun.x > W / 2 ? .3 : .7) : ox + wrapPi((light({ ...st, yaw: undefined }, A).x > ox ? -.36 : .36) - yaw) * lens(st), cy0 = gy - 20 * k, R0 = Math.min(W * .62, (gy - 20 * k) * .86);
-    g.save(); g.beginPath(); g.rect(0, 0, W, gy - 100 * k); g.clip(); g.lineWidth = Math.max(1.2, R0 * .024);
-    ['255,92,92', '255,164,72', '255,226,96', '118,214,120', '92,176,240', '150,124,226'].forEach((c, i) => { g.beginPath(); g.arc(cx, cy0, R0 - i * R0 * .023, Math.PI, TAU); g.strokeStyle = `rgba(${c},${.5 * mood.bow})`; g.stroke(); });
-    g.restore();
+    // đo với mặt trời lúc chưa xoay để xoay vườn thì vòng cung không đổi cỡ; vòng nào cũng nhường mặt trời một khoảng
+    const s0 = st.yaw === undefined ? sun : light({ ...st, yaw: undefined }, A), side = s0.x > W / 2 ? -.36 : .36, x0 = ox + side * lens(st), foot = gy - 3 * (st.grove && !st.near ? k * .8 : Math.max(st.e, k * .62));
+    let R = Math.min(W * .68, foot * 1.16); for (let i = 0; i < 4; i++) R = Math.min(R, Math.hypot(s0.x - x0, foot + BOW.sink * R - s0.y) - 84 * k);
+    if (R > 24) bow(g, st.yaw === undefined ? x0 : ox + wrapPi(side - yaw) * lens(st), foot, R, t, mood.bow * smooth(-2, 5, A.alt), k);
   }
   // mây trôi: trời đẹp chỉ vài cụm; xấu dần thì thêm cụm, sẫm lại, rồi cả trần mây kéo thấp xuống
   const q12 = v => Math.round(v * 12) / 12, dim = q12(smooth(.6, 3.2, mood.s)), base = hex(S.cloud), grey = hex(S.dark ? '#2C3850' : '#8E9BA8'), deep = hex(S.dark ? '#121A2C' : '#566472');
@@ -6720,7 +6734,8 @@ function frame(g, st) {
   g.save(); g.beginPath(); { // rìa khung tối nhẹ để mắt dồn vào giữa
     const v = g.createRadialGradient(ox, gy - 150 * k, Math.min(W, H) * .42, ox, gy - 150 * k, Math.max(W, H) * .86); v.addColorStop(0, 'rgba(20,24,44,0)'); v.addColorStop(1, `rgba(20,24,44,${S.dark ? .42 : .2 + .14 * gloom})`); g.fillStyle = v; g.fillRect(0, 0, W, H);
   } g.restore();
-  const own = { A, sun, gloom, dust };
+  const land = new Path2D(); land.moveTo(0, H); land.lineTo(0, gy + 22 * k); land.quadraticCurveTo(ox, gy - 44 * k, W, gy + 22 * k); land.lineTo(W, H); land.closePath();
+  const own = { A, sun, gloom, dust, land };
   const me = { kind: st.tree?.kind, x: ox, y: st.gy, m: s * (st.squash || 1), L: st.seed ? 0 : st.L, gy: gy, own: 1 };      // hạt chưa gieo thì chưa có giống nào
   if (!st.grove) { if (st.seed) return stand(g, st, own); aura(g, st, me, own, 1); const b = stand(g, st, own); me.hits = b.hits; aura(g, st, me, own, 2); return b; }
   // cả vườn: hàng sau vẽ trước, rồi cây chính, rồi hàng trước
@@ -6780,9 +6795,10 @@ function plant(st, list, near) {
   });
 }
 /* Bóng cây đổ về phía ngược nắng: trưa thì tròn ngay dưới gốc, sớm và chiều thì dài. */
-function shade(g, st, { A, sun, gloom }) {
+function shade(g, st, { A, sun, gloom, land }) {
   const { ox, gy, s, L } = st, K = s * (st.squash || 1), r = at(DIM.P, L) * K * mix(.55, 1, smooth(.05, .3, L)), long = sun.day ? mix(1, 1.9, smooth(.35, 1, sun.low)) : 1.15, sa = (sun.day ? mix(1, .72, sun.low) : .35 + .5 * A.moon) * (1 - .55 * gloom);
-  g.save(); g.globalCompositeOperation = 'multiply'; g.translate(ox - sun.dir * r * (long - .82), gy + 9 * s + (st.yaw === undefined ? 0 : (sun.back - .75) * r * .1)); g.scale(long, .16);
+  g.save(); if (land) g.clip(land);                       // bóng chỉ đổ trên mặt đất, không lấn lên trời
+  g.globalCompositeOperation = 'multiply'; g.translate(ox - sun.dir * r * (long - .82), gy + 9 * s + (st.yaw === undefined ? 0 : (sun.back - .75) * r * .1)); g.scale(long, .16);
   const gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.12); gr.addColorStop(0, `rgba(${A.sh},${sa})`); gr.addColorStop(.55, `rgba(${A.sh},${sa * .9})`); gr.addColorStop(1, `rgba(${A.sh},0)`); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r * 1.12, 0, TAU); g.fill(); g.restore();
 }
 /* Một cây cùng mọi thứ quanh gốc nó. side: đang vẽ ra giấy riêng, bóng và khoảng sáng đã có ở ngoài. */
@@ -6813,7 +6829,7 @@ function haoQuang(g, st, x, y, r, { v, o }) {
   G.translate(x, y); rings.forEach(o => { G.strokeStyle = o.paint(G); ring(G, o, 1.7 - o.j * .3, 1); });
   G.restore();
 }
-function stand(g, st, { A, sun, gloom, dust }, side) {
+function stand(g, st, { A, sun, gloom, land, dust }, side) {
   const name = A.name, S = A.S, { W, H, dpr, gy, ox, k, s, L, t } = st;
   const seedU = st.seed ? -1 : Math.sqrt(Math.max(0, L) / SPROUT);      // căn bậc hai: mấy việc đầu tiên cũng thấy vỏ nứt thêm
   const rest = o => ({ x: ox, y: gy, H: 0, P: 0, W: 0, r: 26 * s, hits: [], ...o });
@@ -6826,7 +6842,7 @@ function stand(g, st, { A, sun, gloom, dust }, side) {
     const K = s * at(DIM.P, L), y = gy - (at(DIM.H, L) + at(DIM.P, L) * .6) * s, r = Math.max(K * 1.42, 46 * s), h = g.createRadialGradient(ox, y, r * .25, ox, y, r), c = S.dark ? '150,186,240' : dust > .5 ? '255,240,206' : sun.low > .7 ? S.glow : '255,255,248', a = (S.dark ? .34 : mix(.62, .5, gloom) * mix(1, .7, smooth(.6, 1, sun.low))) * mix(.12, 1, smooth(.08, .55, L));
     for (const [q, v] of [[0, 1], [.35, .8], [.55, .5], [.75, .2], [.9, .05], [1, 0]]) h.addColorStop(q, `rgba(${c},${a * v})`); g.fillStyle = h; g.fillRect(ox - r, y - r, r * 2, r * 2);
   }
-  const big = s * (st.squash || 1); if (!side) shade(g, st, { A, sun, gloom });
+  const big = s * (st.squash || 1); if (!side) shade(g, st, { A, sun, gloom, land });
   const lx = Math.max(0, Math.floor((ox - 350 * k) * dpr)); let b = st.rest ? st.held : null;
   if (!b) { const lg = st.layer.getContext('2d'); lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, st.layer.width, st.layer.height); lg.setTransform(dpr, 0, 0, dpr, -lx, 0);
   st.dry = mood.w;
@@ -12356,7 +12372,6 @@ function renderSettings(){
   $('setDark').checked = state.theme === 'dark';
   $('setQueueIdle').checked = !!state.prefs?.queueIdleKr;
   $('setQueueIdleRow').hidden = !qShown('now');
-  $('setMood').checked = state.prefs?.gardenMood !== false;
   { const P = queuePlan();
     $('setQueueShow').innerHTML = Q_BUCKETS.map(([key, name]) => {
       const on = qShown(key), gr = P.cards.find(c => c.key === key), n = gr ? qCount(gr) : 0;
@@ -12407,7 +12422,6 @@ $('setQueueShow').addEventListener('click', e => {
   renderAll();
   $('setQueueShow').querySelector(`[data-q-show="${key}"]`)?.focus();
 });
-$('setMood').addEventListener('change', e => { state.prefs.gardenMood = e.target.checked; save(); renderAll(); });
 $('setQueueIdle').addEventListener('change', e => {
   state.prefs.queueIdleKr = e.target.checked;
   save();
