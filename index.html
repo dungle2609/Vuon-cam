@@ -1216,7 +1216,8 @@ section > .plot .seed-glow{left:74%}
 .plot-pop.lv2{--w:330px;--h:388px}
 .plot-pop.lv3{--w:366px;--h:432px}
 .plot-pop.lv4{--w:410px;--h:484px}
-.plot-pop.is-view{--w:min(760px,calc((100dvh - 120px)*1.02));--h:760px}
+.plot-pop.is-view{--w:min(760px,calc((100dvh - 120px)*1.02));--h:760px;transform:none;transition:opacity .24s .02s,visibility 0s .26s}
+.plot-pop.is-view.show{transition:none}
 .plot-pop .plot-t{width:100%;height:100%;border-radius:24px;box-shadow:0 0 0 3px var(--surface),0 18px 54px rgba(10,30,20,.4)}
 .plot-pop .plot-n{display:none}
 .plot-pop.is-view{touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -1230,31 +1231,31 @@ section > .plot .seed-glow{left:74%}
 /* Gợi ý chăm cây: mỗi nguyên nhân một khối, việc nào cũng có nút xử lý ngay tại chỗ */
 .cw{padding:12px 0}
 .cw + .cw{border-top:1px solid var(--line)}
-.cw header{display:flex;flex-direction:column;gap:1px;line-height:1.4}
-.cw header b{font-size:14.5px;font-weight:750;color:var(--ink)}
+.cw > small{display:block;margin-bottom:1px;font-size:12px;font-weight:650;color:var(--muted)}
+.cw header{display:flex;flex-direction:column;line-height:1.4}
+.cw header p{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cw header b{font-size:14.5px;font-weight:700;color:var(--ink)}
+.cw header em{font-style:normal;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
 .cw header span{font-size:13px;color:var(--muted)}
-.cw ul{list-style:none;margin:6px 0 0;padding:0}
+.cw ul{list-style:none;margin:6px 0 -5px;padding:0}
 .cw ul.is-long{max-height:286px;margin-right:-10px;padding-right:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.cw li{display:flex;align-items:center;gap:10px;min-height:44px}
-.cw-t{flex:1;min-width:0;display:flex;flex-direction:column;padding:4px 0;border:0;background:none;color:var(--ink);text-align:left;font-size:13.5px;font-weight:600;line-height:1.35}
-.cw-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cw-t small{font-size:12px;font-weight:500;color:var(--muted)}
+.cw li{display:flex;align-items:center;gap:10px;min-height:36px}
+.cw-t{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;padding:5px 0;border:0;background:none;color:var(--ink);text-align:left;font-size:13.5px;font-weight:600;line-height:1.35}
+.cw-t span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cw-t small{flex:none;font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .cw-t:hover span{text-decoration:underline;text-underline-offset:2px}
-.cw-go{flex:0 0 auto;height:32px;padding:0 13px;border:0;border-radius:99px;background:var(--blue-soft);color:var(--blue);font-size:12.5px;font-weight:700;white-space:nowrap}
+.cw-go{flex:0 0 auto;height:28px;padding:0 12px;border:0;border-radius:99px;background:var(--blue-soft);color:var(--blue);font-size:12.5px;font-weight:700;white-space:nowrap}
 .cw-go:hover{background:var(--blue);color:var(--surface)}
-.cw footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-.cw-go.is-all{height:36px;margin-left:auto;padding:0 16px;background:var(--blue);color:var(--surface)}
+.cw-go.is-all{height:32px;padding:0 14px;background:var(--blue);color:var(--surface)}
 .cw-go.is-all:hover{filter:brightness(1.1)}
-.cw-more{padding:8px 0;border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700}
+.cw-more{margin-top:5px;padding:6px 0 2px;border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700}
 .cw-more:hover{color:var(--ink)}
-.cw header p{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.cw header em{flex:none;font-style:normal;font-size:14.5px;font-weight:750;color:var(--blue)}
-.cw-bar{height:6px;margin-top:9px;border-radius:99px;background:var(--line);overflow:hidden}
+.cw-bar{height:6px;margin-top:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .cw-bar i{display:block;height:100%;min-width:6px;border-radius:99px;background:var(--blue)}
 .cw.is-nice p{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font-size:13.5px;line-height:1.4}
 .cw.is-nice b{flex:0 0 auto;font-weight:700;color:var(--ink)}
 .cw.is-nice span{color:var(--muted);text-align:right}
-@media (pointer:coarse){.cw-go{height:38px}.cw-go.is-all{height:42px}}
+@media (pointer:coarse){.cw li{min-height:44px}.cw-go{height:36px}.cw-go.is-all{height:40px}}
 /* Bóng đèn ở tab Kế hoạch, góc trên ô cây đầu tiên. Có việc cần chăm: đèn sáng vàng và toả từng nhịp */
 .plot{position:relative}
 .plot-why{position:absolute;z-index:3;grid-area:1/1/2/2;top:8px;right:8px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(14,24,34,.46);color:#fff}
@@ -1267,7 +1268,7 @@ section > .plot .seed-glow{left:74%}
 .is-need:is(.plot-why,.why-btn,.gd-note-btn) svg{animation:lampNod 4.8s ease-in-out infinite}
 @keyframes lampGlow{0%{box-shadow:0 0 0 0 rgba(255,196,54,.75),0 0 12px 2px rgba(255,206,84,.55)}60%{box-shadow:0 0 0 11px rgba(255,196,54,0),0 0 22px 6px rgba(255,206,84,.8)}100%{box-shadow:0 0 0 11px rgba(255,196,54,0),0 0 12px 2px rgba(255,206,84,.55)}}
 @keyframes lampNod{0%,78%,100%{transform:none}82%{transform:rotate(-13deg)}87%{transform:rotate(11deg)}92%{transform:rotate(-6deg)}}
-.hint-box{position:fixed;z-index:58;width:min(360px,calc(100vw - 24px));padding:4px 18px;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(10,30,20,.28);overflow-y:auto;overscroll-behavior:contain;animation:hintIn .24s cubic-bezier(.2,.85,.25,1)}
+.hint-box{position:fixed;z-index:58;width:max-content;min-width:min(300px,calc(100vw - 24px));max-width:min(372px,calc(100vw - 24px));padding:2px 16px;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(10,30,20,.28);overflow-y:auto;overscroll-behavior:contain;animation:hintIn .24s cubic-bezier(.2,.85,.25,1)}
 .hint-box[hidden]{display:none}
 @keyframes hintIn{from{opacity:0;transform:translateY(8px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.is-need:is(.plot-why,.why-btn,.gd-note-btn){animation:none;box-shadow:0 0 0 4px rgba(255,196,54,.4)}.is-need:is(.plot-why,.why-btn,.gd-note-btn) svg,.hint-box{animation:none}}
@@ -2151,6 +2152,46 @@ textarea.ms-note{border-color:var(--line)}
 .onb-steps span{justify-self:start;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--nc) 14%,var(--surface));color:var(--nc);font-size:13.5px;font-weight:700;white-space:nowrap}
 .onb-steps b{font:700 16px/1.4 var(--font-display);padding:10px 0}
 .onb-steps input,.onb-jobs input,.onb-jobs select{min-height:46px;border-radius:12px!important;font-size:15.5px!important}
+/* Màn demo: sơ đồ một mục tiêu năm */
+.onb[data-step="3"]{grid-template-columns:minmax(0,1fr)}
+.onb[data-step="3"] .onb-scene{display:none}
+.onb[data-step="3"] .onb-body{max-width:1240px;padding-bottom:24px}
+.onb[data-step="3"] .onb-go{margin-top:22px}
+.onb[data-step="3"] .onb-body::before{flex-basis:1vh}
+.dm{position:relative;flex:1 1 440px;min-height:386px;max-height:510px;margin-top:20px}
+.dm-l{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.dm .l1{--nc:var(--lv1)}.dm .l2{--nc:var(--lv2)}.dm .l3{--nc:var(--lv3)}.dm .l4{--nc:var(--lv4)}.dm .l5{--nc:#C2660C}
+[data-theme="dark"] .dm .l5{--nc:#F3A152}
+.dm-l path{fill:none;stroke:color-mix(in srgb,var(--nc) 50%,var(--line));stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;animation:dmLine .5s ease-out var(--d) forwards}
+.dm-l .dm-f{stroke:var(--st-ok);stroke-width:3;stroke-linecap:round;stroke-dasharray:.34 2;stroke-dashoffset:-1.1;opacity:0;animation:none}
+.dm-l .dm-f.on{animation:dmFlow .34s linear}
+@keyframes dmLine{to{stroke-dashoffset:0}}
+@keyframes dmFlow{0%{stroke-dashoffset:-1;opacity:1}100%{stroke-dashoffset:.34;opacity:1}}
+@keyframes dmIn{from{opacity:0;transform:translateX(-14px) scale(.96)}}
+@keyframes dmHit{40%{box-shadow:0 0 0 4px color-mix(in srgb,var(--st-ok) 34%,transparent)}}
+.dm-h{position:absolute;top:0;font:700 12.5px/1.3 var(--font-body);color:var(--nc);white-space:nowrap;animation:dmIn .4s ease-out var(--d) both}
+.dm-n{position:absolute;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:8px;padding:3px 12px 3px 15px;border:1px solid color-mix(in srgb,var(--nc) 30%,var(--line));border-radius:12px;background:var(--surface);animation:dmIn .45s cubic-bezier(.2,.85,.25,1) var(--d) both}
+.dm-n::before{content:'';position:absolute;left:-1px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--nc)}
+.dm-n.is-more{box-shadow:4px 4px 0 -1px var(--surface),4px 4px 0 0 color-mix(in srgb,var(--nc) 26%,var(--line))}
+.dm-k{grid-column:1;font:700 11.5px/1.35 var(--font-body);color:var(--nc)}
+.dm-n em{grid-column:2;grid-row:1;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--nc) 14%,var(--surface));color:var(--nc);font:700 10.5px/1.65 var(--font-body);white-space:nowrap}
+.dm-n strong{grid-column:1/3;font:700 14.5px/1.35 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-p{align-self:center;height:5px;border-radius:9px;background:var(--track);overflow:hidden}
+.dm-p i{display:block;width:0;height:100%;border-radius:9px;background:var(--st-ok);transition:width .4s}
+.dm-n small{font-size:11.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dm-n small.is-own{grid-column:1/3;overflow:hidden;text-overflow:ellipsis}
+.dm-n.hit{animation:dmHit .6s ease-out}
+.dm-n.l5{grid-template-columns:22px minmax(0,1fr)}
+.dm-n.l5 .dm-k,.dm-n.l5 strong{grid-column:2}
+.dm-tick{grid-column:1;grid-row:1/3;align-self:center;width:18px;height:18px;border:1.8px solid color-mix(in srgb,var(--nc) 55%,var(--line));border-radius:5px;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.dm-tick::after{content:'';width:5px;height:9px;margin-top:-2px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(42deg) scale(0);transition:transform .22s cubic-bezier(.3,1.6,.6,1)}
+.is-done .dm-tick{background:var(--st-ok);border-color:var(--st-ok)}.is-done .dm-tick::after{transform:rotate(42deg) scale(1)}
+.dm-n.is-done strong{color:var(--muted);text-decoration:line-through}
+.dm.is-slim{flex:none;min-height:0;max-height:none}
+.dm.is-slim .dm-n{display:flex;align-items:center;gap:8px;padding:0 9px 0 12px;border-radius:9px}
+.dm.is-slim .dm-n::before{top:7px;bottom:7px}
+.dm.is-slim .dm-n strong{flex:1;min-width:0;font-size:13.5px}.dm.is-slim .dm-k{flex:none;order:0}.dm.is-slim .dm-n em{order:3}
+.dm.is-still *{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
 .onb-jobs{list-style:none;display:grid;gap:10px;margin:22px 0 8px}
 .onb-jobs li{display:grid;grid-template-columns:minmax(0,1fr) 118px 82px;gap:8px}
 .onb-body > .link{align-self:flex-start;font-size:14.5px;padding:8px 4px}
@@ -2163,6 +2204,8 @@ textarea.ms-note{border-color:var(--line)}
 @media (max-width:860px){
   .onb{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(120px,27dvh) minmax(0,1fr)}
   .onb[data-step="0"]{grid-template-rows:minmax(0,1fr) auto}
+  .onb[data-step="3"]{grid-template-rows:minmax(0,1fr)}.onb[data-step="3"] .onb-main{grid-row:1}
+  .onb[data-step="3"] .onb-go{margin-top:14px;flex-wrap:nowrap}.onb[data-step="3"] .onb-go .btn{flex:1 1 auto}.onb[data-step="3"] .onb-go .link{white-space:nowrap}.onb[data-step="3"] .onb-body{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   .onb-scene{grid-column:1;grid-row:1}.onb-main{grid-column:1;grid-row:2}
   .onb-main header{min-height:56px;padding:8px 18px}
   .onb-body{padding:6px 18px calc(18px + env(safe-area-inset-bottom))}
@@ -4988,7 +5031,7 @@ function breedCard(root, size){
 }
 // Vì sao trong khung có thứ này: mỗi dòng [vật, lý do, làm gì thì đổi]. all: tính gộp cho cả vườn.
 function gardenWhy(root, all = [root]){
-  const h = habitOf(), out = [], slip = h.slip, days = n => slip ? `${slip.d === addDays(todayStr(), -1) ? 'hôm qua' : fmtShort(slip.d)} còn ${slip.miss}/${slip.n} việc chưa xong` : `${n} ngày bỏ trống`, night = GARDEN.air().name === 'night';
+  const h = habitOf(), out = [], slip = h.slip, days = n => slip ? `${slip.d === addDays(todayStr(), -1) ? 'hôm qua' : fmtShort(slip.d)} sót ${slip.miss} việc` : `${n} ngày bỏ trống`, night = GARDEN.air().name === 'night';
   if(!root || !h.goals) return out;
   const each = all.map(r => ({r, ...guestsOf(r)})), sum = (k, on = () => true) => each.reduce((n, q) => n + (on(q.r) ? q[k] : 0), 0), v = {flora:sum('flora'), late:sum('late')}, clear = Math.ceil((h.sky - .59) / LAW.skyDone), stop = Math.ceil((h.sky - 1.49) / LAW.skyDone);
   if(h.dry) out.push(['Nắng hạn', days(h.idle), 'xong 1 việc là có mưa', 'day']);
@@ -5014,19 +5057,23 @@ function carePlan(root, all=[root]){
 const CARE_ALL = 5;                                           // nhiều hơn chừng này thì không có nút dời cả loạt: một ngày không chứa hết
 let careMore = false;                                         // danh sách việc quá hạn đang mở hết hay chỉ ba việc đầu
 const careRow = (a, late) => { const id = esc(a.id), t = esc(a.title), when = late ? a.date ? a.date === addDays(todayStr(), -1) ? 'hôm qua' : fmtShort(a.date) : 'hàng chờ' : a.startTime || '';
-  return `<li>${a.rv ? '' : `<input type="checkbox" class="task-check" data-care-done="${id}" title="Đã xong" aria-label="Đã xong: ${t}">`}<button type="button" class="cw-t" data-care-open="${id}"><span>${t}</span>${when ? `<small>${when}</small>` : ''}</button><button type="button" class="cw-go" data-care-${late ? 'move' : 'start'}="${id}">${late ? 'Dời hôm nay' : a.rv ? 'Mở' : 'Làm ngay'}</button></li>`; };
+  return `<li>${a.rv ? '' : `<input type="checkbox" class="task-check" data-care-done="${id}" title="Đã xong" aria-label="Đã xong: ${t}">`}<button type="button" class="cw-t" data-care-open="${id}"><span>${t}</span>${when ? `<small>${when}</small>` : ''}</button><button type="button" class="cw-go" data-care-${late ? 'move' : 'start'}="${id}"${late ? ' title="Dời sang hôm nay"' : ''}>${late ? 'Dời' : a.rv ? 'Mở' : 'Làm ngay'}</button></li>`; };
 // Việc hôm nay nuôi được cây này, và mục tiêu nhỏ nhất đang chạy của cây để gắn việc mới vào.
 const todayFor = root => dayItems(todayStr()).filter(a => !isCompleted(a) && !a.rv && a.krId && rootsOf(nodeById(a.krId)).includes(root.id)).sort(compareByTime);
 const goalNow = root => { const d = todayStr(); return [...treeIds(root.id)].map(nodeById).filter(n => n && n.id !== root.id && perOf(n).from <= d && perOf(n).to >= d).sort((a, b) => levelOf(b) - levelOf(a))[0] || childrenOf(root.id)[0]; };
-function nextHtml(p, lead){
-  const name = esc(nodeName(p.root)), feeds = lead ? todayFor(p.root).slice(0, 3) : [];
-  return `<section class="cw is-next"><header><p><b>Sắp tới: ${p.name}</b>${p.n ? `<em>còn ${p.n.toLocaleString('vi-VN')} việc</em>` : ''}</p><span>${p.n ? `Việc của “${name}”, mỗi ngày một việc` : `Khi đạt “${name}”`}</span></header><div class="cw-bar"><i style="width:${Math.round(p.part * 100)}%"></i></div>${!lead || !p.n ? '' : feeds.length ? `<ul>${feeds.map(a => careRow(a, false)).join('')}</ul>` : `<footer><button type="button" class="cw-go is-all" data-care-add="${esc(goalNow(p.root)?.id || '')}">Thêm việc cho cây</button></footer>`}</section>`;
+// Mốc kế tiếp nói bằng một câu trọn vẹn, theo thứ tự các chặng trong TREEV.STAGES.
+const toStage = (i, n) => i === 1 ? `Còn ${n} việc nữa là hạt nảy mầm` : i === 2 ? `Còn ${n} việc nữa là ra cây con` : i === 3 ? `Còn ${n} việc nữa là lên cây non` : i === 4 ? `Còn ${n} việc nữa là cây ra hoa` : i === 5 ? `Còn ${n} việc nữa là cây đậu quả` : `Còn ${n} việc nữa là cây sai quả`;
+const careTop = (title, btn, sub) => `<header><p><b>${title}</b>${btn}</p>${sub ? `<span>${sub}</span>` : ''}</header>`;
+const careAdd = id => `<button type="button" class="cw-go is-all" data-care-add${id ? `="${esc(id)}"` : ''}>Thêm việc</button>`;
+function nextHtml(p, lead, many){
+  const name = esc(nodeName(p.root)), feeds = lead ? todayFor(p.root).slice(0, 3) : [], n = p.n.toLocaleString('vi-VN');
+  return `<section class="cw is-next">${many && p.n ? `<small>${name}</small>` : ''}${careTop(p.n ? toStage(p.i, `<em>${n}</em>`) : `Đạt “${name}” là cây trưởng thành`, lead && p.n && !feeds.length ? careAdd(goalNow(p.root)?.id) : '')}<div class="cw-bar"><i style="width:${Math.round(p.part * 100)}%"></i></div>${feeds.length ? `<ul>${feeds.map(a => careRow(a, false)).join('')}</ul>` : ''}</section>`;
 }
 function careHtml(root, all=[root]){
   const p = carePlan(root, all), n = p.late.length, low = s => s.charAt(0).toLowerCase() + s.slice(1), list = careMore ? p.late : p.late.slice(0, 3); let h = '';
-  if(n) h += `<section class="cw"><header><b>${n} việc quá hạn</b>${p.sick.length ? `<span>${cap(p.sick.map(low).join(', '))}</span>` : ''}</header><ul${careMore ? ' class="is-long"' : ''}>${list.map(a => careRow(a, true)).join('')}</ul>${n > list.length || n > 1 && n <= CARE_ALL ? `<footer>${n > list.length ? `<button type="button" class="cw-more" data-care-more>Còn ${n - list.length} việc</button>` : ''}${n > 1 && n <= CARE_ALL ? `<button type="button" class="cw-go is-all" data-care-move="*">Dời cả ${n} sang hôm nay</button>` : ''}</footer>` : ''}</section>`;
-  if(p.day.length) h += `<section class="cw"><header><b>${cap(p.day.map(w => low(w[0])).join(', '))}</b><span>${cap(p.day[0][1])}, ${p.day[0][2]}</span></header>${p.todo.length ? `<ul>${p.todo.slice(0, 3).map(a => careRow(a, false)).join('')}</ul>` : '<footer><button type="button" class="cw-go is-all" data-care-add>Thêm việc hôm nay</button></footer>'}</section>`;
-  p.next.forEach((x, i) => { h += nextHtml(x, !i); });
+  if(n) h += `<section class="cw">${careTop(`${n} việc quá hạn`, n > 1 && n <= CARE_ALL ? `<button type="button" class="cw-go is-all" data-care-move="*">Dời cả ${n} sang hôm nay</button>` : '', cap(p.sick.map(low).join(', ')))}<ul${careMore ? ' class="is-long"' : ''}>${list.map(a => careRow(a, true)).join('')}</ul>${n > list.length ? `<button type="button" class="cw-more" data-care-more>Còn ${n - list.length} việc</button>` : ''}</section>`;
+  if(p.day.length) h += `<section class="cw">${careTop(cap(p.day.map(w => low(w[0])).join(', ')), p.todo.length ? '' : careAdd(''), `${cap(p.day[0][1])}, ${p.day[0][2]}`)}${p.todo.length ? `<ul>${p.todo.slice(0, 3).map(a => careRow(a, false)).join('')}</ul>` : ''}</section>`;
+  p.next.forEach((x, i) => { h += nextHtml(x, !i, p.next.length > 1); });
   if(p.nice.length) h += `<section class="cw is-nice">${p.nice.map(([a, b]) => `<p><b>${a}</b><span>${b}</span></p>`).join('')}</section>`;
   return h;
 }
@@ -5116,7 +5163,7 @@ function treeSize(root){
 // nhịp cố định nên xong thêm việc thì n chỉ giảm. n = 0: mốc cuối, chỉ tới khi mục tiêu đã đạt.
 function nextStage(root){
   const size = treeSize(root), i = TREEV.stageOf(size), [name, at] = TREEV.STAGES[i + 1] || []; if(!name) return null;
-  const from = TREEV.STAGES[i][1], goal = at - Math.min(.004, at * .1), out = {root, name, n:0, part:Math.min(1, Math.max(0, (size - from) / (at - from)))}; if(goal > GROW_TOP) return out;
+  const from = TREEV.STAGES[i][1], goal = at - Math.min(.004, at * .1), out = {root, name, i:i + 1, n:0, part:Math.min(1, Math.max(0, (size - from) / (at - from)))}; if(goal > GROW_TOP) return out;
   const care = careOf(root), today = todayStr(), need = care.w * Math.log((1 - goal ** (1 / CARE_EASE)) / bareOf(root)) / Math.log(CARE_LEFT);
   let x = care.x, k = care.week, days = daysBetween(today, weekOf(today).to) + (care.today ? 0 : 1);
   do{ if(!days){ k = 0; days = 7; } x += CARE_TASK * (1 - CARE_FADE) * CARE_FADE ** k++; days--; out.n++; } while(x < need && out.n < 9999);
@@ -9322,24 +9369,32 @@ const PLOT = (() => {
   // Gợi ý cho cây nằm sau nút ghi chú ở góc, bấm mới hiện, để hình cây luôn trống trải.
   function tellWhy(r){ const h = careHtml(r), el = popEl.querySelector('.tree-why'); el.dataset.careOf = r.id; if(el._h !== h){ el._h = h; el.innerHTML = h; } popEl.classList.toggle('no-why', !h); popEl.querySelector('.why-btn').classList.toggle('is-need', carePlan(r).need); if(!h) openWhy(false); }
   function openWhy(on){ if(!on) careMore = false; popEl.classList.toggle('is-why', on); popEl.querySelector('.why-btn').setAttribute('aria-expanded', String(on)); }
-  // Bấm vào ô cây: cây mở rộng từ đúng chỗ ô ra giữa màn hình, chỉ để ngắm, kéo ngang để xoay. Bấm ra ngoài hoặc Esc là đóng.
+  // Khung ngắm lớn lên từ đúng ô cây, đóng thì thu về đúng ô đó: phóng đều hai chiều nên cây không méo, phần thừa của khung được che lại rồi mở dần.
+  function fly(el, open){
+    popEl.getAnimations().forEach(a => a.cancel()); if(calm.matches || !el?.isConnected) return;
+    const a = el.getBoundingClientRect(), b = popEl.getBoundingClientRect(); if(!a.width || !b.width) return;
+    const s = Math.max(a.width / b.width, a.height / b.height), ix = (b.width - a.width / s) / 2, iy = (b.height - a.height / s) / 2;
+    const small = {transform:`translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${s})`, clipPath:`inset(${iy}px ${ix}px round ${16 / s}px)`}, big = {transform:'none', clipPath:'inset(-70px round 94px)'};
+    popEl.animate(open ? [small, big] : [big, small], open ? {duration:400, easing:'cubic-bezier(.22,1,.36,1)'} : {duration:260, easing:'cubic-bezier(.4,0,.2,1)'});
+    if(open) popEl.animate([{opacity:0}, {opacity:1}], {duration:110, easing:'linear'});
+  }
+  // Bấm vào ô cây: cây mở rộng từ đúng chỗ ô ra giữa màn hình, chỉ để ngắm. Bấm ra ngoài hoặc Esc là đóng.
   function view(id, el){
     const r = nodeById(id); if(!r) return;
     hint(false); hidePop(); popNew(r, 'is-view');
     pop.view = true; pop.on = true; pop.back = document.activeElement;
-    pop.t.load(r, false); pop.t.st.yaw = 0; if(!calm.matches) pop.t.st.turn = {from:-.8, to:0, t0:performance.now() + 120, ms:1700};
+    pop.t.load(r, false); pop.t.st.yaw = 0;
     tellWhy(r); openWhy(false);
-    const a = el.getBoundingClientRect(), b = popEl.getBoundingClientRect();
     popEl.setAttribute('role', 'dialog'); popEl.setAttribute('aria-label', `Cây “${nodeName(r)}”`); popEl.tabIndex = -1;
     popEl.classList.add('show'); dim.className = 'plot-dim on is-shut'; popEl.focus({preventScroll:true});
-    if(!calm.matches) popEl.animate([{transform:`translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width},${a.height / b.height})`, opacity:.5}, {transform:'none', opacity:1}], {duration:460, easing:'cubic-bezier(.2,.85,.25,1)'});
+    pop.from = el; fly(el, true);
     last = 0; wake();
   }
   function hidePop(){
     if(!pop) return;
     const p = pop; pop = null;
     popEl.classList.remove('show'); popEl.removeAttribute('role'); popEl.removeAttribute('aria-label'); dim.classList.remove('on', 'is-shut');
-    if(p.view){ if(popEl.contains(document.activeElement)) p.back?.focus?.({preventScroll:true}); return; }
+    if(p.view){ fly(p.from, false); if(popEl.contains(document.activeElement)) p.back?.focus?.({preventScroll:true}); return; }
     if(p.ok()) p.t.finish();
     const r = p.r && nodeById(p.id), t = r && tiles.get(p.id); if(t) t.load(r, tiles.size > 1);      // ô trong vườn khớp luôn mức mới
   }
@@ -9656,52 +9711,18 @@ document.querySelector('.nav-btn[data-nav="strategy"]')?.addEventListener('click
 // Bấm lại mục Vườn khi đang ngắm một cây: về cả vườn.
 document.querySelector('.nav-btn[data-nav="garden"]')?.addEventListener('click', () => { if(ui.tab === 'garden') ui.gd = null; });
 
-// Khung ví dụ: một nhánh của tuần đang chạy (để tab Kế hoạch có việc ngay hôm nay) và một nhánh của năm sắp tới.
+// Mục tiêu mẫu của một năm: số chia hết ở mọi tầng (480 → 120 → 40 → 10 = 3 + 3 + 4). Màn demo của phần hướng dẫn và nút "Dùng khung ví dụ" cùng lấy ở đây.
+const SAMPLE = {unit:'km', year:['Chạy bộ 480 km', 480], quarter:['Chạy 120 km', 120], habit:'Chạy thành thói quen', month:['Chạy 40 km', 40], week:['Chạy 10 km', 10], tasks:[['Chạy 3 km', 3, 2, 20], ['Chạy 3 km', 3, 4, 20], ['Chạy 4 km', 4, 6, 30]]};      // việc: tên, km, thứ (0 = chủ nhật), số phút
 const seedNode = (p, t, title) => newNode(p?.id || null, title, Infinity, t);
-function seedTask(n, title, more={}){
-  const a = Object.assign(addQueueTask(title, n.id), more);
-  if(a.rep || a.date) delete a.onHoldAt;
-  if(a.rep) a.log = repOcc(a).filter(d => d < todayStr());      // các lần trước hôm nay coi như đã xong
-  return a;
-}
-// Nhánh của tuần đang chạy: năm → quý → tháng → tuần và việc của tuần đó. Trả về năm của tuần.
-function seedWeek(home){                      // không có home: dữ liệu đã có sẵn, chỉ thêm một mục tiêu ví dụ riêng
-  const add = seedNode, task = seedTask, today = todayStr(), y = workYear();
-  const wk = weekOf(today), thu = parseDate(addDays(wk.from, 3)), wy = thu.getFullYear(), wm = thu.getMonth() + 1;
-  const wq = Math.ceil(wm / 3), wi = weeksOf(wy, wm).findIndex(w => w.from === wk.from) + 1, dow = (parseDate(today).getDay() + 6) % 7 + 1;
-  const nowY = add(boxOf(wy), wy, !home ? 'Ví dụ tuần này' : wy === y ? '15 tỷ new sales' : 'Chuẩn bị xong để vào năm mới');
-  if(home) nowY.cat = 'tc';
-  const nowQ = add(nowY, wq, wy === y ? '3 tỷ new sales' : 'Có đủ khách và tài liệu cho quý 1');
-  const nowM = add(nowQ, (wm - 1) % 3 + 1, 'Pipeline 60 doanh nghiệp'), nowW = add(nowM, wi, 'Danh sách 60 DN và bộ slide pitching');
-  task(nowW, 'Gọi 20 khách tiềm năng', {rep:{k:'W', d:[...new Set([1, 2, 3, 4, 5, dow])].sort()}, startTime:'09:00', daypart:'morning', durationMinutes:60});
-  task(nowW, 'Soạn slide pitching ngành Xây dựng', {date:today, startTime:'14:00', daypart:'afternoon', durationMinutes:45});
-  task(nowW, 'Research 60 DN ngành Xây dựng', {durationMinutes:90});
-  task(nowW, 'Upload lên CRM, gắn tag ngành và phân khúc', {durationMinutes:30});
-  task(nowM, 'Rà soát pipeline', {rep:fitRep({k:'W', d:[dow]}, nowM), startTime:'16:30', daypart:'afternoon', durationMinutes:30});
-  return wy;
-}
 function seedExample(){
-  const add = seedNode, task = seedTask, today = todayStr(), y = workYear();
-  const home = boxOf(Math.max(y, nowYear() + 3));
-  Object.assign(add(home, home.t, 'Mua nhà'), {cat:'tc', desc:'Nhà sáu tầng cho cả gia đình. Tổng chi phí 8 tỷ, vốn tối thiểu 5 tỷ, vay 3 tỷ.'});
-  const wy = seedWeek(home);
-  // Năm sắp tới
-  if(wy !== y){
-    const sale = add(boxOf(y), y, '15 tỷ new sales'), cross = add(boxOf(y), y, '5 tỷ cross sale'), q1 = add(sale, 1, '3 tỷ new sales, 96 meeting');
-    sale.cat = cross.cat = 'tc';
-    [2, 3, 4].forEach(t => add(sale, t, '4 tỷ new sales'));
-    add(cross, 1, 'Có kế hoạch cross sale cho 100% khách hàng'); add(cross, 2, '2 tỷ cross sale'); add(cross, 4, '3 tỷ cross sale');
-    const m1 = add(q1, 1, '32 meeting, 150 deal trên pipeline'), w1 = add(m1, 1, '8 meeting');
-    add(q1, 2, '32 meeting, chốt 1 tỷ'); add(q1, 3, '32 meeting, chốt 2 tỷ');
-    [2, 3, 4].forEach(t => add(m1, t, '8 meeting'));
-    task(w1, 'Hẹn lịch 8 meeting');
-    task(w1, 'Gọi 20 khách tiềm năng', {rep:{k:'W', d:[1, 3, 5]}, startTime:'09:00', daypart:'morning', durationMinutes:60});
-    task(m1, 'Rà soát pipeline', {rep:{k:'M', d:[15, 31]}});
-    task(q1, 'Đối chiếu doanh số với mục tiêu quý', {rep:{k:'Q', d:[131, 228, 331]}});
-  }
-  // Việc lặp lại không gắn mục tiêu
-  const gym = addQueueTask('Tập thể dục'); delete gym.onHoldAt;
-  Object.assign(gym, {rep:{k:'D', d:[]}, log:[], from:today, startTime:'18:30', daypart:'evening', durationMinutes:30});
+  const add = seedNode, X = SAMPLE, today = todayStr(), y = workYear(), c = cycOf(4, today), live = c.y === y, at = live ? c : {q:1, m:1, w:1, from:weeksOf(y, 1)[0].from};
+  const box = boxOf(y), top = add(box, y, X.year[0]); top.cat = 'sk';
+  const [q] = [at.q, ...[1, 2, 3, 4].filter(n => n !== at.q)].map(n => add(top, n, X.quarter[0])), m0 = (at.m - 1) % 3 + 1; add(top, at.q, X.habit);
+  const [m] = [m0, ...[1, 2, 3].filter(n => n !== m0)].map(n => add(q, n, X.month[0])), weeks = weeksOf(y, at.m).map((_, i) => i + 1), [w] = [at.w, ...weeks.filter(n => n !== at.w)].map(n => add(m, n, X.week[0]));
+  X.tasks.forEach(([title, , dow, min], i) => {
+    const a = addQueueTask(title, w.id), day = live ? addDays(today, i * 2) : addDays(at.from, dow - 1); if(live && day > c.to){ a.durationMinutes = min; return; }      // tuần sắp hết thì việc còn lại nằm ở Hàng chờ
+    delete a.onHoldAt; Object.assign(a, {date:day, startTime:'18:00', daypart:'evening', durationMinutes:min});
+  });
   state.strategy.forEach(n => { if(n.parentId && n.num === undefined) autoNum(n); });
   ui.st = {view:'home', id:null};
   ui.queueOpen = true;
@@ -11718,20 +11739,21 @@ titleSoon = TT.soon;
 
 // =====================================================
 //   HƯỚNG DẪN NGƯỜI MỚI: làm thật luôn trên mục tiêu của họ, không phải xem slide.
-//   Gieo hạt = đặt mục tiêu → chọn hạt giống = bao xa → chia nhỏ năm, quý, tháng, tuần → việc của hôm nay.
+//   Gieo hạt = đặt mục tiêu → chọn hạt giống = bao xa → xem mẫu một mục tiêu năm mọc thành quý, tháng, tuần, công việc → tự chia mục tiêu của mình → việc của hôm nay.
 //   Chỉ ghi vào dữ liệu ở nút cuối, một lần (hoàn tác được). Bỏ dở thì bản nháp nằm ở ui.onb, mở lại là đúng chỗ đang làm.
 //   Tự mở khi app chưa có gì và máy này không bật đồng bộ (có đồng bộ thì vườn sẽ về từ mây).
 // =====================================================
 const ONB = (() => {
   const EX = [                                     // [mục tiêu, sau mấy năm (null = năm đang lập), việc đầu tiên]
     ['Đọc 24 cuốn sách', null, [['Chọn cuốn sách đầu tiên', 10], ['Đọc 10 trang', 20]]],
-    ['Chạy bộ 500 km', null, [['Chạy 2 km', 20], ['Ghi lại quãng đường đã chạy', 5]]],
+    ['Chạy bộ 480 km', null, [['Chạy 2 km', 20], ['Ghi lại quãng đường đã chạy', 5]]],
     ['Tiết kiệm 120 triệu', null, [['Ghi lại chi tiêu hôm nay', 10], ['Chuyển tiền vào quỹ tiết kiệm', 5]]],
-    ['Để dành 3 tỷ mua nhà', 5, [['Ghi lại chi tiêu hôm nay', 10], ['Xem giá nhà ở ba khu', 20]]]
+    ['Học 1.200 từ tiếng Anh', null, [['Học 5 từ mới', 10], ['Ôn lại từ hôm qua', 5]]]
   ];
+  const DEMO = 3, CHAIN = 4, JOBS = 5;             // số thứ tự các màn trong STEPS
   const SEEDS = [['valencia', [0, 1]], ['canh', [2]], ['xadoai', [3, 4]], ['moro', [5, 6, 7, 8, 9]], ['dongdu', [10, 15, 20]]];      // khớp với BREED_BY
   const el = document.createElement('div'); el.className = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'onbT'); el.hidden = true;
-  el.innerHTML = `<div class="onb-scene" aria-hidden="true"><div class="plot-t">${PLOT.markup}</div></div><div class="onb-main"><header><button type="button" class="st-back" data-o-back aria-label="Bước trước">‹</button><ol class="onb-bar">${'<li></li>'.repeat(4)}</ol><button type="button" class="link" data-o-off>Để sau</button></header><form class="onb-body" autocomplete="off"></form></div>`;
+  el.innerHTML = `<div class="onb-scene" aria-hidden="true"><div class="plot-t">${PLOT.markup}</div></div><div class="onb-main"><header><button type="button" class="st-back" data-o-back aria-label="Bước trước">‹</button><ol class="onb-bar">${'<li></li>'.repeat(5)}</ol><button type="button" class="link" data-o-off>Để sau</button></header><form class="onb-body" autocomplete="off"></form></div>`;
   document.body.appendChild(el);
   const body = el.querySelector('form'), calm = matchMedia('(prefers-reduced-motion: reduce)'), app = document.querySelector('.app');
   let d = null, t = null, raf = 0, last = 0, from = null;
@@ -11776,20 +11798,46 @@ const ONB = (() => {
     () => `<h1 id="onbT">Mỗi mục tiêu là một cây cam</h1><p>Đặt mục tiêu là gieo hạt. Làm xong việc mỗi ngày thì cây lớn.</p><div class="onb-go"><button type="submit" class="btn btn-primary">Gieo hạt đầu tiên</button><button type="button" class="link" data-o-have>Đã có vườn trên máy khác</button></div>`,
     () => `<h1 id="onbT">Bạn muốn đạt điều gì?</h1><p>Có con số thì app tự chia nhỏ giúp bạn.</p><input class="onb-in" data-o="goal" maxlength="160" value="${esc(d.goal)}" placeholder="Ví dụ: Đọc 24 cuốn sách" aria-label="Mục tiêu" enterkeyhint="next"><div class="onb-ex">${EX.map(([x], i) => `<button type="button" data-o-ex="${i}" aria-pressed="${x === d.goal}">${esc(x)}</button>`).join('')}</div>${foot('Tiếp')}`,
     () => { const a = nowYear(), now = breedOf(d.y); return `<h1 id="onbT">Chọn hạt giống</h1><p>Mục tiêu càng xa thì giống cam càng quý.</p><div class="onb-seeds" role="radiogroup" aria-labelledby="onbT">${SEEDS.map(([k, l]) => { const on = k === now, tier = GARDEN.KINDS[k].tier; return `<div class="onb-seed${on ? ' on' : ''}" style="--g:${GARDEN.KINDS[k].seed}"><button type="button" role="radio" aria-checked="${on}" data-o-y="${on ? d.y : a + (l.includes(workYear() - a) ? workYear() - a : l[0])}"><i aria-hidden="true"></i><span><b>${BREEDS[k].name}</b><small>${esc(BREEDS[k].from)}</small></span><em data-tier="${tier}">${TIERS[tier]}</em><u>${l.length > 1 ? k === 'dongdu' ? `Từ ${a + l[0]}` : `${a + l[0]}–${a + l.at(-1)}` : a + l[0]}</u></button>${on && l.length > 1 ? `<div class="onb-ys" role="group" aria-label="Năm đạt mục tiêu">${l.map(n => `<button type="button" data-o-y="${a + n}" aria-pressed="${a + n === d.y}">${a + n}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>${foot('Tiếp')}`; },
-    () => { const l = rungs(); return `<h1 id="onbT">Chia nhỏ tới từng tuần</h1><p>Chỉ cần đặt cho kỳ gần nhất. Các kỳ sau đặt dần khi review.</p><ol class="onb-steps"><li class="l1"><span>${d.y}</span><b>${esc(d.goal)}</b></li>${l.map((r, i) => `<li class="l${r.lvl}" style="--i:${i + 1}"><span>${r.lab}</span><input data-o-r="${r.k}" maxlength="160" value="${esc(r.v)}" placeholder="${esc(r.ask)}" aria-label="${esc(r.ask)}" enterkeyhint="next"></li>`).join('')}</ol><p class="onb-hint"${l.every(r => r.v.trim()) ? ' hidden' : ''}>Ô để trống sẽ lấy theo dòng ngay trên.</p>${foot('Tiếp')}`; },
+    () => `<h1 id="onbT">Từ mục tiêu đến công việc cụ thể</h1><p>Mục tiêu mẫu của năm ${d.y > workYear() ? workYear() : d.y}</p><div class="dm"></div><div class="onb-go"><button type="submit" class="btn btn-primary">Chia nhỏ mục tiêu của bạn</button><button type="button" class="link" data-o-again>Xem lại</button></div>`,
+    () => { const l = rungs(); return `<h1 id="onbT">Chia nhỏ mục tiêu của bạn</h1><p>Chỉ cần đặt cho kỳ gần nhất. Các kỳ sau đặt dần khi review.</p><ol class="onb-steps"><li class="l1"><span>${d.y}</span><b>${esc(d.goal)}</b></li>${l.map((r, i) => `<li class="l${r.lvl}" style="--i:${i + 1}"><span>${r.lab}</span><input data-o-r="${r.k}" maxlength="160" value="${esc(r.v)}" placeholder="${esc(r.ask)}" aria-label="${esc(r.ask)}" enterkeyhint="next"></li>`).join('')}</ol><p class="onb-hint"${l.every(r => r.v.trim()) ? ' hidden' : ''}>Ô để trống sẽ lấy theo dòng ngay trên.</p>${foot('Tiếp')}`; },
     () => { fillJobs(); return `<h1 id="onbT">${d.date === todayStr() ? 'Hôm nay' : 'Ngày mai'} bắt đầu bằng việc gì?</h1><p>Việc nhỏ thôi, làm xong được ngay trong ngày.</p><ul class="onb-jobs">${d.jobs.map((j, i) => `<li><input data-o-j="${i}" maxlength="240" value="${esc(j.t)}" placeholder="${i ? 'Thêm một việc nữa' : 'Ví dụ: Đọc 10 trang'}" aria-label="Việc ${i + 1}" enterkeyhint="done"><input type="time" data-o-s="${i}" value="${j.s}" aria-label="Giờ bắt đầu việc ${i + 1}"><select data-o-m="${i}" aria-label="Thời lượng việc ${i + 1}">${[...new Set([5, 10, 15, 20, 30, 45, 60, 90, j.m])].sort((a, b) => a - b).map(m => `<option value="${m}"${m === j.m ? ' selected' : ''}>${m}'</option>`).join('')}</select></li>`).join('')}</ul>${d.jobs.length < 3 ? '<button type="button" class="link" data-o-more>＋ Thêm việc</button>' : ''}${foot('Gieo hạt')}`; }
   ];
+  // ----- Màn demo: sơ đồ một mục tiêu năm mọc dần từ trái sang phải, rồi ba việc được tick và số chạy ngược lên tới năm. Dừng ở khung cuối, thấy trọn cả chuỗi. -----
+  let demoT = [];
+  function demo(){
+    const box = body.querySelector('.dm'); demoT.forEach(clearTimeout); demoT = []; if(!box) return;
+    const X = SAMPLE, y = Math.min(d.y, workYear()), slim = box.clientWidth < 860, still = calm.matches, km = (v, to) => `${fmtNum(v)}/${fmtNum(to)} ${X.unit}`;
+    const N = [{id:'y', lvl:1, r:0, k:String(y), t:X.year[0], to:X.year[1]}, {id:'q1', up:'y', lvl:2, r:0, k:'Quý 1', t:X.quarter[0], to:X.quarter[1], kind:'Định lượng'}, {id:'h', up:'y', lvl:2, r:1, k:'Quý 1', t:X.habit, kind:'Định tính'},
+      ...[2, 3, 4].map(q => ({id:'q' + q, up:'y', lvl:2, r:q, k:`Quý ${q}`, t:X.quarter[0], to:X.quarter[1], more:1})),
+      ...(slim ? [1, 2] : [1, 2, 3]).map(m => ({id:'m' + m, up:'q1', lvl:3, r:m - 1, k:slim && m > 1 ? 'Tháng 2–3' : `Tháng ${m}`, t:X.month[0], to:X.month[1], more:m > 1})),
+      ...(slim ? [1, 2] : [1, 2, 3, 4]).map(w => ({id:'w' + w, up:'m1', lvl:4, r:w - 1, k:slim && w > 1 ? 'Tuần 2–4' : `Tuần ${w}`, t:X.week[0], to:X.week[1], more:w > 1})),
+      ...X.tasks.map((a, i) => ({id:'t' + i, up:'w1', lvl:5, r:i, k:DOW_S[a[2]], t:a[0], v:a[1]}))];
+    const START = [0, .1, .8, 1.8, 2.7, 3.6], at = Object.fromEntries(N.map(n => [n.id, n])), W = box.clientWidth, gap = 46, cw = (W - gap * 4) / 5, ch = 65, head = 28, rp = Math.max(72, Math.min(96, (box.clientHeight - head - ch) / 4)), rh = 38, dent = 16;
+    if(slim) ['y', 'q1', 'm1', 'w1', 't0', 't1', 't2', 'w2', 'm2', 'h', 'q2', 'q3', 'q4'].forEach((id, i) => Object.assign(at[id], {x:(at[id].lvl - 1) * dent, y:i * rh, w:W - (at[id].lvl - 1) * dent, h:rh - 6}));
+    else N.forEach(n => Object.assign(n, {x:(n.lvl - 1) * (cw + gap), y:head + n.r * rp, w:cw, h:ch}));
+    N.forEach(n => { n.d = START[n.lvl] + n.r * .12; });
+    const line = n => { const p = at[n.up], b = n.y + n.h / 2; if(slim){ const x = p.x + 7; return `M${x} ${p.y + p.h}V${b - 6}q0 6 6 6H${n.x}`; } const a = p.y + p.h / 2, x0 = p.x + p.w, xm = x0 + gap / 2; return Math.abs(b - a) < 1 ? `M${x0} ${a}H${n.x}` : `M${x0} ${a}H${xm - 8}q8 0 8 8V${b - 8}q0 8 8 8H${n.x}`; };
+    const names = slim ? [] : ['Mục tiêu năm', 'Mục tiêu quý', 'Mục tiêu tháng', 'Mục tiêu tuần', 'Công việc'];
+    box.className = `dm${slim ? ' is-slim' : ''}${still ? ' is-still' : ''}`; box.style.height = slim ? 13 * rh + 'px' : '';
+    box.innerHTML = `<svg class="dm-l" width="${W}" height="${slim ? 13 * rh : head + rp * 4 + ch}" aria-hidden="true">${N.filter(n => n.up).map(n => `<path class="l${n.lvl}" pathLength="1" style="--d:${n.d - .3}s" d="${line(n)}"/>`).join('')}${N.filter(n => n.up && /^(q1|m1|w1|t\d)$/.test(n.id)).map(n => `<path class="dm-f" data-f="${n.id}" pathLength="1" d="${line(n)}"/>`).join('')}</svg>${names.map((s, i) => `<b class="dm-h l${i + 1}" style="left:${i * (cw + gap)}px;width:${cw}px;--d:${START[i + 1]}s">${s}</b>`).join('')}${N.map(n => `<div class="dm-n l${n.lvl}${n.more ? ' is-more' : ''}" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--d:${n.d}s">${n.lvl === 5 ? '<i class="dm-tick"></i>' : ''}<span class="dm-k">${n.k}</span><strong>${esc(n.t)}</strong>${n.kind ? `<em>${n.kind}</em>` : ''}${slim || n.lvl === 5 ? '' : n.to ? `<span class="dm-p"><i></i></span><small>${km(0, n.to)}</small>` : '<small class="is-own">Tự đánh giá cuối quý</small>'}</div>`).join('')}`;
+    const put = i => {                              // xong việc thứ i: tick, rồi con số chạy ngược từ tuần lên năm
+      const v = X.tasks.slice(0, i + 1).reduce((n, a) => n + a[1], 0), hot = (q, wait) => demoT.push(setTimeout(() => { const f = box.querySelector(`[data-f="${q}"]`); if(!f) return; f.classList.remove('on'); void f.getBoundingClientRect(); f.classList.add('on'); }, still ? 0 : wait));
+      box.querySelector(`[data-n="t${i}"]`).classList.add('is-done'); if(!still) hot('t' + i, 0);
+      ['w1', 'm1', 'q1', 'y'].forEach((id, k) => { const el = box.querySelector(`[data-n="${id}"]`), n = at[id]; if(!still && k < 3) hot(id, 170 * (k + 1)); demoT.push(setTimeout(() => { const p = el.querySelector('.dm-p i'), s = el.querySelector('small'); if(p) p.style.width = Math.max(3, v / n.to * 100) + '%'; if(s) s.textContent = km(v, n.to); if(!still){ el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); } }, still ? 0 : 170 * (k + 1))); });
+    };
+    X.tasks.forEach((_, i) => still ? put(i) : demoT.push(setTimeout(put, 5000 + i * 1000, i)));
+  }
   const foot = t => `<div class="onb-go"><button type="submit" class="btn btn-primary">${t}</button></div>`;
   function keep(){ ui.onb = {...ui.onb, d}; saveUI(); }
   function draw(focus=true){
     el.dataset.step = d.step; body.innerHTML = STEPS[d.step](); body.scrollTop = 0;
     el.querySelector('[data-o-back]').hidden = !d.step; el.querySelector('.onb-bar').hidden = !d.step;
     el.querySelectorAll('.onb-bar li').forEach((li, i) => { li.className = i < d.step ? 'on' : ''; li.toggleAttribute('aria-current', i === d.step - 1); });
-    ready(); scene(); keep();
-    if(focus) setTimeout(() => (body.querySelector(d.step === 1 || d.step === 4 ? 'input' : '[type="submit"]'))?.focus({preventScroll:true}), 40);
+    ready(); scene(); keep(); demo();
+    if(focus) setTimeout(() => (body.querySelector(d.step === 1 || d.step === JOBS ? 'input' : '[type="submit"]'))?.focus({preventScroll:true}), 40);
   }
-  const ready = () => { body.querySelector('[type="submit"]').disabled = d.step === 1 && !d.goal.trim() || d.step === 4 && !d.jobs.some(j => j.t.trim()); };
-  function go2(n){ if(n === 3 && d.key !== `${d.goal}|${d.y}`){ d.key = `${d.goal}|${d.y}`; d.own = {}; d.jobs = null; } d.step = n; draw(); }      // đổi mục tiêu hoặc năm thì chia lại từ đầu
+  const ready = () => { body.querySelector('[type="submit"]').disabled = d.step === 1 && !d.goal.trim() || d.step === JOBS && !d.jobs.some(j => j.t.trim()); };
+  function go2(n){ if(n === DEMO && d.key !== `${d.goal}|${d.y}`){ d.key = `${d.goal}|${d.y}`; d.own = {}; d.jobs = null; } d.step = n; draw(); }      // đổi mục tiêu hoặc năm thì chia lại từ đầu
   function scene(){
     const kind = breedOf(d.y); t ||= PLOT.tile(el.querySelector('.plot-t'), 'onb');
     if(d.shown !== kind || !t.st.tree){ d.shown = kind; t.load({id:'onb-' + kind, t:d.y, parentId:null, title:'', createdAt:new Date().toISOString()}, false); }
@@ -11802,12 +11850,12 @@ const ONB = (() => {
   }
   function open(o={}){
     if(!el.hidden) return;
-    d = {step:0, goal:'', y:workYear(), own:{}, jobs:null, key:'', ...(o.fresh ? {} : ui.onb?.d)}; d.shown = null;
+    d = {step:0, goal:'', y:workYear(), own:{}, jobs:null, key:'', ...(o.fresh ? {} : ui.onb?.d)}; d.shown = null; if(!d.v){ d.v = 2; if(d.step >= DEMO) d.step++; }      // bản nháp cũ chưa có màn demo
     if(d.y < nowYear()) d.y = workYear();
     if(o.step && !d.step) d.step = o.step;
     TIP.hide(); from = document.activeElement; el.hidden = false; app.inert = true; document.documentElement.classList.add('is-onb'); void el.offsetWidth; el.classList.add('open'); draw();
   }
-  function close(){ if(el.hidden) return; el.classList.remove('open'); el.hidden = true; app.inert = false; document.documentElement.classList.remove('is-onb'); cancelAnimationFrame(raf); raf = 0; if(from?.isConnected) from.focus?.({preventScroll:true}); }
+  function close(){ if(el.hidden) return; demoT.forEach(clearTimeout); demoT = []; el.classList.remove('open'); el.hidden = true; app.inert = false; document.documentElement.classList.remove('is-onb'); cancelAnimationFrame(raf); raf = 0; if(from?.isConnected) from.focus?.({preventScroll:true}); }
   function later(){ ui.onb = {...ui.onb, off:1, d}; saveUI(); close(); }
   function plant(){
     const l = rungs(), n = near(), c = week(), val = k => l.find(r => r.k === k)?.val, box = boxOf(d.y), g = newNode(box.id, d.goal.trim(), Infinity, d.y), made = [g], fresh = childrenOf(box.id).length === 1;
@@ -11822,7 +11870,7 @@ const ONB = (() => {
     if(fresh) sowNew(null, box.id);
     TIP.scan();
   }
-  body.addEventListener('submit', e => { e.preventDefault(); if(body.querySelector('[type="submit"]').disabled) return; if(d.step === 1) d.goal = d.goal.trim(); if(d.step < 4) go2(d.step + 1); else plant(); });
+  body.addEventListener('submit', e => { e.preventDefault(); if(body.querySelector('[type="submit"]').disabled) return; if(d.step === 1) d.goal = d.goal.trim(); if(d.step < JOBS) go2(d.step + 1); else plant(); });
   body.addEventListener('input', e => {
     const s = e.target.dataset;
     if(s.o === 'goal'){ d.goal = e.target.value; body.querySelectorAll('[data-o-ex]').forEach(b => b.setAttribute('aria-pressed', EX[b.dataset.oEx][0] === d.goal)); }
@@ -11840,13 +11888,14 @@ const ONB = (() => {
   el.addEventListener('click', e => {
     const b = e.target.closest('button'), s = b?.dataset; if(!b) return;
     if('oBack' in s) go2(d.step - 1);
+    else if('oAgain' in s) demo();
     else if('oOff' in s) later();
     else if('oHave' in s){ later(); go('settings'); if($('setSync')) $('setSync').open = true; ($('syncCodeIn')?.offsetParent ? $('syncCodeIn') : $('exportBtn'))?.scrollIntoView({block:'center'}); if($('syncCodeIn')?.offsetParent) $('syncCodeIn').focus({preventScroll:true}); }
     else if(s.oEx){ const x = EX[s.oEx]; d.goal = x[0]; d.y = x[1] ? nowYear() + x[1] : workYear(); draw(false); body.querySelector('[type="submit"]').focus({preventScroll:true}); }
     else if(s.oY){ d.y = Number(s.oY); draw(false); (body.querySelector(`.onb-ys [data-o-y="${d.y}"]`) || body.querySelector('[aria-checked="true"]')).focus({preventScroll:true}); }
     else if('oMore' in s){ d.jobs.push({t:'', m:15}); draw(false); body.querySelector(`[data-o-j="${d.jobs.length - 1}"]`).focus(); }
   });
-  window.addEventListener('resize', () => { if(!el.hidden) scene(); });
+  window.addEventListener('resize', () => { if(!el.hidden){ scene(); demo(); } });
   const empty = () => !state.strategy.length && !state.activities.length;
   let auto = false;
   return {open, get on(){ return !el.hidden; }, escape(){ if(el.hidden) return false; later(); return true; },
