@@ -12802,7 +12802,8 @@ const ROOTS = (() => {
     const n = b.kids.length, r = rng(seedNo(b.id)), up = b.lvl ? 30 : 50, side = [up, n > 1 ? up + 44 : up], tall = wide() ? b.lvl ? 600 : 620 : b.lvl ? 520 : 400, sub = clamp((tall - 40) / (n < 2 ? 1 : (n + 1) / 2) - 104, 58, 210); let at = 0, start = n === 1 ? 1 : 0;
     b.r = r; b.wig = [4 + r() * 4, r() * 6, 150 + r() * 60];
     b.kids.forEach((k, i) => {
-      const j = (i + start) % 2; k.lines = k.name ? text(k.name, `650 14px ${MFONT}`, TXT, k.lvl === 1 ? 3 : 2) : []; k.lab = (k.meta || k.pct !== undefined && !k.task ? 17 : 0) + k.lines.length * 18;
+      const q = i + start, j = b.lvl === 1 ? (q >> 1) % 2 ? 1 - q % 2 : q % 2 : q % 2;      // các quý đi theo chiều kim đồng hồ: trái trên, phải trên, phải dưới, trái dưới
+      k.lines = k.name ? text(k.name, `650 14px ${MFONT}`, TXT, k.lvl === 1 ? 3 : 2) : []; k.lab = (k.meta || k.pct !== undefined && !k.task ? 17 : 0) + k.lines.length * 18;
       at = Math.max(at + (i ? 16 : 0), side[j] + k.lab + 4); k.at = at; k.side = j ? 1 : -1; k.ox = k.side * (COL + (r() - .5) * 8); k.oy = at + D_ + r() * 6;
       k.s = k.n ? Math.min(TXT / (HW * 2), sub / k.H) : 1; side[j] = k.oy + (k.n ? k.s * k.H : 16) + 20;
     });
