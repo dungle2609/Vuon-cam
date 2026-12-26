@@ -1649,7 +1649,7 @@ section > .plot{margin-bottom:14px}
 .plot.has-more{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)) 52px}
 .plot-more{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font-family:var(--font-display);font-size:16px;font-weight:800}
 .plot-more:hover{background:var(--surface-2)}
-/* Cảnh cũ chụp lại lúc máy quay lướt sang cây năm khác */
+/* Lớp vẽ cú xoay sang cây khác, nằm trên cảnh thật rồi tan */
 .plot-t canvas.plot-ghost{pointer-events:none}
 /* Tiến độ năm chạy chậm nên chỉ còn một dòng mảnh: tên, thanh, phần trăm, bóng đèn. Năm càng xa càng gọn (is-gan → is-vua → is-xa). */
 @media (min-width:761px){
@@ -9942,7 +9942,7 @@ function khung(g, st) {
   b.trees = [hit(null, st.L, ox, st.gy, 1, s), ...rows.map(q => hit(q.id, q.L, q.x, q.y, q.f, s * q.f))].sort((p, q) => q.z - p.z);
   return b;
 }
-/* ----- Đổi cây kiểu xoay (điện thoại): máy quay đứng tại chỗ rồi quay người sang cây kề bên, như xem ảnh 360 độ -----
+/* ----- Đổi cây kiểu xoay: máy quay đứng tại chỗ rồi quay người sang cây khác, như xem ảnh 360 độ -----
    Vẽ lại cả cảnh ở từng góc quay thì nặng máy, nên cảnh trước và cảnh sau được tách sẵn thành: dải đất cùng mây cỏ (một tấm), và từng cây (mỗi cây một tấm nhỏ).
    Lúc quay, trời vẽ thẳng, mặt trời lướt từ chỗ cũ sang chỗ mới, dải đất trượt theo góc quay, các cây đi trên một vòng tròn quanh người xem: tới gần thì to, qua hai bên thì nhỏ lại. */
 function tachCanh(st) {                                     // st: cảnh vừa vẽ xong
@@ -9958,17 +9958,20 @@ function tachCanh(st) {                                     // st: cảnh vừa 
   return { st: { ...st }, own, dat, cay, nguon: [choDung(st, A.tr, 0, 1), choDung(st, A.sun, 1, 1)], chinh: choDung(st, A.alt > -6 ? A.sun : A.tr, A.alt > -6 ? 1 : 0, A.alt > -6 ? A.sang : A.trang) };
 }
 const GOC = { F: .8, ke: Math.atan(.36 / .8) };             // F: tiêu cự so với bề ngang màn hình · ke: hai cây kề nhau cách nhau góc này
-/* Vẽ cảnh giữa hai lần dừng. p: 0 = cảnh a, 1 = cảnh b · huong: 1 = quay sang phải · xa: cây tới không đứng sẵn trong cảnh a nên quay xa gấp đôi. Trả về chỗ của từng cây để đặt nhãn: [{a, b, x, y, top, u}] */
+/* Vẽ cảnh giữa hai lần dừng. p: 0 = cảnh a, 1 = cảnh b · huong: 1 = quay sang phải · xa: cây tới không đứng sẵn trong cảnh a nên quay xa gấp đôi.
+   Máy tính: a.chu, b.chu là cây đang chăm của mỗi cảnh. Các cây rải khắp màn hình nên cây nào có ở cả hai cảnh thì đi thẳng từ chỗ cũ sang chỗ mới, góc quay bằng đúng quãng cây tới phải đi. Trả về chỗ của từng cây để đặt nhãn: [{a, b, x, y, top, u}] */
 function xoayVuon(g, a, b, p, huong, xa) {
-  const q = b.st, { W, H, dpr, k } = q, A = air(), S = A.S, c = W / 2, F = W * GOC.F, h = Math.atan(c / F), di = GOC.ke * (xa ? 2 : 1), quay = Math.min(di, 2 * h - .3), goc = x => Math.atan((x - c) / F), ra = o => c + F * Math.tan(clamp(o, -1.35, 1.35)), e = smooth(0, 1, p);
+  const q = b.st, { W, H, dpr, k } = q, A = air(), S = A.S, c = W / 2, F = W * GOC.F, h = Math.atan(c / F), goc = x => Math.atan((x - c) / F), giua = n => n.cay.find(o => o.giua), tim = (n, id) => n.cay.find(o => (o.giua ? n.chu : o.id) === id), nhin = b.chu && tim(a, b.chu), doi = nhin ? huong * (goc(nhin.x) - goc(giua(b).x)) : 0,
+    di = b.chu ? clamp(doi > .1 ? doi : GOC.ke * 1.4, GOC.ke, 2 * h - .3) : GOC.ke * (xa ? 2 : 1), quay = Math.min(di, 2 * h - .3), ra = o => c + F * Math.tan(clamp(o, -1.35, 1.35)), e = smooth(0, 1, p);
   const nguon = [0, 1].map(i => { const u = a.nguon[i], v = b.nguon[i]; return { ...v, x: mix(u.x, v.x, e), y: mix(u.y, v.y, e), dir: mix(u.dir, v.dir, e) }; }), T = { ...q, nguon, yaw: undefined }, gy = mix(a.st.gy - a.st.lift, b.st.gy - b.st.lift, e), dust = mood.d, gloom = smooth(.5, 3.4, mood.s) * (1 - dust), haze = Math.max(gloom, .9 * dust * CHINH.nangHan.mu);
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; nenTroi(g, T, A, gy); moTroi(g, T, A, nguon[1], gy, haze, dust);
+  const D = g.canvas.width === b.dat.width ? dpr : g.canvas.width / W;      // màn hình lớn: lớp xoay vẽ thưa điểm hơn cảnh thật cho nhẹ máy
+  g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; nenTroi(g, T, A, gy); moTroi(g, T, A, nguon[1], gy, haze, dust);
   // dải đất: cảnh a trượt ra, cảnh b trượt vào, chỗ giao nhau tan vào nhau và cũng đi theo góc quay
-  const cw = 6, giao = Math.min(p, 1 - p) * (2 * h - quay), tam = h * (1 - 2 * p), rim = (n, x) => { const u = x / W, y0 = n.st.gy - n.st.lift; return (1 - u) * (1 - u) * (y0 + 22 * k) + 2 * u * (1 - u) * (y0 - 44 * k) + u * u * (y0 + 22 * k); };
+  const cw = Math.max(6, Math.round(W / 220)), giao = Math.min(p, 1 - p) * (2 * h - quay), tam = h * (1 - 2 * p), rim = (n, x) => { const u = x / W, y0 = n.st.gy - n.st.lift, k = n.st.k; return (1 - u) * (1 - u) * (y0 + 22 * k) + 2 * u * (1 - u) * (y0 - 44 * k) + u * u * (y0 + 22 * k); };
   const cot = (n, lech, x, w, low) => {                     // một cột của cảnh n nhìn từ góc quay hiện tại; low: phần từ chân cỏ trở xuống
-    const x0 = clamp(ra(goc(x) + lech), 0, W - 1), x1 = clamp(ra(goc(x + cw) + lech), x0 + .5, W), sx = (x0 + x1) / 2, r0 = rim(n, sx), r1 = mix(rim(a, x + cw / 2), rim(b, x + cw / 2), e), v = Math.max(1, Math.cos(goc(sx)) / Math.cos(goc(x + cw / 2))), cat = r0 - 26 * k, d = n.dat, dx = Math.round(x * dpr), dw = Math.round((x + cw) * dpr) - dx;
+    const x0 = clamp(ra(goc(x) + lech), 0, W - 1), x1 = clamp(ra(goc(x + cw) + lech), x0 + .5, W), sx = (x0 + x1) / 2, r0 = rim(n, sx), r1 = mix(rim(a, x + cw / 2), rim(b, x + cw / 2), e), v = Math.max(1, Math.cos(goc(sx)) / Math.cos(goc(x + cw / 2))), cat = r0 - 26 * k, d = n.dat, dx = Math.round(x * D), dw = Math.round((x + cw) * D) - dx;
     if (w <= .004) return; g.globalAlpha = w; const toi = low ? Math.max(H, r1 + (H - r0) * v) : r1 + (cat - r0) * v, tu = low ? r1 + (cat - r0) * v : r1 - r0 * v;
-    if (low) g.drawImage(d, x0 * dpr, cat * dpr, (x1 - x0) * dpr, (H - cat) * dpr, dx, tu * dpr, dw, (toi - tu) * dpr); else g.drawImage(d, x0 * dpr, 0, (x1 - x0) * dpr, cat * dpr, dx, tu * dpr, dw, (toi - tu) * dpr);
+    if (low) g.drawImage(d, x0 * dpr, cat * dpr, (x1 - x0) * dpr, (H - cat) * dpr, dx, tu * D, dw, (toi - tu) * D); else g.drawImage(d, x0 * dpr, 0, (x1 - x0) * dpr, cat * dpr, dx, tu * D, dw, (toi - tu) * D);
   };
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   for (let x = 0; x < W; x += cw) {
@@ -9977,10 +9980,14 @@ function xoayVuon(g, a, b, p, huong, xa) {
   }
   g.restore(); g.globalAlpha = 1; riaToi(g, T, S, gloom);
   // các cây: cây đang xem lùi sang bên, cây kề tiến vào giữa, cây khác đi ra hoặc đi vào từ ngoài mép
-  const giua = n => n.cay.find(o => o.giua), ben = (n, i) => !xa && n.cay.find(o => o.ben === i), cap = [], mo = o => ({ ...o, m: o.m * .86 });
+  const ben = (n, i) => !xa && n.cay.find(o => o.ben === i), cap = [], mo = o => ({ ...o, m: o.m * .86 });
   const cu = giua(a), moi = giua(b), cu2 = ben(b, -huong), moi2 = ben(a, huong), lech = (o, d) => ({ ...mo(o), x: ra(goc(o.x) + d) });
-  cap.push([cu, cu2 || { ...lech(cu, -huong * di), m: cu.m * .5, y: cu.y - (cu.y - gy) * .5 }, cu, cu2 || null], [moi2 || { ...lech(moi, huong * di), m: moi.m * .5, y: moi.y - (moi.y - gy) * .5 }, moi, moi2 || null, moi]);
-  a.cay.forEach(o => { if (o !== cu && o !== moi2) cap.push([o, lech(o, -huong * di), o, null]); }); b.cay.forEach(o => { if (o !== moi && o !== cu2) cap.push([lech(o, huong * di), o, null, o]); });
+  if (b.chu) for (const id of new Set([...a.cay, ...b.cay].map(o => o.id || (o === cu ? a.chu : b.chu)))) {      // chỗ mới nằm ngược chiều quay (từ cây cuối vòng về cây đầu) thì cây ra ở mép này rồi vào lại ở mép kia
+    const u = tim(a, id), v = tim(b, id); if (u && v && huong * (goc(v.x) - goc(u.x)) < .05) { cap.push([u, v, u, v]); continue; }
+    if (u) cap.push([u, lech(u, -huong * di), u, null]); if (v) cap.push([lech(v, huong * di), v, null, v]);
+  }
+  else cap.push([cu, cu2 || { ...lech(cu, -huong * di), m: cu.m * .5, y: cu.y - (cu.y - gy) * .5 }, cu, cu2 || null], [moi2 || { ...lech(moi, huong * di), m: moi.m * .5, y: moi.y - (moi.y - gy) * .5 }, moi, moi2 || null, moi]);
+  if (!b.chu) { a.cay.forEach(o => { if (o !== cu && o !== moi2) cap.push([o, lech(o, -huong * di), o, null]); }); b.cay.forEach(o => { if (o !== moi && o !== cu2) cap.push([lech(o, huong * di), o, null, o]); }); }
   const ve = cap.map(([u, v, o, n]) => { const w = o === cu || n === moi ? .5 - .5 * Math.cos(Math.PI * p) : p, m = Math.exp(mix(Math.log(u.m), Math.log(v.m), w)); return { a: o, b: n, x: ra(mix(goc(u.x), goc(v.x), p)), y: mix(u.y, v.y, w), m, L: u.L, top: mix(u.top, v.top, w) }; }).sort((x, y) => x.m - y.m);
   const chinh = { ...b.chinh, x: mix(a.chinh.x, b.chinh.x, e), dir: mix(a.chinh.dir, b.chinh.dir, e) }, own = { ...b.own, sun: chinh };
   for (const o of ve) {
@@ -13027,19 +13034,19 @@ const PLOT = (() => {
     if(me) ben.forEach(b => { if(Math.abs(me.X - b.X) < me.nua + b.nua + 6 && me.Y > b.Y - b.cao - 6 && me.Y - me.cao < b.Y + 6) nang = Math.max(nang, me.Y - b.Y + b.cao + 6); });      // các cây còn là hạt thì ba nhãn ngang hàng nhau: nhãn ở giữa nhích lên cho khỏi đè
     const cao = me ? Math.max(0, Math.min(nang, me.Y - me.cao - 2)) : 0; t.low.style.translate = cao ? `0 ${-cao.toFixed(1)}px` : '';
   }
-  // ----- Điện thoại: sang cây khác là máy quay xoay người, cả khu vườn quay theo (xem xoayVuon ở canh/khung-hinh.js) -----
+  // ----- Sang cây khác là máy quay xoay người, cả khu vườn quay theo (xem xoayVuon ở canh/khung-hinh.js) -----
   //   Cảnh thật bên dưới đổi sang cây mới ngay từ đầu; lớp phủ .plot-ghost vẽ cú xoay từ cảnh cũ sang cảnh mới rồi tan. Vuốt thì xoay theo ngón tay, buông sớm thì quay về.
   let xoay = null;                                         // {t, a, b: cảnh trước và sau, p: đã xoay được bao nhiêu, huong, xa, tu: cây cũ, het: lúc nào xoay xong, mo: xong thì mở cây ra}
-  function quay(id, tay, ms = 820){
+  function quay(id, tay, ms = 820, chieu = 0){              // chieu: quay sang phải (1) hay sang trái (-1); không ghi thì tự chọn đường gần
     if(xoay) xong();
     const t = cay1(), [truoc, sau] = haiBen(lead), all = vong(), i = all.findIndex(r => r.id === lead), j = all.findIndex(r => r.id === id), n = all.length; if(j < 0 || i === j) return false;
     if(i < 0 || !t?.low || !t.vung || calm.matches || ui.tab !== 'plan' || document.hidden || covered() || ROOTS.cover || DAYS.on){ lead = id; show(); return true; }
     if(t.tending()){ t.finish(); nurse = null; }
-    const huong = sau?.id === id ? 1 : truoc?.id === id ? -1 : (j - i + n) % n <= n / 2 ? 1 : -1, xa = sau?.id !== id && truoc?.id !== id, a = GARDEN.tachCanh(t.st), [cv0, wx] = t.el.querySelectorAll('canvas');
-    const cu = new Map([...signs.children, t.low].map(el => { const c = el.cloneNode(true); c.classList.add('is-cu'); c.setAttribute('aria-hidden', 'true'); c.inert = true; delete c.dataset.plotLead; c._w = el._w; c._h = el._h; return [el === t.low ? null : el.dataset.plotLead, c]; }));
+    const rong = !phone.matches, huong = chieu || (rong ? j > i ? 1 : -1 : sau?.id === id ? 1 : truoc?.id === id ? -1 : (j - i + n) % n <= n / 2 ? 1 : -1), xa = sau?.id !== id && truoc?.id !== id, a = GARDEN.tachCanh(t.st), [cv0, wx] = t.el.querySelectorAll('canvas');
+    const cu = new Map((rong ? [] : [...signs.children, t.low]).map(el => { const c = el.cloneNode(true); c.classList.add('is-cu'); c.setAttribute('aria-hidden', 'true'); c.inert = true; delete c.dataset.plotLead; c._w = el._w; c._h = el._h; return [el === t.low ? null : el.dataset.plotLead, c]; }));
     const x = xoay = {t, a, cu, huong, xa, wx, tu:lead, p:0, raf:0, het:0}; lead = id; show(); t.stain(); t.step(performance.now(), 0, 0);
-    x.b = GARDEN.tachCanh(t.st); x.moi = new Map([...signs.children].map(el => [el.dataset.plotLead, el]).concat([[null, t.low]]));
-    x.cv = document.createElement('canvas'); x.cv.className = 'plot-ghost'; x.cv.width = cv0.width; x.cv.height = cv0.height; x.g = x.cv.getContext('2d'); win.append(...cu.values());
+    x.b = GARDEN.tachCanh(t.st); if(rong){ a.chu = x.tu; x.b.chu = id; } x.moi = new Map(rong ? [] : [...signs.children].map(el => [el.dataset.plotLead, el]).concat([[null, t.low]]));
+    x.cv = document.createElement('canvas'); x.cv.className = 'plot-ghost'; { const f = Math.min(1, Math.sqrt(2e6 / (cv0.width * cv0.height))); x.cv.width = Math.round(cv0.width * f); x.cv.height = Math.round(cv0.height * f); } x.g = x.cv.getContext('2d'); win.append(...cu.values());
     veXoay(0); t.el.append(x.cv); wx.style.opacity = 0; if(!tay) chay(1, xa ? ms * 1.2 : ms); return true;
   }
   function veXoay(p){
@@ -13060,47 +13067,27 @@ const PLOT = (() => {
   }
   // Chạm một cái vào cây bên cạnh hay nhãn của nó: xoay sang cây đó. Chạm vào cây đang xem: lá rung. Chạm đúp: mở giao diện riêng của cây.
   let cham = {luc:0, id:null};
+  function cayTai(x, y){                                   // điểm này của cảnh nằm trên cây nào
+    const t = cay1(), st = t.st, gan = q => Math.hypot(x - q.x, y - q.y) < Math.max(q.r * 1.1, 30) || Math.abs(x - q.x) < Math.max(q.r * .6, 24) && y > q.y && y < q.foot + 14, me = {x:st.ox, y:st.gy - (GARDEN.at(GARDEN.DIM.H, st.L) + GARDEN.at(GARDEN.DIM.P, st.L) * .6) * st.s, r:Math.max(GARDEN.at(GARDEN.DIM.P, st.L) * st.s, 26), foot:st.gy};
+    return gan(me) ? lead : t.vung?.trees?.find(o => o.id && gan(o))?.id || null;
+  }
   function chamCay(e){
     const t = cay1(); if(ui.tab !== 'plan' || !t?.low || pop || covered()) return;
     const now = performance.now(), dup = now - cham.luc < 380, r = yard.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, nhan = e.target.closest('[data-plot-lead]');
     if(!e.detail && !nhan){ view(lead, see); return; }      // mở bằng bàn phím
     if(xoay){ if(dup && cham.id === lead) xoay.mo = true; cham.luc = 0; return; }
-    const st = t.st, a = t.vung, gan = q => Math.hypot(x - q.x, y - q.y) < Math.max(q.r * 1.1, 30) || Math.abs(x - q.x) < Math.max(q.r * .6, 24) && y > q.y && y < q.foot + 14, me = {x:st.ox, y:st.gy - (GARDEN.at(GARDEN.DIM.H, st.L) + GARDEN.at(GARDEN.DIM.P, st.L) * .6) * st.s, r:Math.max(GARDEN.at(GARDEN.DIM.P, st.L) * st.s, 26), foot:st.gy};
-    const q = nhan ? {id:nhan.dataset.plotLead} : gan(me) ? {id:lead} : a?.trees?.find(o => o.id && gan(o)), id = q?.id || null;
+    const id = nhan ? nhan.dataset.plotLead : cayTai(x, y);
     if(dup && id && id === cham.id && id === lead){ cham.luc = 0; view(lead, see); return; }
     cham = {luc:now, id}; if(id && id !== lead){ quay(id); return; }
     if(!calm.matches){ t.poke(x, y, true); wake(); }
   }
-  // Bấm biển tên hay dòng của cây khác: máy quay lướt về phía cây đó trong cảnh rồi dừng lại trước nó, không nhảy cảnh.
-  //   Chạy trước lượt bấm ở nhịp vẽ (lượt đó đổi cây và vẽ lại): chụp cảnh cũ làm lớp phủ, phóng về phía cây kia rồi tan, cảnh mới trôi vào chỗ.
-  let lia = null;
-  function glide(id){
-    lia?.forEach(a => a.finish()); lia = null;
-    const t = [...tiles.values()][0], el = t?.el, c = el?._cho; if(!c || id === lead || calm.matches || !el.isConnected) return;
-    el.querySelectorAll('.plot-ghost').forEach(x => x.remove());
-    const [cv, wx] = el.querySelectorAll('canvas'), W = el.clientWidth, H = el.clientHeight; if(!cv?.width || !W || !H) return;
-    const i = (t.others || []).findIndex(o => o.id === id), tx = c.trai?.[i]?.[0] ?? W * .8, gy = t.st.gy || H * .7, ty = gy - (gy - c.sky) * .3;
-    const cut = (v, lo) => Math.min(0, Math.max(lo, v)), cam = (s, x) => `translate(${cut(x, W - W * s)}px,${cut(ty - ty * s, H - H * s)}px) scale(${s})`;      // giữ cảnh phủ kín khung, không hở mép
-    const s = 1.45 + Math.min(.5, Math.abs(c.x - tx) / W), toward = cam(s, c.x - tx * s), back = cam(1.16, c.x - c.x * 1.16 + Math.sign(tx - c.x) * W * .1);
-    const ghost = document.createElement('canvas'); ghost.className = 'plot-ghost'; ghost.width = cv.width; ghost.height = cv.height;
-    const g = ghost.getContext('2d'); g.drawImage(cv, 0, 0); if(wx?.width) g.drawImage(wx, 0, 0, cv.width, cv.height); el.appendChild(ghost);
-    requestAnimationFrame(() => {
-      if(!ghost.isConnected) return;
-      const o = {transformOrigin:'0 0'}, a = ghost.animate([{...o, transform:'none', opacity:1}, {...o, opacity:1, offset:.5}, {...o, transform:toward, opacity:0}], {duration:600, easing:'cubic-bezier(.5,0,.6,.6)'});
-      const b = [cv, wx].filter(Boolean).map(x => x.animate([{...o, transform:back}, {...o, transform:'none'}], {duration:780, delay:260, easing:'cubic-bezier(.22,.8,.3,1)', fill:'backwards'}));
-      const all = lia = [a, ...b], end = () => ghost.remove(); a.finished.then(end, end);
-      Promise.all(all.map(x => x.finished)).then(() => { if(lia === all) lia = null; }, () => {});
-    });
-  }
   const xepDa = new WeakMap();                             // chỗ đứng gốc của các cây khác trong mỗi lần dựng cảnh, để xếp lại theo năm
   // Vuốt ngang (máy tính: bàn rê hai ngón, hay kéo trên cảnh vườn; điện thoại: vuốt ngay trên cây) là máy quay lướt sang cây kề bên: hết cây của năm này mới sang năm sau; bảng công việc đứng yên.
   const nhieu = () => plantedRoots().filter(onPlan).length > 1, ngam = () => !!pop || covered();
-  function sangCay(huong){
+  function sangCay(huong, tay){
     if(ui.tab !== 'plan' || host.hidden || pop || covered() || DAYS.on || ROOTS.cover) return false;
-    const list = byYear(plantedRoots().filter(onPlan)), i = list.findIndex(r => r.id === lead), r = list[i + huong];
-    if(i < 0 || !r) return false;
-    if(phone.matches) return quay(r.id);
-    glide(r.id); lead = r.id; show(); return true;
+    const list = vong(), n = list.length, i = list.findIndex(r => r.id === lead); if(i < 0 || n < 2) return false;
+    return quay(list[(i + huong + n) % n].id, tay, 900, huong);      // đi hết vòng thì về lại cây đầu
   }
   {
     let gom = 0, gomLuc = 0, khoa = 0, keo = null, nuot = false;
@@ -13126,18 +13113,23 @@ const PLOT = (() => {
         if(xoay){ const den = go ? 1 : 0; chay(den, 200 + 420 * Math.abs(den - xoay.p)); }
       }
     });
-    host.addEventListener('pointerdown', e => { keo = !phone.matches && e.isPrimary && e.target.closest('.plot-c > [data-plot]') ? [e.clientX, e.clientY] : null; });
-    host.addEventListener('pointerup', e => {
-      if(!keo) return; const dx = e.clientX - keo[0], dy = e.clientY - keo[1]; keo = null;
-      if(Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5 && sangCay(dx < 0 ? 1 : -1)){ nuot = true; setTimeout(() => { nuot = false; }, 400); }
+    // Máy tính: giữ chuột trên cảnh rồi kéo ngang thì khu vườn xoay theo tay, buông sớm thì quay về.
+    const dai = () => Math.min(420, yard.clientWidth * .4);
+    host.addEventListener('pointerdown', e => { keo = !phone.matches && e.isPrimary && !e.button && nhieu() && e.target.closest('.plot-c > [data-plot]') ? {x:e.clientX, y:e.clientY, luc:0, vx:e.clientX, v:0} : null; });
+    host.addEventListener('pointermove', e => {
+      if(!keo || !e.buttons) return; const dx = e.clientX - keo.x, h = dx < 0 ? 1 : -1, now = performance.now(); if(!keo.on && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - keo.y) * 1.5)) return;
+      if(!keo.on){ keo.on = true; try{ host.setPointerCapture(e.pointerId); }catch(_){} if(xoay) xong(); }
+      if(now - keo.luc > 40){ keo.v = keo.luc ? (e.clientX - keo.vx) / (now - keo.luc) : 0; keo.luc = now; keo.vx = e.clientX; }
+      if(calm.matches) return; if(xoay && xoay.huong !== h){ xoay.den = 0; xong(); } if(!xoay && !sangCay(h, true) || !xoay) return; veXoay(clamp(Math.abs(dx) / dai()));
     });
-    host.addEventListener('pointercancel', () => { keo = null; });
+    const buong = (e, cut) => {
+      const k = keo; keo = null; if(!k?.on) return; const dx = e.clientX - k.x, tha = dx + k.v * 190, go = !cut && Math.abs(tha) > dai() * .28 && Math.sign(tha) === Math.sign(dx); nuot = true; setTimeout(() => { nuot = false; }, 400);
+      if(xoay){ const den = go ? 1 : 0; chay(den, 200 + 460 * Math.abs(den - xoay.p)); } else if(calm.matches && go) sangCay(dx < 0 ? 1 : -1);
+    };
+    host.addEventListener('pointerup', e => buong(e, false));
+    host.addEventListener('pointercancel', e => buong(e, true));
     host.addEventListener('click', e => { if(nuot){ nuot = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);      // vừa kéo sang cây khác: không tính là bấm mở cây
   }
-  [host, win].forEach(x => x.addEventListener('click', e => {
-    const row = !phone.matches && e.target.closest('[data-plot-lead]');
-    if(row && !e.target.closest('[data-plot], [data-first-goal]') && !(ui.tab === 'strategy' && !phone.matches)) glide(row.dataset.plotLead);
-  }, true));
   const markup = '<canvas></canvas><canvas class="plot-w"></canvas>';      // lớp dưới: cây và cảnh; lớp trên: mưa, sao, chớp, bướm
 
   // kind: '' = ô ở tab Kế hoạch, tự nhận động tác chăm · 'mini' = hình nhỏ đứng yên trong danh sách · 'bed' = ô ở tab Vườn · 'focus' = nền màn đếm giờ, chỗ đứng của cây lấy theo el._cho = {sky, foot, x, w}. Ba loại sau luôn đúng mức hiện tại.
@@ -13357,7 +13349,7 @@ const PLOT = (() => {
       grown.forEach(r => { if(r.id !== lead) mark(r); });                       // cây năm xa được nuôi ké thì không giành chỗ của cây vừa chăm
       { const d = doing(), has = id => all.some(r => r.id === id); if(d !== doNow){ doNow = d; if(d && !deep && has(d)) lead = d; }      // vừa bấm giờ một việc: đưa cây của việc đó lên hình
         if(!has(lead)){ const j = doNow || justDone(); lead = has(j) ? j : all[0].id; } }
-      if(phone.matches && truoc && truoc !== lead && !xoay && tiles.has(truoc) && all.some(r => r.id === truoc)){ const moi = lead; lead = truoc; endProgressPass(); if(quay(moi)) return; lead = moi; beginProgressPass(); }      // đổi cây thì xoay sang, không nhảy cảnh
+      if(!deep && truoc && truoc !== lead && !xoay && tiles.has(truoc) && all.some(r => r.id === truoc)){ const moi = lead; lead = truoc; endProgressPass(); if(quay(moi)) return; lead = moi; beginProgressPass(); }      // đổi cây thì xoay sang, không nhảy cảnh
       shown = all.filter(r => r.id === lead); if(phone.matches){ onDay(agoOf(), () => drawSigns(shown[0])); minis.forEach(m => m.row.remove()); minis.clear(); } else{ drawList(all); if(seenLead !== lead + deep){ seenLead = lead + deep; const row = [...listEl.querySelectorAll('[data-plot-lead]')].find(e => e.dataset.plotLead === lead); requestAnimationFrame(() => row?.scrollIntoView({block:'nearest'})); } }
     } else{ signs.hidden = true; if(phone.matches) lead = roots[0].id; }
     const keep = new Set(shown.map(r => r.id));
@@ -13449,7 +13441,7 @@ const PLOT = (() => {
   let nurse = null;                                        // buổi chăm đang diễn trên cây trong cảnh: {t, ok, hang}
   function tend(r, o){
     if(host.hidden || !here() || agoOf() || ROOTS.cover) return false;   // tab này không có cảnh vườn, hoặc đang xem ngày đã qua: cây tự nhận phần chăm khi hiện ra
-    if(r) hen = {id:r.id, luc:performance.now()}; if(r && lead !== r.id){ if(phone.matches && tiles.size) quay(r.id, false, 700); else{ lead = r.id; if(!tiles.has(r.id)) show(); } } const t = tiles.get(keyOf(r)), doi = xoay && xoay.t === t ? Math.max(0, xoay.het - performance.now()) + 120 : 0; if(!t) return false;      // doi: chờ khu vườn xoay tới cây đó đã
+    if(r) hen = {id:r.id, luc:performance.now()}; if(r && lead !== r.id){ if(tiles.size) quay(r.id, false, 700); else{ lead = r.id; if(!tiles.has(r.id)) show(); } } const t = tiles.get(keyOf(r)), doi = xoay && xoay.t === t ? Math.max(0, xoay.het - performance.now()) + 120 : 0; if(!t) return false;      // doi: chờ khu vườn xoay tới cây đó đã
     if(nurse?.t === t && t.tending() && !calm.matches){ nurse.hang.push(o); nurse.ok = o.ok; mood.hold(performance.now() + 300); return true; }      // tick liền tay: chăm xong việc trước rồi tới việc sau
     nurse = {t, id:keyOf(r), ok:o.ok, hang:[]}; t.st.hang = nurse.hang; t.cheer({...o, say:() => tell(t, r, o)}); mood.hold(performance.now() + 300); t.load(r, false);
     const bay = () => { const b = t.el.getBoundingClientRect(); return covered() || !inView() ? 0 : sendMotes(b.left + t.st.ox, b.top + t.st.gy, phone.matches && o.gold ? 'is-gold' : '', o.lvl || o.ring ? 3 : 1); }, ms = doi ? (setTimeout(bay, doi), 460) : bay();      // một đốm sáng bay từ ô vừa tick tới gốc cây
@@ -13573,9 +13565,9 @@ const PLOT = (() => {
     if(phone.matches && !e.target.closest('[data-first-goal]')){ if(x === win) chamCay(e); return; }
     const b = e.target.closest('[data-plot]'), row = e.target.closest('[data-plot-lead]');
     if(e.target.closest('[data-first-goal]')) firstGoal();
-    else if(b) view(b.dataset.plot, b);
+    else if(b){ const r = yard.getBoundingClientRect(), id = ui.tab === 'plan' && e.detail && tiles.size && cayTai(e.clientX - r.left, e.clientY - r.top); if(xoay) return; if(id && id !== lead) quay(id); else view(b.dataset.plot, b); }      // bấm vào một cây khác trong vườn thì xoay sang cây đó
     else if(row && ui.tab === 'strategy' && !phone.matches){ openMap(boxIdOf(row.dataset.plotLead), {sel:row.dataset.plotLead}); renderStrategy(true); }      // đang ở dưới lòng đất: sang rễ của cây đó
-    else if(row){ lead = row.dataset.plotLead; show(); }           // đưa cây này lên hình lớn, bấm hình lớn để mở
+    else if(row) quay(row.dataset.plotLead);               // xoay sang cây này, bấm vào cây để mở
     else if(e.target.closest('[data-plot-all]')) openTree(null);
   }));
   host.addEventListener('pointerenter', () => { blow(); wake(); });
