@@ -903,6 +903,13 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
   .yard:not([hidden]) ~ .main{margin-inline:0}
   .main:has(> [data-view="plan"].active){padding-top:0}
   .app:has([data-view="plan"].active):has(> .yard[hidden]) .sidebar{box-sizing:border-box;justify-self:center;width:min(100% - 40px,1304px);margin:0;translate:4px 0}      /* không cho cây nào hiện: menu vẫn thẳng mép với dải ngày */
+  /* Có cảnh vườn phía sau: menu hòa vào trời như dải ngày, không khung, chữ trắng có quầng; cuộn đi cùng trang để thẻ việc không trượt qua dưới chữ. */
+  .app:has(> .yard:not([hidden])):has([data-view].active) > .sidebar.sidebar.sidebar{--mn-quang:0 0 1px rgba(8,38,64,.7),0 1px 2px rgba(8,38,64,.65),0 0 5px rgba(8,38,64,.6),0 0 12px rgba(8,38,64,.45);position:static;background:none;box-shadow:none;color:#fff;text-shadow:var(--mn-quang)}
+  .app:has(> .yard:not([hidden])) > .sidebar .logo .pct{background:none;color:#fff;text-shadow:var(--mn-quang)}
+  .app:has(> .yard:not([hidden])) > .sidebar .logo .os{color:#fff;opacity:.92}
+  .app:has(> .yard:not([hidden])) > .sidebar .nav-btn{background:none;color:#fff;opacity:.88}
+  .app:has(> .yard:not([hidden])) > .sidebar .nav-btn:hover{background:rgba(255,255,255,.2);opacity:1}
+  .app:has(> .yard:not([hidden])) > .sidebar .nav-btn.active{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff;opacity:1}
   .yard{position:fixed;inset:0;z-index:0;overflow:hidden}
   .yard[hidden]{display:none}
   .yard .plot,.yard .plot-c,.yard .plot > .plot-t{position:absolute;inset:0;display:block;border-radius:0;box-shadow:none}
@@ -1929,6 +1936,7 @@ textarea.smp-desc{width:calc(100% + 18px);margin:0 -9px;color:var(--muted)}
   .app:has([data-view="garden"].active){--vuon:clamp(224px,100vw - 1344px,900px)}
   .app:is(:has(> .yard:not([hidden])),:has([data-view="garden"].active)){grid-template-rows:minmax(0,1fr)}
   .app:is(:has(> .yard:not([hidden])),:has([data-view="garden"].active)):has([data-view].active) > .sidebar{position:fixed;left:12px;top:0;box-sizing:border-box;width:max-content;min-width:calc(var(--vuon) + 12px);max-width:none;height:52px;margin:0;padding:0 8px 0 16px;gap:2px;border-radius:0 0 22px 22px;box-shadow:0 14px 26px -16px var(--bong)}
+  .app:has(> .yard:not([hidden])):has([data-view].active) > .sidebar.sidebar.sidebar.sidebar{position:absolute}      /* menu hòa vào trời: cuộn đi cùng trang */
   .app:is(:has(> .yard:not([hidden])),:has([data-view="garden"].active)) > .sidebar .logo{margin-right:auto;padding-right:14px}
   .app:is(:has(> .yard:not([hidden])),:has([data-view="garden"].active)) > .sidebar .nav-btn{gap:6px;padding:8px 11px;font-weight:600}
   .app:is(:has(> .yard:not([hidden])),:has([data-view="garden"].active)) > .main{grid-row:1;padding-top:66px}
