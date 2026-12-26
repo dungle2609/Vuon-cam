@@ -146,6 +146,14 @@ section[data-view].active{display:block;animation:fadein .2s ease}
 [data-view="plan"]{overflow-x:clip}
 [data-view="plan"]{touch-action:pan-y pinch-zoom}
 @media (max-width:760px){[data-view="plan"]{min-height:calc(100svh - 112px)}}
+/* Máy tính: logo 1% Garden là nút về tab Kế hoạch, menu bớt một nút */
+@media (min-width:761px){
+  .sidebar > .nav-btn[data-nav="plan"]{display:none}
+  .sidebar > .logo{cursor:pointer;border-radius:10px;transition:opacity .15s}
+  .sidebar > .logo:hover{opacity:.8}
+  .sidebar > .logo:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+  [data-view="plan"].active{overscroll-behavior-x:none}
+}
 /* ----- Sơ đồ rễ cây trên điện thoại ----- */
 .stm.is-roots{min-height:0;margin:0 -12px;border:0;border-radius:0;box-shadow:none;background:#54341F;touch-action:none}
 .stm > :is(svg,.stm-depth,.stm-ctl){display:none}
@@ -470,7 +478,33 @@ input.invalid{border-color:var(--st-late)!important;box-shadow:0 0 0 3px color-m
 .task:not(.done) .task-body{cursor:grab}
 .task.just-moved{animation:justMoved 1.6s ease}
 @keyframes justMoved{0%,35%{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 30%,transparent)}100%{box-shadow:none}}
-
+/* Vừa bấm ⚡ ở hàng chờ: thẻ rơi xuống đúng chỗ trong buổi, viền sáng theo sắc của buổi nhịp hai lần, một vệt sáng lướt qua;
+   dải tên buổi nhận việc cũng sáng lên (kể cả khi buổi đang thu gọn). Điện thoại rơi xa hơn và cuộn tới chừa chỗ cho thanh menu. */
+.task.vua-xep,.task.vua-xep.just-moved,.board > .col:has(.task.vua-xep) > .col-head{
+  --vx-mau:var(--part,var(--blue));
+  --vx-dam:color-mix(in srgb,var(--vx-mau) 50%,transparent) 0 0 0 3px;
+  --vx-tan:color-mix(in srgb,var(--vx-mau) 0%,transparent) 0 0 0 10px;
+  --vx-buoi-dau:color-mix(in srgb,var(--vx-mau) 0%,transparent) 0 0 0 0;
+  --vx-buoi-giua:inset var(--vx-mau) 0 0 0 2px,color-mix(in srgb,var(--vx-mau) 35%,transparent) 0 0 0 4px;
+  --vx-buoi-cuoi:color-mix(in srgb,var(--vx-mau) 0%,transparent) 0 0 0 8px;
+}
+.task.vua-xep,.task.vua-xep.just-moved{--vx-y:-12px;position:relative;scroll-margin:16px 0;animation:vuaXep 2s cubic-bezier(.2,.8,.3,1) backwards}
+.task.vua-xep::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,color-mix(in srgb,var(--part,var(--blue)) 30%,transparent) 50%,transparent 70%);transform:translateX(-100%);animation:vuaXepSang .9s .3s ease-out both}
+.board > .col:has(.task.vua-xep) > .col-head{animation:vuaXepBuoi 1s ease-out 2}
+@keyframes vuaXep{
+  0%{transform:translateY(var(--vx-y)) scale(.95);opacity:0}
+  16%{transform:translateY(1px) scale(1.015);opacity:1;border-color:var(--vx-mau);box-shadow:var(--vx-dam)}
+  26%{transform:none}
+  40%{border-color:var(--vx-mau);box-shadow:var(--vx-tan)}
+  52%{border-color:var(--vx-mau);box-shadow:var(--vx-dam)}
+  76%{border-color:var(--vx-mau);box-shadow:var(--vx-tan)}
+  100%{transform:none;opacity:1}
+}
+@keyframes vuaXepSang{to{transform:translateX(100%)}}
+@keyframes vuaXepBuoi{0%{box-shadow:var(--vx-buoi-dau)}35%{box-shadow:var(--vx-buoi-giua)}100%{box-shadow:var(--vx-buoi-cuoi)}}
+@media (max-width:760px){
+  .task.vua-xep,.task.vua-xep.just-moved{--vx-y:-28px;scroll-margin:110px 0 130px}
+}
 /* ----- Hàng chờ: các nhóm Key Result trong một khung cố định ----- */
 .qbox{margin-top:14px;padding:12px 14px;transition:border-color .15s,background .15s,box-shadow .15s}
 .qbox-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
@@ -1224,6 +1258,14 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
   .task .tp-dur small{font-size:10.5px}
   .task .task-play.is-long .tp-dur{font-size:12px}
 }
+/* Nút Xoá trong form của thẻ: về cỡ chữ cũ 13,3px ở cả hai bố cục (điện thoại đang bị thu về 11px như mọi nút không ghi cỡ) */
+#taskModal .sheet-foot .del{font-size:13.3333px}
+/* Tick xong, cây đang được chăm (body.dang-cham): tạm ẩn những gì không thuộc cây đó. Chỉ mờ đi, không bỏ chỗ, nên không gì xê dịch.
+   Điện thoại: biển các năm khác, bóng đèn, tổng giờ trong ngày. Máy tính: danh sách các cây khác, bóng đèn, tổng giờ trên dải ngày.
+   Thanh tiến độ của chính cây vẫn giữ để thấy cây vừa lớn thêm. */
+:is(.plot-signs,.plot-why,.yard .plot-list,#counter){transition:opacity .3s ease,visibility 0s}
+body.dang-cham :is(.plot-signs,.plot-why,.yard .plot-list,#counter){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s}
+body.dang-cham .yard .is-listed .plot-b{border-radius:16px}
 /* Ba cột hẹp: hai nút xếp chồng ở mép phải để tên việc không bị bóp */
 @media (min-width:981px) and (max-width:1179px){
   .task{position:relative;--tp-w:31px}
@@ -1256,6 +1298,25 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
   .qbox .qchip:hover .task-when,.qbox .qchip.is-picking .task-when{display:none}
   .qbox .qchip.is-picking{background:var(--tray-card);border-color:var(--lv3)}
   .qchip.drag-float .task-kr{display:none}
+}
+/* ⚡ Xếp lịch nhanh (cả hai bố cục): thay emoji bằng một tia chớp mảnh vẽ bằng mặt nạ, màu xanh vườn, nền trong.
+   Chỉ khi rê chuột vào nút (máy tính) hay đang chạm (điện thoại) thì nút đặc lại. */
+.qbox .qchip .qchip-go,.qbox .qchip:hover .qchip-go,.qchip.drag-float .qchip-go{
+  --chop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.3 1.6 3.7 9h3.9l-.9 5.4L12.3 7H8.4z' fill='%23000' stroke='%23000' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E");
+  place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--blue);box-shadow:none;font-size:0;line-height:0;
+  transition:background .15s,color .15s;
+}
+.qchip-go::before{content:'';display:block;width:13px;height:13px;background:currentColor;-webkit-mask:var(--chop) center/contain no-repeat;mask:var(--chop) center/contain no-repeat}
+@media (min-width:761px){
+  .qbox .qchip:hover .qchip-go,.qbox .qchip.is-picking .qchip-go{display:grid}
+  .qbox .qchip .qchip-go:hover{background:var(--blue);color:#fff}
+  [data-theme="dark"] .qbox .qchip .qchip-go:hover{color:#082016}
+}
+@media (max-width:760px){
+  .qbox .qchip .qchip-go,.qbox .qchip:hover .qchip-go,.qchip.drag-float .qchip-go{width:32px;height:32px;background:var(--blue-soft)}
+  .qchip-go::before{width:15px;height:15px}
+  .qbox .qchip .qchip-go:active{background:var(--blue);color:#fff}
+  [data-theme="dark"] .qbox .qchip .qchip-go:active{color:#082016}
 }
 .kr-pop{width:348px;max-width:calc(100vw - 16px);max-height:min(540px,calc(100vh - 24px));overflow-y:auto;overscroll-behavior:contain}
 .kr-pop .kp-g{padding:10px 10px 4px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1516,6 +1577,44 @@ section > .plot{margin-bottom:14px}
 .plot.has-more{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)) 52px}
 .plot-more{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font-family:var(--font-display);font-size:16px;font-weight:800}
 .plot-more:hover{background:var(--surface-2)}
+/* Cảnh cũ chụp lại lúc máy quay lướt sang cây năm khác */
+.plot-t canvas.plot-ghost{pointer-events:none}
+/* Tiến độ năm chạy chậm nên chỉ còn một dòng mảnh: tên, thanh, phần trăm, bóng đèn. Năm càng xa càng gọn (is-gan → is-vua → is-xa). */
+@media (min-width:761px){
+  .yard .plot-c > .plot-b{padding:6px 6px 6px 14px;gap:10px}
+  .yard .plot-c > .plot-b .br{grid-template-columns:minmax(0,max-content) minmax(48px,1fr) auto;align-items:center;gap:0 10px}
+  .yard .plot-c > .plot-b .br .nm{font-size:13px;font-weight:600;opacity:.9}
+  .yard .plot-c > .plot-b .br .pc{grid-column:3;grid-row:1;font-size:13px}
+  .yard .plot-c > .plot-b .gb{grid-column:2;grid-row:1;block-size:5px}
+  .yard .plot-c > .plot-b .plot-why{width:30px;height:30px}
+  .plot-r.is-vua{flex-basis:36px;grid-template-columns:28px minmax(0,1fr) auto;grid-template-rows:17px 3px;row-gap:2px}
+  .plot-list > .is-vua > .plot-i{width:28px;block-size:28px;border-start-start-radius:8px;border-start-end-radius:8px;border-end-start-radius:8px;border-end-end-radius:8px}
+  .plot-r.is-vua :is(.nm,.pc){line-height:17px}
+  .plot-r.is-vua .nm{font-size:12px}
+  .plot-r.is-vua > .bar{height:3px}
+  .plot-r.is-xa{flex-basis:28px;grid-template-columns:22px minmax(0,1fr) auto;grid-template-rows:22px;opacity:.75}
+  .plot-list > .is-xa > .plot-i{width:22px;block-size:22px;border-start-start-radius:6px;border-start-end-radius:6px;border-end-start-radius:6px;border-end-end-radius:6px}
+  .plot-r.is-xa :is(.nm,.pc){align-self:center;line-height:22px}
+  .plot-r.is-xa .nm{font-size:11.5px;font-weight:600}
+  .plot-r.is-xa .pc{font-size:11px}
+  .plot-r.is-xa > .bar{display:none}
+  .plot-r.is-xa:is(:hover,[aria-pressed="true"]){opacity:1}
+}
+@media (max-width:760px){
+  .plot-win > .plot-b{gap:8px;padding:4px 4px 4px 12px}
+  .plot-win > .plot-b .br{grid-template-columns:minmax(0,max-content) minmax(36px,1fr) auto;align-items:center;gap:0 10px}
+  .plot-win > .plot-b .br .nm{font-size:12px;font-weight:600;opacity:.88}
+  .plot-win > .plot-b .br .pc{grid-column:3;grid-row:1;font-size:12px}
+  .plot-win > .plot-b .gb{grid-column:2;grid-row:1;block-size:4px}
+  .plot-win > .plot-b .plot-why{width:26px;height:26px}
+  .plot-win > .plot-b .plot-why svg{width:15px;height:15px}
+  .plot-win .plot-signs{gap:5px;justify-items:end}
+  .plot-win .plot-sign{width:100%}
+  .plot-win .plot-sign.is-vua{width:88%;height:26px;font-size:11.5px;opacity:.9}
+  .plot-win .plot-sign.is-vua .gb{display:none}
+  .plot-win .plot-sign:is(.is-xa,.is-more){display:flex;align-items:center;justify-content:center;width:auto;min-width:44px;height:22px;padding:0 8px;border-radius:10px;font-size:11px;opacity:.75}
+  .plot-win .plot-sign.is-xa :is(.pc,.gb){display:none}
+}
 /* Chưa có mục tiêu: mảnh đất, một hạt giống ánh lên nhè nhẹ và nút đặt mục tiêu đầu tiên */
 .seed-glow{position:absolute;left:50%;bottom:calc(26% + 22px);width:92px;height:92px;margin:0 0 -46px -46px;border-radius:50%;background:radial-gradient(circle,rgba(255,232,150,.85),rgba(255,222,130,.28) 42%,transparent 70%);mix-blend-mode:screen;pointer-events:none;animation:seedGlow 3.2s ease-in-out infinite}
 @keyframes seedGlow{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.12)}}
@@ -1636,6 +1735,12 @@ section > .plot .seed-glow{left:74%}
 /* Đốm sáng bay từ ô vừa tick tới gốc cây */
 .mote{position:fixed;left:0;top:0;z-index:70;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,#FFFFF0 0 18%,#E3F58B 38%,rgba(166,222,84,.55) 60%,transparent 72%);pointer-events:none}
 .mote.is-gold{background:radial-gradient(circle,#FFFDF0 0 18%,#FFDF7E 38%,rgba(240,180,50,.6) 60%,transparent 72%)}
+/* Điện thoại: khung cây ghim lại đúng chỗ cũ khi xong việc lúc đang cuộn xuống, nổi trên các bảng tới khi buổi chăm xong */
+@media (max-width:760px){
+  body.ghim-cay .plot-win{position:sticky;top:var(--ghim,0px);z-index:8}
+  .cay-ghim{position:absolute;left:0;top:0;border-radius:22px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 18px 32px -14px rgba(8,16,12,.6)}
+  [data-theme="dark"] .cay-ghim{filter:brightness(.88)}
+}
 @media (prefers-reduced-motion:reduce){.plot-pop,.care-note{transition:opacity .2s;transform:none}#gdTree > .care-note{transform:translate(-50%,0)}.seed-glow,.gd-note,.gs.is-lock > i::before{animation:none}}
 
 /* Box của thẻ đang chọn: xem tiến độ và sửa ngay tại chỗ */
@@ -11804,29 +11909,50 @@ function careFrame(g, st, area, now, dt, o, cheer, bits){
   if(cheer?.ring) drawRing(g, st, area, v, cheer.ring);
   if(cheer?.gold){ st.hao = {v, o:cheer.one || 4}; drawHao(g, st, area, v, cheer.one || 4); } else drawCare(g, st, area, v, false, c.pow);
 }
-// Vòng gỗ của năm: mỗi nấc là một kỳ. Vòng hiện trên đất quanh gốc, dựng lên ôm lấy tán cho thấy đủ số nấc, ánh sáng chạy qua các kỳ đã review tới nấc vừa xong,
-// nấc đó bật sáng, rồi vòng hạ xuống và vân gỗ chảy vào gốc: những gì vừa nhìn lại đã thành thân cây.
+// Vòng gỗ của năm: mỗi nấc là một kỳ. Vòng nằm trên mặt đất ôm quanh gốc như vòng tuổi của thân cây: toả ra từ gốc, xoay chậm cho ánh sáng chạy qua các kỳ đã review
+// rồi dừng với nấc vừa xong ở ngay phía trước, nấc đó bật sáng. Sau cùng vòng thu về gốc, ánh sáng ngấm lên thân: những gì vừa nhìn lại đã thành thân cây.
+// Vòng luôn nằm gọn trong khoảng trống của cây (st.vw), không tràn sang các bảng bên cạnh.
 function drawRing(g, st, area, u, ring){
-  const {smooth, mix} = GARDEN, O = GARDEN.CHINH.vongGo, a = smooth(0, .07, u) * (1 - smooth(.9, 1, u)); if(a <= 0) return;
-  const q = g.getTransform().a || 1, W = g.canvas.width / q, H = g.canvas.height / q, up = smooth(.1, .3, u) * (1 - smooth(.7, .86, u)), {no, all, done} = ring;
-  const big = Math.min(Math.max(area.r * 1.42, W * .27), W * .43, H * .36) * O.to, R = mix(Math.min(big, 150 * Math.max(st.s, .6)), big, up), k = mix(.27, 1, up), x = mix(st.ox, area.x, up), y = mix(st.gy + 4 * st.s, Math.min(area.y, H * .48), up);
-  const step = 6.283 / all, gap = all > 1 ? Math.min(.05, step * .26) : 0, run = smooth(.26, .54, u) * no, pop = smooth(.53, .59, u), w = Math.max(5, R * .075) * O.day;
-  const arc = (i, r) => { g.beginPath(); g.arc(0, 0, r, -1.571 + i * step + gap / 2, -1.571 + (i + 1) * step - gap / 2); };
-  g.save(); g.translate(x, y); g.scale(1, k); g.globalAlpha = a;
-  const base = g.createRadialGradient(0, 0, R * .55, 0, 0, R * 1.3); base.addColorStop(0, 'rgba(255,224,150,0)'); base.addColorStop(.58, 'rgba(255,220,140,.4)'); base.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = base; g.beginPath(); g.arc(0, 0, R * 1.3, 0, 6.283); g.fill();
+  const {smooth, mix, at, DIM, BED, haoDot} = GARDEN, O = GARDEN.CHINH.vongGo, a = smooth(0, .06, u) * (1 - smooth(.9, 1, u)); if(a <= 0) return;
+  const {no, all, done} = ring, s = st.s, L = st.L || 0, x = st.ox, y = st.gy + 9 * s, dark = GARDEN.air().S.dark;
+  const room = Math.max(24, Math.min((st.vw || st.W) * .46, x - 8, st.W - x - 8)), R0 = Math.min(Math.max(at(BED, L) * s * 1.5, area.r * .9) * O.to, room), r0 = Math.max(4, Math.min(R0 * .3, Math.max(R0 * .17, (st.floor ?? st.H) + 14 * s - y), st.H - 3 - y));
+  const grow = 1 - Math.pow(1 - smooth(0, .2, u), 3), sink = smooth(.74, .92, u), e = mix(.12, 1, grow) * (1 - .88 * sink), R = R0 * e, r = r0 * e;
+  const step = 6.283 / all, gap = all > 1 ? Math.min(.06, step * .24) : 0, spin = -1.2 * (1 - smooth(.12, .56, u)), run = smooth(.2, .54, u) * no, pop = smooth(.54, .6, u), w = Math.max(2.4, R0 * .05) * O.day;
+  const mid = i => 1.571 + (i - no + 1) * step + spin, seg = i => { const m = mid(i); g.beginPath(); g.ellipse(x, y, R, r, 0, m - step / 2 + gap / 2, m + step / 2 - gap / 2); };
+  const tw = Math.max(3 * s, at(DIM.W, L) * s * .6);
+  g.save(); g.globalAlpha = a; g.lineCap = 'butt';
+  g.beginPath(); g.rect(0, 0, st.W, st.H); g.rect(x - tw, 0, tw * 2, y); g.clip('evenodd');      // nửa sau của vòng khuất sau thân cây
+  { g.save(); g.translate(x, y); g.scale(1, r / R); const h = g.createRadialGradient(0, 0, R * .5, 0, 0, R * 1.25), q = mix(.16, .3, pop); h.addColorStop(0, 'rgba(255,214,130,0)'); h.addColorStop(.72, `rgba(255,212,128,${q})`); h.addColorStop(1, 'rgba(255,206,120,0)'); g.fillStyle = h; g.beginPath(); g.arc(0, 0, R * 1.25, 0, 6.283); g.fill(); g.restore(); }      // nắng ấm loang trên đất dưới vòng
+  for(const [j, z] of [[.46, 3.1], [.64, 5.3], [.82, 7.7]]){      // vân gỗ bên trong, hơi gợn như vòng tuổi thật
+    g.beginPath(); for(let q = 0; q <= 48; q++){ const t = q / 48 * 6.283, k = j * (1 + .03 * Math.sin(t * 3 + z) + .015 * Math.sin(t * 7 + z * 2)); if(q) g.lineTo(x + Math.cos(t) * R * k, y + Math.sin(t) * r * k); else g.moveTo(x + Math.cos(t) * R * k, y + Math.sin(t) * r * k); }
+    g.lineWidth = Math.max(1, w * .22); g.strokeStyle = dark ? 'rgba(214,228,255,.16)' : 'rgba(255,228,176,.3)'; g.stroke();
+  }
   for(let i = 0; i < all; i++){
-    const now = i === no - 1, on = done.has(i + 1) && i < run; arc(i, R); g.lineWidth = w;
-    g.strokeStyle = up > .5 ? 'rgba(255,255,255,.42)' : 'rgba(92,54,22,.55)'; g.stroke();
-    if(on && !now){ g.strokeStyle = `rgba(${Math.max(0, 1 - (run - i) / 6) > .4 ? '255,214,110' : '240,168,58'},1)`; g.stroke(); }
-    if(now && pop){ g.strokeStyle = `rgba(255,255,240,${pop})`; g.lineWidth = w * mix(1, 1.8, pop); g.stroke(); }
+    const now = i === no - 1, fresh = run - i < 5; seg(i); g.lineWidth = w; g.strokeStyle = dark ? 'rgba(206,222,250,.26)' : 'rgba(206,154,96,.62)'; g.stroke();
+    const on = done.has(i + 1) && i < run && !now;
+    if(on){ g.lineWidth = w * 2.4; g.strokeStyle = 'rgba(255,200,90,.16)'; g.stroke(); g.lineWidth = w; g.strokeStyle = `rgba(${fresh ? '255,214,110' : '240,168,58'},1)`; g.stroke(); }
+    else if(!now || !pop){ g.lineWidth = Math.max(1, w * .24); g.strokeStyle = dark ? 'rgba(230,238,255,.3)' : 'rgba(255,238,206,.5)'; g.stroke(); }      // thớ gỗ sáng giữa nấc chưa tới
+    if(now && pop){ g.lineWidth = w * 2.6; g.strokeStyle = `rgba(255,214,120,${.22 * pop})`; g.stroke(); g.lineWidth = w * mix(1, 1.7, pop); g.strokeStyle = `rgba(255,250,228,${pop})`; g.stroke(); }
   }
-  for(let i = 0; i < 5; i++){ const v = smooth(.76 + i * .03, .92 + i * .02, u); if(v <= 0 || v >= 1) continue; g.beginPath(); g.arc(0, 0, R * mix(.95, .12, v), 0, 6.283); g.lineWidth = Math.max(1.4, w * .34); g.strokeStyle = `rgba(255,236,178,${Math.sin(v * Math.PI) * .9})`; g.stroke(); }      // vân gỗ chảy vào gốc
-  if(run > 0 && run < no){ const t = -1.571 + run * step, h = g.createRadialGradient(Math.cos(t) * R, Math.sin(t) * R, 0, Math.cos(t) * R, Math.sin(t) * R, w * 2.6); h.addColorStop(0, 'rgba(255,255,236,.95)'); h.addColorStop(1, 'rgba(255,214,110,0)'); g.fillStyle = h; g.fillRect(-R * 1.3, -R * 1.3, R * 2.6, R * 2.6); }      // đốm sáng chạy đầu vệt
+  if(run > 0 && run < no){ const t = 1.571 + (run - no + .5) * step + spin, d = w * 3.4; g.drawImage(haoDot(1, 1), x + Math.cos(t) * R - d, y + Math.sin(t) * r - d, d * 2, d * 2); }      // đốm sáng chạy đầu vệt
   g.restore();
+  const t = mid(no - 1), X = x + Math.cos(t) * R, Y = y + Math.sin(t) * r;
   if(pop && u < .94){                                     // nấc vừa xong bật sáng
-    const t = -1.571 + (no - .5) * step, X = x + Math.cos(t) * R, Y = y + Math.sin(t) * R * k, r = R * mix(.62, .3, smooth(.59, .72, u)) * pop * O.sang, h = g.createRadialGradient(X, Y, 0, X, Y, r);
-    h.addColorStop(0, `rgba(255,252,232,${.98 * a})`); h.addColorStop(.22, `rgba(255,224,136,${.7 * a})`); h.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = h; g.fillRect(X - r, Y - r, r * 2, r * 2);
+    const q = R0 * mix(.5, .26, smooth(.59, .74, u)) * pop * O.sang * (1 - sink), h = q > .5 && g.createRadialGradient(X, Y, 0, X, Y, q);
+    if(h){ h.addColorStop(0, `rgba(255,252,232,${.98 * a})`); h.addColorStop(.22, `rgba(255,224,136,${.7 * a})`); h.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = h; g.fillRect(X - q, Y - q, q * 2, q * 2); }
   }
+  g.save();
+  for(let k = 0; k < 7; k++){                             // vài hạt sáng bay lên từ nấc vừa xong
+    const p = smooth(.56 + k * .015, .8 + k * .012, u); if(p <= 0 || p >= 1) continue;
+    const d = w * mix(2.2, 1, p) * O.sang; if(d <= .3) continue; g.globalAlpha = a * Math.sin(p * Math.PI) * .9;
+    g.drawImage(haoDot(1, 1 + k % 2), X + Math.sin(k * 2.4 + p * 3) * w * 2.4 * (k % 2 ? 1 : -1) - d, Y - p * R0 * .5 * (.7 + k % 3 * .15) - d, d * 2, d * 2);
+  }
+  const q = smooth(.8, .98, u), top = st.gy - at(DIM.H, L) * s * .9;      // vân gỗ đã vào gốc thì ánh sáng ngấm lên thân
+  if(q > 0 && q < 1) for(let k = 0; k < 5; k++){
+    const p = Math.min(1, Math.max(0, q * 1.3 - k * .08)); if(p <= 0 || p >= 1) continue;
+    const d = w * mix(3, 1.6, p); g.globalAlpha = a * Math.sin(p * Math.PI) * .9; g.drawImage(haoDot(1, 1), x - d, mix(y - 2 * s, top, p) - d, d * 2, d * 2);
+  }
+  g.restore();
 }
 // Phần hào quang phía trước cây: nắng ấm dâng từ gốc lên ngọn, phấn sáng nhiều màu bay lên chậm rãi. Phần sau tán là haoQuang trong GARDEN.
 function drawHao(g, st, area, v, o){
@@ -11878,6 +12004,61 @@ function sendMotes(tx, ty, tone='', few=5){              // tone: is-gold việc
   }
   return 460;
 }
+// Điện thoại: đang cuộn xuống xem việc thì khoảng trống của cây đã trôi lên, khuất sau các bảng. Xong việc lúc đó thì khung cây được ghim lại đúng chỗ cũ,
+//   nổi trên các bảng cho tới khi buổi chăm xong rồi mờ đi. Cảnh vườn vẫn nằm yên phía sau; trong khung ghim là hình chép từ chính cảnh đó mỗi khung hình.
+//   Lúc vườn đo lại chỗ đứng của cây thì tạm gỡ ghim để đo đúng chỗ thật của khung.
+const GHIM = (() => {
+  const nho = matchMedia('(max-width:760px)'), lang = matchMedia('(prefers-reduced-motion: reduce)'), body = document.body, el = id => document.getElementById(id);
+  let on = null;                                           // {t0, yen, cv, box: [trái, trên, rộng, cao] của khung cây khi chưa cuộn, raf}
+  const see = () => el('plotWin')?.querySelector('.plot-see');
+  const go = () => body.classList.remove('ghim-cay'), lai = () => { if(on) body.classList.add('ghim-cay'); };
+  function cho(){                                          // đo khung cây lúc chưa ghim, tính từ đầu trang
+    const b = see(); if(!on || !b) return; const r = b.getBoundingClientRect(); if(!r.height) return;
+    on.box = [r.left, r.top + scrollY, r.width, r.height]; el('plotWin').style.setProperty('--ghim', on.box[1] + 'px');
+  }
+  function chep(){
+    if(!on) return; on.raf = requestAnimationFrame(chep);
+    const now = performance.now(), w = el('plotWin');
+    if(!nho.matches || ui.tab !== 'plan' || !w || w.hidden || viewDate !== todayStr() || now - on.t0 > 30000) return tha(true);
+    if(scrollY < 2) return tha(false);                    // đã cuộn về đầu trang: khung cây đã ở đúng chỗ, gỡ ghim không thấy gì đổi
+    if(PLOT.quiet){ if(!on.yen) on.yen = now; if(now - on.yen > 1400 && now - on.t0 > 4600) return tha(true); } else on.yen = 0;
+    const [x, y, bw, bh] = on.box, cv = on.cv, D = Math.min(2, devicePixelRatio || 1), W = Math.round(bw * D), H = Math.round(bh * D), yard = el('yard'), src = yard?.querySelector('.plot-t');
+    if(!src) return;
+    if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; cv.style.width = bw + 'px'; cv.style.height = bh + 'px'; }
+    const g = cv.getContext('2d'), k0 = yard.clientWidth || 1; g.clearRect(0, 0, W, H);
+    src.querySelectorAll('canvas').forEach(c => { const k = c.width / k0; if(c.width && c.height) g.drawImage(c, x * k, y * k, bw * k, bh * k, 0, 0, W, H); });
+  }
+  function ghim(){
+    const w = el('plotWin'), b = see();
+    if(!nho.matches || lang.matches || ui.tab !== 'plan' || !w || w.hidden || !b) return;
+    if(on){ on.t0 = performance.now(); on.yen = 0; return; }      // tick liền tay: giữ ghim thêm
+    if(scrollY < 24) return;                               // khung cây còn trong tầm mắt
+    const cv = document.createElement('canvas'); cv.className = 'cay-ghim'; cv.setAttribute('aria-hidden', 'true');
+    on = {t0:performance.now(), yen:0, cv, box:null}; cho(); if(!on.box){ on = null; return; }
+    b.after(cv); lai(); chep();
+    w.animate([{opacity:0, transform:'translateY(-10px) scale(.97)'}, {opacity:1, transform:'none'}], {duration:280, easing:'cubic-bezier(.2,.8,.3,1)'});
+    const t = PLOT.dev.tiles[0]?.st; if(t) sendMotes(t.ox, t.gy, '', 3);      // đốm sáng bay tới gốc cây trong khung vừa ghim
+  }
+  function tha(mo){
+    if(!on) return; const o = on, w = el('plotWin'); on = null; cancelAnimationFrame(o.raf);
+    const xong = () => { go(); o.cv.remove(); w?.style.removeProperty('--ghim'); PLOT.show(); };
+    if(!mo || !w) return xong();
+    const a = w.animate([{opacity:1}, {opacity:0, transform:'translateY(-8px)'}], {duration:240, easing:'ease-in', fill:'forwards'}); a.onfinish = () => { xong(); a.cancel(); };
+  }
+  // Vườn đo lại chỗ đứng của cây khi đổi cỡ màn hình hay khi dải ngày cao thấp khác đi: gỡ ghim trước, đo xong thì ghim lại (lắng nghe trước và sau vườn).
+  const truoc = () => { if(on){ go(); cho(); } };
+  addEventListener('resize', truoc);
+  { const bar = document.querySelector('.daybar'); if(bar && 'ResizeObserver' in window) new ResizeObserver(truoc).observe(bar); }
+  function lap(){
+    const show = PLOT.show, honor = PLOT.honor;
+    PLOT.show = (...a) => { if(!on) return show(...a); go(); try{ return show(...a); } finally{ cho(); lai(); } };
+    PLOT.honor = (id, o) => { const da = !!on; if(da) go(); let ok; try{ ok = honor(id, o); } finally{ if(da) lai(); } if(ok && o && !o.gold) ghim(); return ok; };
+    addEventListener('resize', lai);
+    { const bar = document.querySelector('.daybar'); if(bar && 'ResizeObserver' in window) new ResizeObserver(lai).observe(bar); }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lap); else setTimeout(lap);
+  return {get on(){ return !!on; }};
+})();
 
 // =====================================================
 //   CÂY LỚN Ở TAB VƯỜN: chỉ để ngắm và chạm. Kéo ngang để xoay quanh cây.
@@ -12213,7 +12394,11 @@ const PLOT = (() => {
     return roots.map((r, i) => ({r, i, b:busy.has(r.id) ? 0 : 1, y:perOf(r).y})).sort((p, q) => p.b - q.b || p.y - q.y || p.i - q.i).map(x => x.r);
   }
   const grewSince = r => { const s = ui.tree?.[r.id]; return !!s && treeSize(r) > clamp(s.L || 0) + 1e-6; };
+  // Năm gần nhất đổi nhiều nhất nên đứng đầu và rõ nhất; năm càng xa càng gọn.
+  const byYear = list => list.map((r, i) => ({r, i, y:perOf(r).y})).sort((p, q) => p.y - q.y || p.i - q.i).map(x => x.r);
+  const rankCls = i => i ? i > 1 ? ' is-xa' : ' is-vua' : ' is-gan';
   function drawList(roots){
+    roots = byYear(roots);
     const keep = new Set(roots.map(r => r.id));
     minis.forEach((m, id) => { if(!keep.has(id)){ m.row.remove(); minis.delete(id); } });
     roots.forEach((r, i) => {
@@ -12225,19 +12410,74 @@ const PLOT = (() => {
       }
       if(listEl.children[i] !== m.row) listEl.insertBefore(m.row, listEl.children[i] || null);
       const p = progressOf(r), name = nodeName(r);
+      m.row.className = 'plot-r' + rankCls(i);
       m.row.querySelector('.nm').textContent = name; m.row.title = name;
       m.row.querySelector('.pc').textContent = pctText(p.pct);
       m.row.lastElementChild.firstElementChild.style.width = Math.min(100, p.pct) + '%';
       m.row.setAttribute('aria-pressed', String(r.id === lead));
       m.t.load(r, false);
     });
+    { const need = roots.reduce((a, r, i) => a + (i ? i > 1 ? 28 : 36 : 44) + 2, 11), L = parseFloat(host.style.getPropertyValue('--list')) || 0; if(L > need) host.style.setProperty('--list', need + 'px'); }      // dòng năm xa thấp hơn: danh sách co lại vừa đủ
   }
   // Điện thoại: biển tên của các mục tiêu khác, tối đa 4 hàng; còn nữa thì hàng cuối là +N, mở tab Vườn.
   function drawSigns(roots){
-    const rest = roots.filter(r => r.id !== lead), cut = rest.length > 4 ? 3 : 4; signs.hidden = !rest.length;
-    const h = rest.slice(0, cut).map(r => { const p = progressOf(r); return `<button type="button" class="plot-sign" data-plot-lead="${esc(r.id)}" aria-label="${esc(nodeName(r))}"><span class="nm">${esc(short(r))}</span><span class="pc">${pctText(p.pct)}</span><span class="gb"><i style="width:${Math.min(100, p.pct)}%"></i></span></button>`; }).join('') + (rest.length > cut ? `<button type="button" class="plot-sign is-more" data-plot-all aria-label="${esc(TX`Xem ${rest.length - cut} mục tiêu còn lại`)}">+${rest.length - cut}</button>` : '');
+    const rest = byYear(roots.filter(r => r.id !== lead)), cut = rest.length > 4 ? 3 : 4; signs.hidden = !rest.length;
+    const h = rest.slice(0, cut).map((r, i) => { const p = progressOf(r); return `<button type="button" class="plot-sign${rankCls(i)}" data-plot-lead="${esc(r.id)}" aria-label="${esc(`${nodeName(r)} ${pctText(p.pct)}`)}"><span class="nm">${esc(short(r))}</span><span class="pc">${pctText(p.pct)}</span><span class="gb"><i style="width:${Math.min(100, p.pct)}%"></i></span></button>`; }).join('') + (rest.length > cut ? `<button type="button" class="plot-sign is-more" data-plot-all aria-label="${esc(TX`Xem ${rest.length - cut} mục tiêu còn lại`)}">+${rest.length - cut}</button>` : '');
     if(signs._h !== h){ signs._h = h; signs.innerHTML = h; }
   }
+  // Bấm biển tên hay dòng của năm khác: máy quay lướt về phía cây đó trong cảnh rồi dừng lại trước nó, không nhảy cảnh.
+  //   Chạy trước lượt bấm ở nhịp vẽ (lượt đó đổi cây và vẽ lại): chụp cảnh cũ làm lớp phủ, phóng về phía cây kia rồi tan, cảnh mới trôi vào chỗ.
+  let lia = null;
+  function glide(id){
+    lia?.forEach(a => a.finish()); lia = null;
+    const t = [...tiles.values()][0], el = t?.el, c = el?._cho; if(!c || id === lead || calm.matches || !el.isConnected) return;
+    el.querySelectorAll('.plot-ghost').forEach(x => x.remove());
+    const [cv, wx] = el.querySelectorAll('canvas'), W = el.clientWidth, H = el.clientHeight; if(!cv?.width || !W || !H) return;
+    const i = (t.others || []).findIndex(o => o.id === id), tx = c.trai?.[i]?.[0] ?? W * .8, gy = t.st.gy || H * .7, ty = gy - (gy - c.sky) * .3;
+    const cut = (v, lo) => Math.min(0, Math.max(lo, v)), cam = (s, x) => `translate(${cut(x, W - W * s)}px,${cut(ty - ty * s, H - H * s)}px) scale(${s})`;      // giữ cảnh phủ kín khung, không hở mép
+    const s = 1.45 + Math.min(.5, Math.abs(c.x - tx) / W), toward = cam(s, c.x - tx * s), back = cam(1.16, c.x - c.x * 1.16 + Math.sign(tx - c.x) * W * .1);
+    const ghost = document.createElement('canvas'); ghost.className = 'plot-ghost'; ghost.width = cv.width; ghost.height = cv.height;
+    const g = ghost.getContext('2d'); g.drawImage(cv, 0, 0); if(wx?.width) g.drawImage(wx, 0, 0, cv.width, cv.height); el.appendChild(ghost);
+    requestAnimationFrame(() => {
+      if(!ghost.isConnected) return;
+      const o = {transformOrigin:'0 0'}, a = ghost.animate([{...o, transform:'none', opacity:1}, {...o, opacity:1, offset:.5}, {...o, transform:toward, opacity:0}], {duration:600, easing:'cubic-bezier(.5,0,.6,.6)'});
+      const b = [cv, wx].filter(Boolean).map(x => x.animate([{...o, transform:back}, {...o, transform:'none'}], {duration:780, delay:260, easing:'cubic-bezier(.22,.8,.3,1)', fill:'backwards'}));
+      const all = lia = [a, ...b], end = () => ghost.remove(); a.finished.then(end, end);
+      Promise.all(all.map(x => x.finished)).then(() => { if(lia === all) lia = null; }, () => {});
+    });
+  }
+  const xepDa = new WeakMap();                             // chỗ đứng gốc của các cây khác trong mỗi lần dựng cảnh, để xếp lại theo năm
+  // Máy tính: vuốt ngang (bàn rê hai ngón, hay kéo trên cảnh vườn) là máy quay lướt sang cây năm kề bên; bảng công việc đứng yên.
+  function sangNam(huong){
+    if(phone.matches || ui.tab !== 'plan' || host.hidden || pop || covered() || DAYS.on || ROOTS.cover) return false;
+    const list = byYear(childrenOf(null).filter(onPlan)), i = list.findIndex(r => r.id === lead), r = list[i + huong];
+    if(i < 0 || !r) return false;
+    glide(r.id); lead = r.id; show(); return true;
+  }
+  {
+    let gom = 0, gomLuc = 0, khoa = 0, keo = null, nuot = false;
+    const cuonNgang = el => { for(let e = el; e && e !== document.body; e = e.parentElement) if(e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; return false; };
+    window.addEventListener('wheel', e => {
+      if(phone.matches || ui.tab !== 'plan' || host.hidden || !listed || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2) return;
+      if(e.target.closest?.('.modal-back, .plot-pop, input, textarea, select') || cuonNgang(e.target)) return;
+      e.preventDefault();                                  // không để trình duyệt hiểu là vuốt lùi trang
+      const now = performance.now();
+      if(now < khoa){ khoa = now + 260; return; }          // đà trôi của cú vuốt vừa rồi: chưa tắt hẳn thì chưa sang năm nữa
+      if(now - gomLuc > 240) gom = 0; gomLuc = now; gom += e.deltaX * (e.deltaMode ? 32 : 1);
+      if(Math.abs(gom) > 70){ sangNam(gom > 0 ? 1 : -1); gom = 0; khoa = now + 420; }
+    }, {passive:false});
+    host.addEventListener('pointerdown', e => { keo = !phone.matches && e.isPrimary && e.target.closest('.plot-c > [data-plot]') ? [e.clientX, e.clientY] : null; });
+    host.addEventListener('pointerup', e => {
+      if(!keo) return; const dx = e.clientX - keo[0], dy = e.clientY - keo[1]; keo = null;
+      if(Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5 && sangNam(dx < 0 ? 1 : -1)){ nuot = true; setTimeout(() => { nuot = false; }, 400); }
+    });
+    host.addEventListener('pointercancel', () => { keo = null; });
+    host.addEventListener('click', e => { if(nuot){ nuot = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);      // vừa kéo sang năm khác: không tính là bấm mở cây
+  }
+  [host, win].forEach(x => x.addEventListener('click', e => {
+    const row = e.target.closest('[data-plot-lead]');
+    if(row && !e.target.closest('[data-plot], [data-first-goal]') && !(ui.tab === 'strategy' && !phone.matches)) glide(row.dataset.plotLead);
+  }, true));
   const markup = '<canvas></canvas><canvas class="plot-w"></canvas>';      // lớp dưới: cây và cảnh; lớp trên: mưa, sao, chớp, bướm
 
   // kind: '' = ô ở tab Kế hoạch, tự nhận động tác chăm · 'mini' = hình nhỏ đứng yên trong danh sách · 'bed' = ô ở tab Vườn · 'focus' = nền màn đếm giờ, chỗ đứng của cây lấy theo el._cho = {sky, foot, x, w}. Ba loại sau luôn đúng mức hiện tại.
@@ -12294,10 +12534,23 @@ const PLOT = (() => {
       label();
       return grew && !calm.matches;
     }
+    // Máy tính: các cây trên cùng khoảng đất đứng theo năm từ trái sang phải. Năm trước cây đang xem lùi về chân trời bên trái, năm sau đứng bên phải.
+    function xep(cho){
+      if(!cho?.trai || kind || phone.matches || !yard.contains(el) || !root || !st.grove?.length) return false;
+      let m = xepDa.get(cho); if(!m){ m = {goc:cho.trai.map(a => a.slice()), ids:''}; xepDa.set(cho, m); }
+      const ids = root.id + '|' + st.grove.map(q => q.id).join(); if(m.ids === ids) return false; m.ids = ids;
+      const y0 = perOf(root).y, yr = q => { const r = nodeById(q.id); return r ? perOf(r).y : y0; }, goc = m.goc;
+      const s = st.grove.map((q, i) => ({i, y:yr(q)})).filter(o => goc[o.i]).sort((a, b) => a.y - b.y || a.i - b.i), truoc = s.filter(o => o.y < y0), sau = s.filter(o => o.y >= y0);
+      const f = o => goc[o.i][1] + (o.i % 2) * .06, W = el.clientWidth, V = Math.min(vung(), W), x0 = cho.x;      // bỏ lệch xa gần theo thứ tự cũ, xếp lại theo chỗ mới
+      truoc.forEach((o, j) => { cho.trai[o.i] = [x0 * (.08 + .6 * (j + .5) / truoc.length), Math.max(.28, f(o) * .72 - (j % 2) * .05)]; });
+      sau.forEach((o, j) => { cho.trai[o.i] = [V + (W - V) * (sau.length === 1 ? .5 : (j + .5) / sau.length), f(o) - (j % 2) * .06]; });
+      return true;
+    }
     function fit(){                                       // cây luôn trọn trong ô
       const W = el.clientWidth, H = el.clientHeight, D = Math.min(W * H > 9e5 ? Math.min(2, Math.sqrt(34e5 / (W * H))) : kind === 'focus' || W * H > 2e5 ? 2 : 3, window.devicePixelRatio || 1), night = skin(), cho = el._cho;      // cảnh kín màn hình: chừng 3,4 triệu điểm ảnh là đủ nét mà máy vẫn nhẹ
       if(!W || !H) return false;
-      if(st.back && st.W === W && st.H === H && st.dpr === D && st.name === night && st.cho === cho) return true;
+      const doi = xep(cho);
+      if(st.back && st.W === W && st.H === H && st.dpr === D && st.name === night && st.cho === cho && !doi) return true;
       if(st.W === W && st.H === H) GARDEN.giu(st, cv);
       const wide = W > H * 1.7, cta = el.classList.contains('is-seed'), foot = cho ? cho.foot : mini ? 1 : kind ? (cta ? 92 : 34) : cheer?.gold ? 176 : cta && !wide ? 62 : 5, sky = cho ? cho.sky : mini ? 2 : wide ? 6 : 12, vw = cho ? cho.w : W;
       const k = cho?.k || Math.min((H - foot - sky) / 704, vw * .95 / 612);
@@ -13809,11 +14062,19 @@ function taskNextHtml(nx){
   const x = nx.node, t = timeToMinutes(x.startTime) !== null ? x.startTime : '', when = whenLine(x);
   return `<span class="task-next" data-sub-open title="${esc('↳ ' + x.title + (when ? '\n' + when : ''))}"><button type="button" class="tn-dot" data-sub-done title="${TX`Xong: ${esc(x.title)}`}" aria-label="${TX`Đánh dấu xong: ${esc(x.title)}`}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M5 8.3l2.1 2.1L11.2 6"/></svg></button>${t ? `<b class="tn-time">${esc(t)}</b>` : ''}<span class="tn-title">${esc(x.title)}</span></span>`;
 }
+// Việc vừa bấm ⚡ ở hàng chờ: thẻ mới của nó trên bảng buổi rơi xuống đúng chỗ và sáng lên, để thấy việc vừa được xếp vào đâu.
+let xepNhanh = null;
+document.addEventListener('click', e => { const b = e.target.closest?.('.qchip [data-q-go]'); if(b) xepNhanh = {id:b.closest('.qchip').dataset.id, at:performance.now()}; }, true);
+function vuaXep(a){
+  if(!xepNhanh || xepNhanh.id !== a.id || performance.now() - xepNhanh.at > 1500) return false;
+  requestAnimationFrame(() => requestAnimationFrame(() => { xepNhanh = null; }));
+  return true;
+}
 function taskCardHtml(a){
   if(a.rv) return rvCardHtml(a);
   const done = isCompleted(a), nx = done ? null : nextSub(a), one = a.one ? oneLvl(a) : 0;
   const name = `<span class="task-title">${a.occ ? `<span class="task-rep" title="${TX`Lặp lại: ${esc(whenText(a.base))}`}">${REP_ICON}</span>` : ''}${esc(a.title)}</span>`;
-  return `<div class="task ${done ? 'done' : ''}${nx ? ' has-sub' : ''}${one ? ` one o${one}${oneFresh === a.id ? ' born' : ''}` : ''}"${one ? ` style="${onePhase()}"` : ''} data-id="${esc(a.id)}">${one ? `<span class="one-live" aria-hidden="true">${oneLive(one)}</span>` : ''}
+  return `<div class="task ${done ? 'done' : ''}${nx ? ' has-sub' : ''}${one ? ` one o${one}${oneFresh === a.id ? ' born' : ''}` : ''}${vuaXep(a) ? ' vua-xep' : ''}"${one ? ` style="${onePhase()}"` : ''} data-id="${esc(a.id)}">${one ? `<span class="one-live" aria-hidden="true">${oneLive(one)}</span>` : ''}
     <input type="checkbox" class="task-check" data-complete ${done ? 'checked' : ''} aria-label="${TX`Hoàn thành`}">
     <div class="task-body" title="${esc(taskTip(a))}">${nx ? `<span class="task-main">${name}${taskNextHtml(nx)}</span>` : name}${taskWhenHtml(a)}</div>
     ${one ? `<span class="one-seal" title="${esc(TX`Công việc 1% · ${oneNth(one, oneNo(a))}`)}">${oneMark(one)}</span>` : krPickHtml(a)}
@@ -13828,6 +14089,26 @@ function rvCardHtml(a){
     <div class="task-body" title="${esc(`${a.title}\n${whenLine(a)}`)}"><span class="task-title">${esc(a.title)}</span>${taskWhenHtml(a)}</div>
     <button type="button" class="task-play has-dur rvt-go" title="${TX`Mở`}" aria-label="${TX`Mở ${esc(a.title)}`}"><span class="tp-dur" aria-hidden="true">${RV_MIN[c.lvl]}<small>${TX`'`}</small></span></button></div>`;
 }
+// Tick xong việc, cây đang được chăm: body có lớp dang-cham để tạm ẩn những gì không thuộc cây đó (biển các năm khác, bóng đèn, tổng giờ trong ngày).
+(() => {
+  const body = document.body;
+  let t0 = 0, raf = 0;
+  function xem(){
+    const now = performance.now();
+    const yen = now - t0 > 1500 && PLOT.quiet && !body.classList.contains('ghim-cay');
+    if(yen || now - t0 > 30000){ body.classList.remove('dang-cham'); raf = 0; return; }
+    raf = requestAnimationFrame(xem);
+  }
+  function lap(){
+    const honor = PLOT.honor;
+    PLOT.honor = (id, o) => {
+      const ok = honor(id, o);
+      if(ok){ t0 = performance.now(); body.classList.add('dang-cham'); if(!raf) raf = requestAnimationFrame(xem); }
+      return ok;
+    };
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lap); else setTimeout(lap);
+})();
 // ----- Thẻ việc đầu tiên: mục tiêu chưa tới ngày bắt đầu mà hôm nay trống thì thấy ngay việc đầu tiên là gì, ngày nào -----
 // Không có ô tick nên không tick nhầm được. Chạm thẻ thì sang ngày đó; “Bắt đầu ngay” thêm một buổi cho hôm nay, buổi đã hẹn giữ nguyên.
 function firstTask(){
@@ -13903,7 +14184,14 @@ if('ResizeObserver' in window) new ResizeObserver(() => fitQuote()).observe($('d
 window.addEventListener('resize', () => fitQuote());
 [phoneMQ, quoteRowMQ].forEach(mq => mq.addEventListener?.('change', () => fitQuote(true)));
 document.fonts?.ready?.then(() => fitQuote(true));
-{ const nav = document.querySelector('.sidebar'), put = () => document.documentElement.style.setProperty('--menu', nav.offsetWidth + 'px'); put(); if('ResizeObserver' in window) new ResizeObserver(put).observe(nav); }      // dải ngày nối ngay sau thanh menu, chữ mỗi thứ tiếng dài ngắn khác nhau
+// Máy tính: logo thay cho nút Kế hoạch trên menu, bấm logo là về tab Kế hoạch.
+{ const logo = document.querySelector('.sidebar > .logo'), plan = document.querySelector('.nav-btn[data-nav="plan"]');
+  if(logo && plan){
+    logo.setAttribute('role', 'button'); logo.tabIndex = 0; logo.title = TX`Kế hoạch`; logo.setAttribute('aria-label', TX`Kế hoạch`);
+    logo.addEventListener('click', () => { if(!phoneMQ.matches) plan.click(); });
+    logo.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && !phoneMQ.matches){ e.preventDefault(); plan.click(); } });
+  } }
+{ const nav = document.querySelector('.sidebar'), put =() => document.documentElement.style.setProperty('--menu', nav.offsetWidth + 'px'); put(); if('ResizeObserver' in window) new ResizeObserver(put).observe(nav); }      // dải ngày nối ngay sau thanh menu, chữ mỗi thứ tiếng dài ngắn khác nhau
 
 // Máy tính: ô ngày rộng bằng tên ngày dài nhất của ngôn ngữ đang dùng, nên hai mũi tên đứng yên khi sang ngày khác.
 let dayFitAt = '';
