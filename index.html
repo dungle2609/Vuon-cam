@@ -79,6 +79,9 @@ body{
 }
 h1,h2,h3{font-family:var(--font-display);color:var(--ink);line-height:1.3}
 button{font-family:inherit;cursor:pointer;color:inherit}
+/* Nút không ghi cỡ chữ: Chrome lấy 13,3 còn iPhone lấy 11. Ghi rõ để studio và iPhone như nhau */
+button{font-size:13.3333px}
+@media (max-width:760px){button{font-size:11px}}
 input:not([type=checkbox]):not([type=radio]),textarea,select{
   font-family:inherit;font-size:14px;color:var(--ink);
   background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
@@ -86,6 +89,22 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{
 }
 input:not([type=checkbox]):focus,textarea:focus,select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb, var(--cyan) 22%, transparent)}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+/* Ô tick, chữ mờ, ngày giờ: app tự vẽ để máy tính, iPhone và studio giống hệt nhau. Để trình duyệt vẽ thì mỗi máy một kiểu. Màu lúc đã tick: --tick */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;border:1.5px solid #8B8B8B;border-radius:5px;background:#fff center/100% 100% no-repeat}
+input[type=checkbox]:is(:checked,:indeterminate){border-color:var(--tick,var(--ok));background-color:var(--tick,var(--ok))}
+input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.4l3 3 5.800-6.600' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+input[type=checkbox]:indeterminate{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.200 8h7.600' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+[data-theme="dark"] input[type=checkbox]:not(:checked,:indeterminate){border-color:#9AA39C;background-color:transparent}
+[data-theme="dark"] input[type=checkbox]{--tick:#2F8F5B}
+::placeholder{color:#A9A9A9;opacity:1}
+@media (max-width:760px){      /* điện thoại: ngày, giờ ghi theo kiểu của app (chữ nằm ở data-chu của khung bọc), không theo kiểu của từng máy */
+  [data-chu]{position:relative}
+  [data-chu]::after{content:attr(data-chu);position:absolute;z-index:2;color:var(--ink);white-space:nowrap;pointer-events:none}
+  [data-chu] input{-webkit-text-fill-color:transparent}
+  [data-chu] input::-webkit-datetime-edit{opacity:0}
+  [data-chu] input::-webkit-date-and-time-value{opacity:0}
+  [data-chu] input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0}      /* iPhone không vẽ hình tờ lịch */
+}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 
@@ -111,7 +130,7 @@ section[data-view].active{display:block;animation:fadein .2s ease}
 .page-head h1{font-size:24px}
 
 /* ============ BUTTONS ============ */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;border:1px solid transparent;white-space:nowrap;line-height:1.21}
 .btn-primary{background:var(--blue);color:#fff}
 [data-theme="dark"] .btn-primary{color:#082016}
 .btn-primary:hover{filter:brightness(1.07)}
@@ -238,7 +257,7 @@ section[data-view].active{display:block;animation:fadein .2s ease}
   transition:border-color .15s,box-shadow .15s;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
 }
 .task:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line));box-shadow:0 4px 14px rgba(90,54,24,.09)}
-.task-check{width:19px;height:19px;flex:0 0 auto;accent-color:var(--ok);cursor:pointer;padding:0}
+.task-check{width:19px;height:19px;flex:0 0 auto;cursor:pointer;padding:0}
 .task-body{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;cursor:pointer}
 .task-title{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:600;line-height:1.36;overflow-wrap:anywhere}
 .task-when{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;font-size:12px;line-height:1.36;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -252,7 +271,7 @@ section[data-view].active{display:block;animation:fadein .2s ease}
 .task.drag-ghost{opacity:.35}
 .task.drag-over{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 30%,transparent)}
 .task.drag-float{position:fixed;z-index:90;pointer-events:none;left:0;top:0;margin:0;box-shadow:0 14px 34px rgba(9,22,40,.28)}
-.col-add{display:flex;align-items:center;gap:8px;width:100%;margin-top:7px;padding:9px 11px;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--muted);font-size:13.5px;font-weight:600;text-align:left}
+.col-add{display:flex;align-items:center;gap:8px;width:100%;margin-top:7px;padding:9px 11px;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--muted);font-size:13.5px;font-weight:600;text-align:left;line-height:1.2}      /* dấu ＋ lấy phông khác, không ghi chiều cao dòng thì mỗi máy một kiểu */
 .col-add:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
 @media (max-width:980px){.board{grid-template-columns:1fr}}
 
@@ -277,7 +296,7 @@ section[data-view].active{display:block;animation:fadein .2s ease}
 .more:hover{background:var(--surface-2);color:var(--ink)}
 .kt{display:flex;align-items:center;gap:9px;height:40px;padding:0 8px;border-radius:9px}
 .kt:hover{background:var(--surface-2)}
-.kt input{width:17px;height:17px;flex:0 0 auto;accent-color:var(--ok);padding:0}
+.kt input{width:17px;height:17px;flex:0 0 auto;padding:0}
 .kt-title{flex:1;min-width:0;height:100%;display:flex;align-items:center;text-align:left;background:none;border:0;padding:0}
 .kt-title span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.36;overflow-wrap:anywhere}
 .kt.done .kt-title{text-decoration:line-through;color:var(--muted)}
@@ -571,6 +590,7 @@ body.is-dragging .col,body.is-dragging .qbox{outline:1.5px dashed color-mix(in s
 .tf-none{display:none;position:absolute;right:14px;color:var(--muted);font-size:14.5px;pointer-events:none}
 .tf-row.is-none .tf-none{display:block}
 .tf-row.is-none input[type="date"]::-webkit-datetime-edit{opacity:0}
+@media (max-width:760px){.tf-row[data-chu]::after{right:14px;top:50%;transform:translateY(-50%);font-size:16px}}
 .btn-queue{background:var(--cyan-soft);border-color:color-mix(in srgb,var(--cyan) 38%,var(--line));color:var(--ink)}
 @media (max-width:430px){#taskModal .sheet-foot .btn{padding-inline:10px}}          /* ba nút vừa một dòng trên iPhone */
 .btn-queue ~ .btn-primary{margin-left:auto}          /* máy hẹp, chữ dài: nút Lưu xuống dòng thì vẫn nằm sát phải */
@@ -2207,7 +2227,7 @@ textarea.smp-desc{width:calc(100% + 18px);margin:0 -9px;color:var(--muted)}
 .tf-subs{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden}
 .ts-row{display:flex;align-items:center;min-height:44px;padding-left:14px}
 .ts-row + .ts-row,#fSubRows:not(:empty) + .ts-add{border-top:1px solid var(--line)}
-.ts-check{width:18px;height:18px;flex:0 0 auto;margin:0 10px 0 0;accent-color:var(--ok);cursor:pointer}
+.ts-check{width:18px;height:18px;flex:0 0 auto;margin:0 10px 0 0;cursor:pointer}
 .ts-open{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:9px;padding:0 12px 0 0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
 .ts-open:hover{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 .ts-time{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
@@ -2501,7 +2521,7 @@ html:root[data-theme="dark"]{
 [data-theme="dark"]{--ch-plan:#3FA469;--ch-extra:#9A7BE8;--ch-moved:#79A3DB}
 .set-per{display:flex;align-items:center;gap:10px;padding:4px 0}
 .set-per .lbl{flex:0 0 58px;font-size:13.5px;font-weight:600;color:var(--muted)}
-.set-per select{flex:1 1 0;width:auto;min-width:0;padding:8px 10px;font-size:14px}
+.set-per select{flex:1 1 0;width:auto;min-width:0;padding:8px 26px 8px 10px;font-size:14px;appearance:none;-webkit-appearance:none;background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238B938D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 10px center/10px no-repeat}
 .set-per .combo{width:80px;flex:0 0 80px}
 .set-per .combo input{padding:8px;text-align:center}
 .set-per.no-time .combo{display:none}
@@ -2724,6 +2744,7 @@ html:not([lang="vi"]) .rf-n{min-width:34px}
 .rv-when h3{flex:1 1 100%}
 .rv-when input{width:auto!important;padding:9px 11px;font-size:14px}
 .rv-when input[data-rv-f="start"]{width:80px!important;text-align:center}
+.rv-day{display:flex}
 .rv-more{margin-top:0}
 .rv-cards{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
 .rv-cards.mid{margin-top:auto}.rv-cards.mid + .rv-more{margin:0 auto auto;width:min(330px,100%)}
@@ -2754,7 +2775,8 @@ html:not([lang="vi"]) .rf-n{min-width:34px}
   .rv-slice-h{flex-wrap:wrap}
   .rv-slice-h b{flex:1;text-align:center}
   .rv-when{flex-wrap:wrap}
-  .rv-when input[type="date"]{flex:1}
+  .rv-day,.rv-when input[type="date"]{flex:1}
+  .rv-day::after{left:12px;top:50%;transform:translateY(-50%);font-size:16px}
 }
 
 /* ----- Buổi check-in & review: thẻ như mọi việc khác, dấu tròn theo màu của cấp. ----- */
@@ -3025,6 +3047,7 @@ html:not([lang="vi"]) .rf-n{min-width:34px}
 .jb-c{flex:none;display:flex;align-items:center;gap:5px;height:40px;padding:0 10px;border-radius:12px;background:var(--blue-soft);color:var(--blue)}
 .jb-c input{width:auto!important;min-width:0;height:40px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:inherit!important;font:700 15px/1 var(--font-body)!important}
 .jb-c input::-webkit-calendar-picker-indicator{display:none}
+@media (max-width:760px){.jb-c input{width:44px!important}.jb-c[data-chu]::after{right:10px;font:700 16px/40px var(--font-body);color:inherit}}
 .jb-m{padding:0 3px;gap:0}.jb-m b{min-width:38px;text-align:center;font:700 15px/1 var(--font-body)}
 .jb-m button{width:34px;height:34px;padding:0;border:0;border-radius:10px;background:none;color:inherit;font:700 20px/1 var(--font-body)}
 .jb-m button:hover{background:color-mix(in srgb,var(--blue) 16%,transparent)}
@@ -3205,7 +3228,7 @@ html:not([lang="vi"]) .rf-n{min-width:34px}
 .task.one.one.one .task-title,.task.one.one.one.done .task-title{color:#fff;text-decoration:none}
 .task.one.one.one .task-when,.task.one.one.one.done .task-when b{color:rgba(255,255,255,.76)}
 .task.one.one.one .task-when b{color:#F6DD98}
-.task.one.one.one .task-check{accent-color:#D9A21B}
+.task.one.one.one .task-check{--tick:#D9A21B}
 .task.one.one.one .task-play{background:rgba(24,8,48,.42);color:#fff;opacity:1}
 .task.one.one.one .task-title{text-shadow:0 1px 2px color-mix(in srgb,var(--i1) 80%,transparent)}
 .task.one.one.one .task-when b{text-shadow:0 1px 2px color-mix(in srgb,var(--i1) 80%,transparent)}
@@ -3359,6 +3382,7 @@ html:not([lang="vi"]) .rf-n{min-width:34px}
 .is-1pct .tf-row .tf-value{position:static;flex:0 0 auto;width:100%;min-height:0;height:26px;padding:0 14px;text-align:left;font-size:15.5px;font-weight:700;color:#fff}
 .is-1pct .tf-row .tf-value::-webkit-date-and-time-value{text-align:left}
 .is-1pct .tf-row.is-none .tf-none{inset:auto auto 11px 14px;transform:none;font-size:15px}
+@media (max-width:760px){.is-1pct .tf-row[data-chu]::after{inset:auto auto 9px 14px;transform:none;font-weight:700;color:#fff}}
 .is-1pct #fNote{margin-top:12px;color:#FFE08A}
 .is-1pct #fSubs{margin-top:14px;border-color:var(--line)}
 .is-1pct .sheet-foot{padding:14px 24px calc(18px + env(safe-area-inset-bottom));border-top-color:var(--line)}
@@ -3612,7 +3636,7 @@ html:not([lang="vi"]) .rf-n{min-width:34px}
         <div class="tf-row" id="fKindRow"><span class="tf-label">Loại việc</span><div class="st-seg tf-seg" id="fKind" role="group" aria-label="Loại việc"><button type="button" data-kind="plan" data-tx="task.kind_plan">Một lần</button><button type="button" data-kind="rep">Lặp lại</button></div></div>
         <div class="tf-row" id="fRepRow" hidden><span class="tf-label" data-tx="task.repeat">Lặp lại</span><button type="button" class="tf-value tf-rep" id="fRepBtn" aria-label="Chọn cách lặp lại"></button></div>
         <label class="tf-row" id="fKrRow"><span class="tf-label" data-tx="task.goal">Mục tiêu</span><select id="fKr" class="tf-value" aria-label="Gắn vào mục tiêu"></select></label>
-        <label class="tf-row" id="fDateRow"><span class="tf-label">Ngày</span><input type="date" id="fDate" class="tf-value" aria-label="Ngày"><span class="tf-none" aria-hidden="true">Chưa đặt</span></label>
+        <label class="tf-row" id="fDateRow" data-chu=""><span class="tf-label">Ngày</span><input type="date" id="fDate" class="tf-value" aria-label="Ngày"><span class="tf-none" aria-hidden="true">Chưa đặt</span></label>
         <div class="tf-row"><span class="tf-label">Giờ bắt đầu</span><input id="fStart" class="tf-value tf-combo" inputmode="numeric" placeholder="Chưa đặt" aria-label="Giờ bắt đầu" enterkeyhint="done"></div>
         <div class="tf-row"><span class="tf-label">Thời lượng</span><input id="fDur" class="tf-value tf-combo" inputmode="numeric" placeholder="Chưa đặt" aria-label="Thời lượng" enterkeyhint="done"></div>
       </div>
@@ -3778,6 +3802,7 @@ const fmtDate = str => { const d = parseDate(str); return TR ? FM('format.date_l
 const fmtShort = str => { const d = parseDate(str); return TR ? FM('format.date_short', dateVars(d)) : `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}`; };
 const dayMon = str => { const d = parseDate(str); return TR ? fmtShort(str) : `${d.getDate()}/${d.getMonth()+1}`; };      // 4/1: chỗ hẹp, đọc như nói
 const fmtDue = str => { const d = parseDate(str); return TR ? FM('format.date_numeric', dateVars(d)) : `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`; };
+const chuNgay = v => isDateStr(v) ? fmtDue(v) : '';      // chữ hiện trên ô ngày ở điện thoại
 const localDateFromTime = v => { if(!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : dateKey(d); };
 function planDayWord(date){
   const t = todayStr();
@@ -14904,8 +14929,10 @@ function editorPart(){
   if(editor?.ctxPart) return editor.ctxPart;
   return editorDate() === todayStr() ? currentDaypart() : 'morning';
 }
+document.addEventListener('input', e => { const l = e.target.matches?.('[type="date"],[type="time"]') && e.target.closest('[data-chu]'); if(l) l.dataset.chu = e.target.type === 'date' ? chuNgay(e.target.value) : e.target.value; }, true);
 function refreshEditorInfo(){
   if(!editor) return;
+  $('fDateRow').dataset.chu = chuNgay(fDate.value);
   refreshKind();
   if(editor.path.length){                // đang mở một công việc con: không có hàng chờ, không báo trùng giờ
     $('fDateRow').classList.toggle('is-none', !fDate.value);
@@ -16192,7 +16219,7 @@ const ONB = (() => {
   // Thẻ một việc. Mục tiêu là một kết quả không chia nhỏ được (ký, doanh thu) thì việc đầu có hàng nút chọn hành động.
   const jobHtml = (j, i) => { const sets = daySets(), a = dowOf(startDay()), acts = !i && kindOf(weekGoal()).acts || []; return `<li class="jb${sets.length > 1 ? ' has-q' : ''}" data-job="${i}"><div class="jb-t"><input data-o-j="${i}" maxlength="240" value="${esc(j.t)}" placeholder="${esc(i ? TX`Thêm một việc nữa` : TX`Ví dụ: ${mauOf(d.goal).job}`)}" aria-label="${TX`Việc ${i + 1}`}" enterkeyhint="done">${i ? `<button type="button" class="jb-x" data-o-del="${i}" aria-label="${TX`Xoá việc`}">✕</button>` : ''}</div>${acts.length > 1 ? picks(TX`Chọn việc để làm`, 'data-o-act', acts.map((x, n) => [n, x, x === j.t])) : ''}
     ${sets.length > 1 ? `<div class="jb-q">${picks(TX`Lặp lại`, 'data-o-set', sets.map(l => [`${i}:${l.join('')}`, saySet(l), l.join() === j.days.join()]))}</div>` : ''}<div class="jb-d" role="group" aria-label="${TX`Lặp lại`}">${DOW_MON.map((x, n) => `<button type="button" data-o-day="${i}:${n + 1}" aria-pressed="${j.days.includes(n + 1)}"${n + 1 < a ? ' disabled' : ''}>${x}</button>`).join('')}</div>
-    <div class="jb-f"><span class="jb-r">${sayDays(j.days)}</span><label class="jb-c">${ICON.clock}<input type="time" data-o-s="${i}" value="${j.s}" aria-label="${TX`Giờ bắt đầu việc ${i + 1}`}"></label><span class="jb-c jb-m" role="group" aria-label="${TX`Thời lượng việc ${i + 1}`}"><button type="button" data-o-less="${i}" aria-label="−">−</button><b>${fmtHM(j.m)}</b><button type="button" data-o-plus="${i}" aria-label="+">+</button></span></div></li>`; };
+    <div class="jb-f"><span class="jb-r">${sayDays(j.days)}</span><label class="jb-c" data-chu="${j.s}">${ICON.clock}<input type="time" data-o-s="${i}" value="${j.s}" aria-label="${TX`Giờ bắt đầu việc ${i + 1}`}"></label><span class="jb-c jb-m" role="group" aria-label="${TX`Thời lượng việc ${i + 1}`}"><button type="button" data-o-less="${i}" aria-label="−">−</button><b>${fmtHM(j.m)}</b><button type="button" data-o-plus="${i}" aria-label="+">+</button></span></div></li>`; };
   // Mục tiêu tuần và thanh cho biết các lần làm cộng lại tới đâu. Đếm bằng cuốn thì hỏi thêm một điều: sách dày mấy trang.
   const weekCard = () => { const p = planned(), more = moreDays(), c = week(), n = p?.ses ? 1 : p ? p.n / p.to : 0; return `<div class="sp-up l4 jb-w"><p><span>${weekCap(c.w)}</span><b>${esc(weekGoal())}</b>${p ? `<em${n >= 1 ? ' class="ok"' : ''}>${p.ses ? TX`${p.ses} buổi` : `${fmtNum(p.n)}/${fmtNum(p.to)}${p.unit ? ' ' + p.unit : ''}`}</em>` : ''}</p>${p ? `<div class="ch-b" style="--n:1"><u style="width:${n * 100}%"></u><i></i></div>` : ''}${more ? `<button type="button" class="jb-more" data-o-fit>${esc(more.say)}</button>` : ''}${kindOf(weekGoal()).k === 'book' ? `<div class="jb-k"><span>${TX`Sách dày`}</span>${picks(TX`Sách dày`, 'data-o-book', BOOKS.map(v => [v, TX`${v} trang`, v === d.book]))}</div>` : ''}</div>`; };
   const STEPS = {
@@ -16911,7 +16938,7 @@ function rvOneHtml(){
     <div class="rv-pair fill is-one-step"><section class="rv-box rv-q"><h3>${TX`Điều gì của ${esc(cycName(c))} cần tốt hơn?`}${needHtml(0)}</h3><div class="rv-opts">${['left', 'goal', 'fact', 'done'].map(g => { const l = bases.filter(b => b.g === g), rows = l.map(b => `<button type="button" class="rv-opt" data-rv-base="${esc(b.k)}" aria-pressed="${d.base.includes(b.k)}"><i aria-hidden="true"></i><span>${esc(clip(b.t, 90))}</span><em>${esc(b.i)}</em></button>`).join(''); return !l.length ? '' : g === 'done' ? `<details${l.some(b => d.base.includes(b.k)) ? ' open' : ''}><summary>${BASE_NAME[g]} <span>${l.length}</span></summary>${rows}</details>` : `<h4>${BASE_NAME[g]}</h4>${rows}`; }).join('')}</div></section>
     <section class="rv-box rv-form"><label class="rv-q"><h3><span data-rv-ask>${esc(whyAsk(d))}</span>${needHtml(1)}</h3><textarea data-rv-f="why" rows="6" maxlength="300" placeholder="${TX`VD: 3 tối liền lướt điện thoại tới 1h, sáng dậy muộn nên bỏ giờ làm`}">${esc(d.why || '')}</textarea></label>
     <label class="rv-q"><h3>${cap(TX`${cycName(nextCyc(c))} làm gì để tốt hơn 1%?`)}${needHtml(2)}</h3><textarea data-rv-f="title" rows="3" maxlength="200" placeholder="${TX`VD: 22h30 để điện thoại ngoài phòng ngủ`}">${esc(d.title || '')}</textarea></label>
-    <div class="rv-when"><h3>${TX`Làm lúc nào?`}</h3><input type="date" data-rv-f="date" value="${w.date}" min="${todayStr()}" aria-label="${TX`Ngày`}"><input data-rv-f="start" value="${w.start}" inputmode="numeric" autocomplete="off" aria-label="${TX`Giờ bắt đầu`}"></div></section></div>`;
+    <div class="rv-when"><h3>${TX`Làm lúc nào?`}</h3><label class="rv-day" data-chu="${chuNgay(w.date)}"><input type="date" data-rv-f="date" value="${w.date}" min="${todayStr()}" aria-label="${TX`Ngày`}"></label><input data-rv-f="start" value="${w.start}" inputmode="numeric" autocomplete="off" aria-label="${TX`Giờ bắt đầu`}"></div></section></div>`;
 }
 // Phần đầu tiên còn thiếu của thẻ 1%: 0 cơ sở · 1 lý do · 2 việc sẽ làm · −1 đủ.
 const oneMissing = d => oneNeeds(d).indexOf(false);
